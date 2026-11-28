@@ -2,7 +2,13 @@
 
 import { DevIcon } from '@/components/administrator/DevIcon'
 import { ExternalLink } from '@/components/ExternalLink'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import {
+    AccordionHeader,
+    AccordionItem,
+    AccordionPanel,
+    AccordionRoot,
+    AccordionTrigger,
+} from '@/components/smoothui/accordion'
 import { BookOpenIcon, ExternalLinkIcon, FileTextIcon } from 'lucide-react'
 
 type ReferenceLink = {
@@ -114,25 +120,30 @@ const referenceGroups: ReferenceGroup[] = [
 export function ReferencesView() {
     return (
         <div className="flex flex-col gap-4">
-            <Accordion type="multiple" className="gap-3">
+            <AccordionRoot
+                multiple
+                className="gap-3 divide-y-0 overflow-visible rounded-none border-0 bg-transparent shadow-none"
+            >
                 {referenceGroups.map((group) => (
                     <AccordionItem
                         key={group.id}
                         value={group.id}
                         className="overflow-hidden rounded-2xl border border-border bg-card px-2 shadow-sm"
                     >
-                        <AccordionTrigger className="items-center gap-3 px-3 py-2 hover:no-underline">
-                            <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl">
-                                <span aria-hidden className="" />
-                                <DevIcon proglang={group.title} size={36} />
-                            </span>
-                            <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-1 text-left">
-                                <span className="text-base font-semibold tracking-tight text-foreground">
-                                    {group.title}
+                        <AccordionHeader>
+                            <AccordionTrigger className="items-center gap-3 px-3 py-2 hover:bg-transparent">
+                                <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl">
+                                    <span aria-hidden className="" />
+                                    <DevIcon proglang={group.title} size={36} />
                                 </span>
-                            </span>
-                        </AccordionTrigger>
-                        <AccordionContent className="pr-3 pb-3 pl-14 [&_a]:no-underline">
+                                <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-1 text-left">
+                                    <span className="text-base font-semibold tracking-tight text-foreground">
+                                        {group.title}
+                                    </span>
+                                </span>
+                            </AccordionTrigger>
+                        </AccordionHeader>
+                        <AccordionPanel className="pr-3 pb-3 pl-14 [&_a]:no-underline">
                             <ul className="flex flex-col gap-2">
                                 {group.links.map((link) => {
                                     const FormatIcon = link.format === 'PDF' ? FileTextIcon : BookOpenIcon
@@ -162,10 +173,10 @@ export function ReferencesView() {
                                     )
                                 })}
                             </ul>
-                        </AccordionContent>
+                        </AccordionPanel>
                     </AccordionItem>
                 ))}
-            </Accordion>
+            </AccordionRoot>
         </div>
     )
 }

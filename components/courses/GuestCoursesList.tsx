@@ -7,7 +7,13 @@ import { CourseGuestLists } from '@/components/courses/CourseGuestLists'
 import { CourseIconImage } from '@/components/courses/CourseIconImage'
 import { CoursesListToolbar } from '@/components/courses/CoursesListToolbar'
 import { MarkdownText } from '@/components/general/MarkdownText'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import {
+    AccordionHeader,
+    AccordionItem,
+    AccordionPanel,
+    AccordionRoot,
+    AccordionTrigger,
+} from '@/components/smoothui/accordion'
 import { Badge } from '@/components/ui/badge'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import {
@@ -28,30 +34,32 @@ function GuestCourseAccordionItem({ course }: { course: GuestCourseRow }) {
             id={course.course_key}
             className="rounded-xl border border-border bg-card px-3 shadow-sm"
         >
-            <AccordionTrigger className="items-center gap-3 rounded-none border-0 py-2.5 hover:no-underline">
-                <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <CourseIconImage iconUrl={course.iconUrl} size="sm" />
-                    <div className="min-w-0 flex-1 text-left">
-                        <div className="truncate font-medium text-foreground">{course.title}</div>
-                        <div className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                            <span className="flex min-w-0 items-center gap-1">
-                                <SignatureIcon className="size-3 shrink-0" aria-hidden />
-                                <span className="truncate">{course.ownerName}</span>
-                            </span>
-                            {course.isOfficial ? (
-                                <Badge
-                                    variant="outline"
-                                    className="hidden h-5 gap-1 px-1.5 text-[11px] font-normal sm:flex"
-                                >
-                                    <ShieldCheckIcon aria-hidden />
-                                    Official
-                                </Badge>
-                            ) : null}
+            <AccordionHeader>
+                <AccordionTrigger className="items-center gap-3 rounded-none border-0 py-2.5 hover:bg-transparent">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <CourseIconImage iconUrl={course.iconUrl} size="sm" />
+                        <div className="min-w-0 flex-1 text-left">
+                            <div className="truncate font-medium text-foreground">{course.title}</div>
+                            <div className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                                <span className="flex min-w-0 items-center gap-1">
+                                    <SignatureIcon className="size-3 shrink-0" aria-hidden />
+                                    <span className="truncate">{course.ownerName}</span>
+                                </span>
+                                {course.isOfficial ? (
+                                    <Badge
+                                        variant="outline"
+                                        className="hidden h-5 gap-1 px-1.5 text-[11px] font-normal sm:flex"
+                                    >
+                                        <ShieldCheckIcon aria-hidden />
+                                        Official
+                                    </Badge>
+                                ) : null}
+                            </div>
                         </div>
                     </div>
-                </div>
-            </AccordionTrigger>
-            <AccordionContent className="flex flex-col gap-2 pb-3">
+                </AccordionTrigger>
+            </AccordionHeader>
+            <AccordionPanel className="flex flex-col gap-2 pb-3">
                 {course.description ? (
                     <div>
                         <h2 className="mt-2 text-sm font-medium text-foreground">Description</h2>
@@ -61,7 +69,7 @@ function GuestCourseAccordionItem({ course }: { course: GuestCourseRow }) {
                     </div>
                 ) : null}
                 <CourseGuestLists lists={course.lists} problemCount={course.problemCount} />
-            </AccordionContent>
+            </AccordionPanel>
         </AccordionItem>
     )
 }
@@ -130,11 +138,16 @@ export function GuestCoursesList({ courses }: GuestCoursesListProps) {
                     </EmptyHeader>
                 </Empty>
             ) : (
-                <Accordion type="multiple" value={openItems} onValueChange={setOpenItems} className="gap-4">
+                <AccordionRoot
+                    multiple
+                    value={openItems}
+                    onValueChange={setOpenItems}
+                    className="gap-4 divide-y-0 overflow-visible rounded-none border-0 bg-transparent shadow-none"
+                >
                     {visibleCourses.map((course) => (
                         <GuestCourseAccordionItem key={course.course_key} course={course} />
                     ))}
-                </Accordion>
+                </AccordionRoot>
             )}
         </div>
     )
