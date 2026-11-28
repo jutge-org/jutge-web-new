@@ -7,8 +7,12 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-type AccordionRootBase = Omit<ComponentProps<typeof AccordionPrimitive.Root>, 'value' | 'defaultValue'> & {
+type AccordionRootBase = Omit<
+    ComponentProps<typeof AccordionPrimitive.Root>,
+    'value' | 'defaultValue' | 'onValueChange'
+> & {
     className?: string
+    onValueChange?: (value: string[]) => void
 }
 
 /**
@@ -57,7 +61,7 @@ const asArray = (value?: string | string[]): string[] | undefined => {
  * SmoothUI Accordion — Base UI twin (default).
  * Root keeps a stable width (`overflow-hidden`); panel height via CSS vars.
  */
-const AccordionRoot = ({ className, value, defaultValue, ...props }: AccordionRootProps) => (
+const AccordionRoot = ({ className, value, defaultValue, onValueChange, ...props }: AccordionRootProps) => (
     <AccordionPrimitive.Root
         className={cn(
             'flex w-full min-w-0 flex-col divide-y divide-foreground/15 overflow-hidden rounded-lg border border-foreground/20',
@@ -66,6 +70,13 @@ const AccordionRoot = ({ className, value, defaultValue, ...props }: AccordionRo
         data-slot="accordion"
         defaultValue={asArray(defaultValue)}
         value={asArray(value)}
+        onValueChange={
+            onValueChange
+                ? (nextValue) => {
+                      onValueChange(nextValue as string[])
+                  }
+                : undefined
+        }
         {...props}
     />
 )
