@@ -15,7 +15,13 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+    candySegmentTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 
 const REMOVE_MAX_SUBMISSIONS = 6
 
@@ -208,20 +214,25 @@ export function ProblemDangerZoneView() {
     }
 
     return (
-        <Tabs defaultValue="deprecation" className="w-full">
-            <TabsList className="grid w-full max-w-md grid-cols-2">
-                <TabsTrigger value="deprecation">Deprecation</TabsTrigger>
-                <TabsTrigger value="remove">Removal</TabsTrigger>
+        <TabsRoot defaultValue="deprecation" className="w-full gap-4">
+            <TabsList variant="segment" className={candySegmentTabsListClassName}>
+                <TabsTab value="deprecation" className={candySegmentTabClassName}>
+                    Deprecation
+                </TabsTab>
+                <TabsTab value="remove" className={candySegmentTabClassName}>
+                    Removal
+                </TabsTab>
+                <TabsIndicator className={candyTabIndicatorClassName} />
             </TabsList>
-            <TabsContent value="deprecation" className="mt-4">
+            <TabsPanel value="deprecation" className={smoothSegmentTabsPanelClassName}>
                 <DeprecationForm
                     problem_nm={problem_nm}
                     reason={reason}
                     setReason={setReason}
                     onSave={saveDeprecation}
                 />
-            </TabsContent>
-            <TabsContent value="remove" className="mt-4">
+            </TabsPanel>
+            <TabsPanel value="remove" className={smoothSegmentTabsPanelClassName}>
                 <RemoveProblemForm
                     problem_nm={problem_nm}
                     totalSubmissions={totalSubmissions}
@@ -232,7 +243,7 @@ export function ProblemDangerZoneView() {
                     setRemoveConfirmCheckbox={setRemoveConfirmCheckbox}
                     onRemove={removeProblem}
                 />
-            </TabsContent>
-        </Tabs>
+            </TabsPanel>
+        </TabsRoot>
     )
 }

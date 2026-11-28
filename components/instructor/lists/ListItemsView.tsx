@@ -7,7 +7,13 @@ import SimpleSpinner from '@/components/administrator/SimpleSpinner'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+    candySegmentTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { usePageChanges } from '@/hooks/use-page-changes'
 import { getProblemTitle } from '@/lib/instructor/problems'
 import type { AbstractProblem, InstructorListItem, Profile } from '@/lib/jutge_api_client'
@@ -258,13 +264,18 @@ function DialogToAddProblems({
                 <DialogDescription className="hidden">Add items to list</DialogDescription>
                 <DialogHeader>
                     <DialogTitle>Add items to list</DialogTitle>
-                    <Tabs defaultValue="account">
-                        <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="problems">Problems</TabsTrigger>
-                            <TabsTrigger value="separator">Separator</TabsTrigger>
+                    <TabsRoot defaultValue="problems" className="gap-4">
+                        <TabsList variant="segment" className={candySegmentTabsListClassName}>
+                            <TabsTab value="problems" className={candySegmentTabClassName}>
+                                Problems
+                            </TabsTab>
+                            <TabsTab value="separator" className={candySegmentTabClassName}>
+                                Separator
+                            </TabsTab>
+                            <TabsIndicator className={candyTabIndicatorClassName} />
                         </TabsList>
 
-                        <TabsContent value="problems">
+                        <TabsPanel value="problems" className={smoothSegmentTabsPanelClassName}>
                             <div className="h-96 w-full pt-4 pb-4">
                                 <AgTable
                                     rowData={rows}
@@ -282,9 +293,9 @@ function DialogToAddProblems({
                                 <PlusCircleIcon />
                                 Add problems
                             </SmoothButton>
-                        </TabsContent>
+                        </TabsPanel>
 
-                        <TabsContent value="separator">
+                        <TabsPanel value="separator" className={smoothSegmentTabsPanelClassName}>
                             <div className="h-96 w-full pt-4 pb-4">
                                 <div className="mt-32 flex flex-col gap-2">
                                     <p className="text-sm font-bold">Separator:</p>
@@ -300,8 +311,8 @@ function DialogToAddProblems({
                                 <PlusCircleIcon />
                                 Add separator
                             </SmoothButton>
-                        </TabsContent>
-                    </Tabs>
+                        </TabsPanel>
+                    </TabsRoot>
                 </DialogHeader>
             </DialogContent>
         </Dialog>

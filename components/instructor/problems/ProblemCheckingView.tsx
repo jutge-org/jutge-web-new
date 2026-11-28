@@ -12,7 +12,13 @@ import SimpleSpinner from '@/components/administrator/SimpleSpinner'
 import { WidgetSpinner } from '@/components/general/WidgetSpinner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+    candyActiveTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useHljsThemePreference } from '@/hooks/use-hljs-theme-preference'
 import { useHljsThemeStyles } from '@/hooks/use-hljs-theme-styles'
@@ -94,27 +100,30 @@ function ProblemCheckerDebugTabs({ fields }: { fields: DebugInformationField[] }
         return <p className="py-6 text-center text-sm text-muted-foreground">No debug information available.</p>
     }
 
+    const debugTabClassName = cn(candyActiveTabClassName, 'w-32 min-w-0 flex-none truncate py-1.5')
+
     return (
-        <Tabs
+        <TabsRoot
             value={activeTab}
             onValueChange={(value) => setActiveTab(value as DebugInformationField['key'])}
             className="gap-3"
         >
             <div className="overflow-x-auto">
-                <TabsList className="w-full">
+                <TabsList variant="segment" className={cn(candySegmentTabsListClassName, 'w-max min-w-full')}>
                     {fields.map((field) => (
-                        <TabsTrigger key={field.key} value={field.key} className="w-32 truncate">
+                        <TabsTab key={field.key} value={field.key} className={debugTabClassName}>
                             {field.label}
-                        </TabsTrigger>
+                        </TabsTab>
                     ))}
+                    <TabsIndicator className={candyTabIndicatorClassName} />
                 </TabsList>
             </div>
             {fields.map((field) => (
-                <TabsContent key={field.key} value={field.key}>
+                <TabsPanel key={field.key} value={field.key} className={smoothSegmentTabsPanelClassName}>
                     <DebugFieldContent field={field} />
-                </TabsContent>
+                </TabsPanel>
             ))}
-        </Tabs>
+        </TabsRoot>
     )
 }
 

@@ -16,7 +16,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+    candySegmentTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { getProblemTitle } from '@/lib/instructor/problems'
 import type { Dict } from '@/lib/instructor/utils'
@@ -191,20 +197,41 @@ export function ExamStatisticsView({ profile, live }: ExamStatisticsViewProps) {
     )
 
     return (
-        <Tabs defaultValue="submissions" className="w-full">
-            <TabsList className="grid w-full grid-cols-5 mb-4">
-                <TabsTrigger value="submissions">Submissions</TabsTrigger>
-                <TabsTrigger value="statuses">Statuses</TabsTrigger>
-                <TabsTrigger value="timeline">Timeline</TabsTrigger>
-                <TabsTrigger value="compilers">Compilers</TabsTrigger>
-                <TabsTrigger value="proglangs">Proglangs</TabsTrigger>
+        <TabsRoot defaultValue="submissions" className="w-full gap-4">
+            <TabsList variant="segment" className={candySegmentTabsListClassName}>
+                <TabsTab value="submissions" className={candySegmentTabClassName}>
+                    Submissions
+                </TabsTab>
+                <TabsTab value="statuses" className={candySegmentTabClassName}>
+                    Statuses
+                </TabsTab>
+                <TabsTab value="timeline" className={candySegmentTabClassName}>
+                    Timeline
+                </TabsTab>
+                <TabsTab value="compilers" className={candySegmentTabClassName}>
+                    Compilers
+                </TabsTab>
+                <TabsTab value="proglangs" className={candySegmentTabClassName}>
+                    Proglangs
+                </TabsTab>
+                <TabsIndicator className={candyTabIndicatorClassName} />
             </TabsList>
-            <TabsContent value="submissions">{submissions}</TabsContent>
-            <TabsContent value="statuses">{statuses}</TabsContent>
-            <TabsContent value="timeline">{timeline}</TabsContent>
-            <TabsContent value="compilers">{compilers}</TabsContent>
-            <TabsContent value="proglangs">{proglangs}</TabsContent>
-        </Tabs>
+            <TabsPanel value="submissions" className={smoothSegmentTabsPanelClassName}>
+                {submissions}
+            </TabsPanel>
+            <TabsPanel value="statuses" className={smoothSegmentTabsPanelClassName}>
+                {statuses}
+            </TabsPanel>
+            <TabsPanel value="timeline" className={smoothSegmentTabsPanelClassName}>
+                {timeline}
+            </TabsPanel>
+            <TabsPanel value="compilers" className={smoothSegmentTabsPanelClassName}>
+                {compilers}
+            </TabsPanel>
+            <TabsPanel value="proglangs" className={smoothSegmentTabsPanelClassName}>
+                {proglangs}
+            </TabsPanel>
+        </TabsRoot>
     )
 }
 
