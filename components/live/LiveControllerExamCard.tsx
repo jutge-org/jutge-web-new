@@ -266,11 +266,11 @@ function ParticipantStatsValue({
     items.push({ key: 'total', label: 'Total' })
 
     return (
-        <dl className="flex flex-wrap justify-center gap-2">
+        <dl className="flex w-full gap-2 sm:gap-3">
             {items.map((item) => (
                 <div
                     key={item.key}
-                    className="min-w-[4.5rem] rounded-lg border border-border/80 bg-muted/30 px-3 py-2"
+                    className="min-w-0 flex-1 rounded-lg border border-border/80 bg-muted/30 px-2 py-2 sm:px-3"
                 >
                     <dt className="text-right text-[0.65rem] font-semibold tracking-wide text-muted-foreground uppercase">
                         {item.label}
@@ -440,7 +440,7 @@ export function ControllerExamParticipantsCard({
 
     return (
         <Card className={cn(CONTROLLER_CARD_CLASS, className)}>
-            <CardContent className="flex flex-col items-center justify-center px-4 py-4 sm:px-5 sm:py-5">
+            <CardContent className="flex flex-col items-stretch justify-center px-4 py-4 sm:px-5 sm:py-5">
                 <ParticipantStatsValue
                     contest={exam.contest != 0}
                     loading={participantsLoading}

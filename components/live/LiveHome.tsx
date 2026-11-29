@@ -19,8 +19,14 @@ import { ApiStatusCard } from '@/components/live/ApiStatusCard'
 import { ContestWatchForm } from '@/components/live/ContestWatchForm'
 import { LiveErrorNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
-import AnimatedTabs from '@/components/smoothui/animated-tabs'
 import SmoothButton from '@/components/smoothui/smooth-button'
+import {
+    candySegmentTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { useAppearancePreferences } from '@/components/AppearancePreferencesProvider'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import { Button } from '@/components/ui/button'
@@ -42,14 +48,12 @@ import type { ReadyExam } from '@/lib/jutge_api_client'
 import { isMotionReduced } from '@/lib/reducedMotion'
 import { cn } from '@/lib/utils'
 
-const CONTEST_TABS_LAYOUT_ID = 'contest-home-tabs'
-
-const CONTEST_TABS = [
-    { id: 'arena', label: 'Player arena', icon: <SwordsIcon aria-hidden className="size-4" /> },
-    { id: 'lounge', label: 'Spectator lounge', icon: <EyeIcon aria-hidden className="size-4" /> },
-]
-
 type ContestTabId = 'arena' | 'lounge'
+
+const contestHomeTabClassName = cn(
+    candySegmentTabClassName,
+    'gap-1.5 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+)
 
 export function LiveHome() {
     const site = useSiteMode()
@@ -100,38 +104,35 @@ function ContestHome() {
     return (
         <LivePage className="min-h-0 flex-1">
             <LiveArenaHeroImage contest motionReduced={motionReduced} />
-            <AnimatedTabs
-                activeTab={tab}
-                className="flex w-full"
-                layoutId={CONTEST_TABS_LAYOUT_ID}
-                onChange={(tabId) => setTab(tabId as ContestTabId)}
-                tabs={CONTEST_TABS}
-                variant="segment"
-            />
-            <div
-                aria-labelledby={`${CONTEST_TABS_LAYOUT_ID}-tab-arena`}
-                className="w-full"
-                hidden={tab !== 'arena'}
-                id={`${CONTEST_TABS_LAYOUT_ID}-panel-arena`}
-                role="tabpanel"
+            <TabsRoot
+                value={tab}
+                onValueChange={(value) => setTab(value as ContestTabId)}
+                className="w-full gap-4"
             >
-                <LiveSignInCardShell contest inPreExam={false}>
-                    <LiveSignIn contest polished className="w-full text-left" />
-                </LiveSignInCardShell>
-            </div>
-            <div
-                aria-labelledby={`${CONTEST_TABS_LAYOUT_ID}-tab-lounge`}
-                className="w-full"
-                hidden={tab !== 'lounge'}
-                id={`${CONTEST_TABS_LAYOUT_ID}-panel-lounge`}
-                role="tabpanel"
-            >
-                <Card className="w-full border border-border shadow-sm ring-0">
-                    <CardContent className="flex justify-center p-5">
-                        <ContestWatchForm className="w-full max-w-md" />
-                    </CardContent>
-                </Card>
-            </div>
+                <TabsList variant="segment" className={candySegmentTabsListClassName}>
+                    <TabsTab value="arena" className={contestHomeTabClassName}>
+                        <SwordsIcon aria-hidden />
+                        Player arena
+                    </TabsTab>
+                    <TabsTab value="lounge" className={contestHomeTabClassName}>
+                        <EyeIcon aria-hidden />
+                        Spectator lounge
+                    </TabsTab>
+                    <TabsIndicator className={candyTabIndicatorClassName} />
+                </TabsList>
+                <TabsPanel value="arena" className={smoothSegmentTabsPanelClassName}>
+                    <LiveSignInCardShell contest cardClassName="flex h-64 flex-col" inPreExam={false}>
+                        <LiveSignIn contest polished className="w-full text-left" />
+                    </LiveSignInCardShell>
+                </TabsPanel>
+                <TabsPanel value="lounge" className={smoothSegmentTabsPanelClassName}>
+                    <Card className="flex h-64 w-full flex-col border border-border shadow-sm ring-0">
+                        <CardContent className="flex min-h-0 flex-1 items-center justify-center p-5">
+                            <ContestWatchForm className="w-full max-w-md" />
+                        </CardContent>
+                    </Card>
+                </TabsPanel>
+            </TabsRoot>
             <ApiStatusCard className="mt-auto shrink-0" />
         </LivePage>
     )
@@ -165,13 +166,15 @@ function LiveSignInCardShell({
     contest,
     inPreExam,
     children,
+    cardClassName,
 }: {
     contest: boolean
     inPreExam: boolean
     children: ReactNode
+    cardClassName?: string
 }) {
     const card = (
-        <Card className="w-full border border-border shadow-sm ring-0">
+        <Card className={cn('w-full border border-border shadow-sm ring-0', cardClassName)}>
             {inPreExam ? (
                 <CardHeader className="border-b">
                     <CardTitle className="w-full justify-center text-center">
@@ -179,7 +182,9 @@ function LiveSignInCardShell({
                     </CardTitle>
                 </CardHeader>
             ) : null}
-            <CardContent className="flex justify-center p-5">
+            <CardContent
+                className={cn('flex justify-center p-5', cardClassName && !inPreExam && 'min-h-0 flex-1 items-center')}
+            >
                 <div className="flex w-full max-w-md flex-col gap-4">{children}</div>
             </CardContent>
         </Card>
