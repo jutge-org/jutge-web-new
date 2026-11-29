@@ -68,7 +68,7 @@ export function AppearanceSettingsDialog() {
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             {mounted ? (
-                <DialogContent className="flex max-h-[80vh] w-full max-w-lg flex-col gap-0 overflow-hidden p-0 md:max-w-3xl">
+                <DialogContent className="flex max-h-[80vh] w-full max-w-lg flex-col gap-0 overflow-hidden border border-border p-0 shadow-lg ring-0 md:max-w-3xl">
                     <DialogHeader className="shrink-0 border-b border-border px-6 pb-4 pt-6">
                         <DialogTitle>Settings</DialogTitle>
                         <DialogDescription>Customize Jutge.org to your needs and liking.</DialogDescription>
