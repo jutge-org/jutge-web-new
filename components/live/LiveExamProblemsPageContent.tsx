@@ -12,7 +12,7 @@ export function LiveExamProblemsPageContent({ exam }: { exam: RunningExam }) {
     return (
         <LivePage>
             <div className="flex justify-end">
-                <LiveListLayoutToggle layout={layout} onToggle={toggleLayout} />
+                <LiveListLayoutToggle layout={layout} scope="problems" onToggle={toggleLayout} />
             </div>
             <LiveExamProblemsList exam={exam} layout={layout} />
         </LivePage>

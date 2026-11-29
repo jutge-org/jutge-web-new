@@ -12,8 +12,8 @@ type LiveExamDocumentsListProps = {
 }
 
 export function LiveExamDocumentsList({ documents, layout, onError }: LiveExamDocumentsListProps) {
-    if (layout === 'cards') {
-        return <LiveExamDocumentsGrid documents={documents} onError={onError} />
+    if (layout === 'cards' || layout === 'rows') {
+        return <LiveExamDocumentsGrid documents={documents} onError={onError} cardLayout={layout} />
     }
     return <LiveExamDocumentsTable documents={documents} onError={onError} />
 }

@@ -8,6 +8,7 @@ import {
     LIVE_EXAM_LIST_LAYOUT_PARAM,
     type LiveExamListLayout,
     type LiveExamListLayoutScope,
+    getNextLiveExamListLayout,
     parseLiveExamListLayout,
     readLiveExamListLayout,
     shouldSyncLiveExamListLayoutUrl,
@@ -44,7 +45,7 @@ export function useLiveExamListLayout(scope: LiveExamListLayoutScope) {
 
     const toggleLayout = useCallback(() => {
         setLayoutState((current) => {
-            const next: LiveExamListLayout = current === 'cards' ? 'table' : 'cards'
+            const next = getNextLiveExamListLayout(current, scope)
             writeLiveExamListLayout(scope, next)
             if (shouldSyncLiveExamListLayoutUrl(scope, pathname)) {
                 const params = liveExamListLayoutSearchParams(searchParams, next)

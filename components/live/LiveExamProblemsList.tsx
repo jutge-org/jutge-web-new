@@ -46,12 +46,13 @@ export function LiveExamProblemsList({ exam, layout }: LiveExamProblemsListProps
 
     const loading = problems === null
 
-    if (layout === 'cards') {
+    if (layout === 'cards' || layout === 'rows') {
         return (
             <LiveExamProblemsGrid
                 problems={problems ?? []}
                 examProblemsByNm={examProblemsByNm}
                 loading={loading}
+                cardLayout={layout}
             />
         )
     }

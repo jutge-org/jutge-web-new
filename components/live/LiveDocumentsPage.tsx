@@ -25,7 +25,7 @@ function LiveDocumentsPageAuthenticated() {
         <LivePage>
             {documents.length > 0 ? (
                 <div className="flex justify-end">
-                    <LiveListLayoutToggle layout={layout} onToggle={toggleLayout} />
+                    <LiveListLayoutToggle layout={layout} scope="documents" onToggle={toggleLayout} />
                 </div>
             ) : null}
             {error ? <LiveNotice>{error}</LiveNotice> : null}

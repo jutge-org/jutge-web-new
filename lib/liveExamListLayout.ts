@@ -1,4 +1,4 @@
-export type LiveExamListLayout = 'cards' | 'table'
+export type LiveExamListLayout = 'cards' | 'rows' | 'table'
 
 export type LiveExamListLayoutScope = 'problems' | 'documents'
 
@@ -15,8 +15,17 @@ const PATH_BY_SCOPE: Record<LiveExamListLayoutScope, string> = {
 }
 
 export function parseLiveExamListLayout(value: string | null | undefined): LiveExamListLayout | null {
-    if (value === 'cards' || value === 'table') return value
+    if (value === 'cards' || value === 'rows' || value === 'table') return value
     return null
+}
+
+export function getNextLiveExamListLayout(
+    current: LiveExamListLayout,
+    _scope: LiveExamListLayoutScope,
+): LiveExamListLayout {
+    if (current === 'cards') return 'rows'
+    if (current === 'rows') return 'table'
+    return 'cards'
 }
 
 export function readLiveExamListLayout(scope: LiveExamListLayoutScope): LiveExamListLayout {

@@ -1,18 +1,36 @@
 'use client'
 
-import { LayoutGridIcon, TableIcon } from 'lucide-react'
+import { LayoutGridIcon, Rows3Icon, TableIcon } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import type { LiveExamListLayout } from '@/lib/liveExamListLayout'
+import {
+    getNextLiveExamListLayout,
+    type LiveExamListLayout,
+    type LiveExamListLayoutScope,
+} from '@/lib/liveExamListLayout'
 
 type LiveListLayoutToggleProps = {
     layout: LiveExamListLayout
+    scope: LiveExamListLayoutScope
     onToggle: () => void
 }
 
-export function LiveListLayoutToggle({ layout, onToggle }: LiveListLayoutToggleProps) {
-    const layoutToggleLabel = layout === 'cards' ? 'Show table' : 'Show cards'
+function layoutToggleLabel(next: LiveExamListLayout): string {
+    if (next === 'rows') return 'Show rows'
+    if (next === 'table') return 'Show table'
+    return 'Show cards'
+}
+
+function LayoutToggleTargetIcon({ layout }: { layout: LiveExamListLayout }) {
+    if (layout === 'rows') return <Rows3Icon className="size-4" aria-hidden />
+    if (layout === 'table') return <TableIcon className="size-4" aria-hidden />
+    return <LayoutGridIcon className="size-4" aria-hidden />
+}
+
+export function LiveListLayoutToggle({ layout, scope, onToggle }: LiveListLayoutToggleProps) {
+    const nextLayout = getNextLiveExamListLayout(layout, scope)
+    const layoutToggleLabelText = layoutToggleLabel(nextLayout)
 
     return (
         <TooltipProvider>
@@ -23,17 +41,13 @@ export function LiveListLayoutToggle({ layout, onToggle }: LiveListLayoutToggleP
                         variant="ghost"
                         size="icon-sm"
                         className="text-muted-foreground hover:text-foreground"
-                        aria-label={layoutToggleLabel}
+                        aria-label={layoutToggleLabelText}
                         onClick={onToggle}
                     >
-                        {layout === 'cards' ? (
-                            <TableIcon className="size-4" aria-hidden />
-                        ) : (
-                            <LayoutGridIcon className="size-4" aria-hidden />
-                        )}
+                        <LayoutToggleTargetIcon layout={nextLayout} />
                     </Button>
                 </TooltipTrigger>
-                <TooltipContent side="left">{layoutToggleLabel}</TooltipContent>
+                <TooltipContent side="left">{layoutToggleLabelText}</TooltipContent>
             </Tooltip>
         </TooltipProvider>
     )

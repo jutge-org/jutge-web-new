@@ -24,7 +24,7 @@ function LiveExamDocumentsSectionInner({ documents, docError, onError }: LiveExa
                 <LiveSectionHeading id="live-documents-heading" href="/documents">
                     Documents
                 </LiveSectionHeading>
-                <LiveListLayoutToggle layout={layout} onToggle={toggleLayout} />
+                <LiveListLayoutToggle layout={layout} scope="documents" onToggle={toggleLayout} />
             </div>
             {docError ? <LiveNotice>{docError}</LiveNotice> : null}
             <LiveExamDocumentsList documents={documents} layout={layout} onError={onError} />
