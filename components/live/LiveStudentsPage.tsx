@@ -47,6 +47,9 @@ function flagCell(value: number | null | undefined): string {
     return value ? 'Yes' : 'No'
 }
 
+/** Wide enough for header labels plus the column filter control (cells are only Yes/No). */
+const ROSTER_FLAG_COLUMN_WIDTH = 116
+
 function LiveParticipantIpList({ ips }: { ips: string[] }) {
     if (ips.length === 0) {
         return <p className="text-sm text-muted-foreground">—</p>
@@ -434,28 +437,28 @@ function LiveStudentsTable({ rows, contest, onRowOpen }: LiveStudentsTableProps)
             },
             {
                 field: 'entered',
-                width: 88,
+                width: ROSTER_FLAG_COLUMN_WIDTH,
                 valueGetter: (params) => flagCell(params.data?.entered),
                 filter: 'agTextColumnFilter',
                 filterParams: yesNoFilterParams,
             },
             {
                 field: 'finished',
-                width: 88,
+                width: ROSTER_FLAG_COLUMN_WIDTH,
                 valueGetter: (params) => flagCell(params.data?.finished),
                 filter: 'agTextColumnFilter',
                 filterParams: yesNoFilterParams,
             },
             {
                 field: 'banned',
-                width: 88,
+                width: ROSTER_FLAG_COLUMN_WIDTH,
                 valueGetter: (params) => flagCell(params.data?.banned),
                 filter: 'agTextColumnFilter',
                 filterParams: yesNoFilterParams,
             },
             {
                 field: 'invited',
-                width: 88,
+                width: ROSTER_FLAG_COLUMN_WIDTH,
                 hide: !contest,
                 valueGetter: (params) => flagCell(params.data?.invited),
                 filter: 'agTextColumnFilter',
