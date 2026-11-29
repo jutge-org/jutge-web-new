@@ -1,11 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { useMemo } from 'react'
 
 import { useAuth } from '@/components/AuthProvider'
 import { ExamStatisticsView } from '@/components/instructor/exams/ExamStatisticsView'
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
+import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 
 export function LiveStatisticsPage() {
@@ -26,11 +26,16 @@ export function LiveStatisticsPage() {
 
     if (session.loading) return <LiveSpinner />
     if (session.role !== 'tutor') {
+        if (!session.authenticated) {
+            return (
+                <LivePage>
+                    <LiveSignInRequiredCard />
+                </LivePage>
+            )
+        }
         return (
             <LivePage>
-                <LiveNotice>
-                    {session.authenticated ? 'Statistics are for tutors.' : <Link href="/">Sign in</Link>}
-                </LiveNotice>
+                <LiveNotice>Statistics are for tutors.</LiveNotice>
             </LivePage>
         )
     }

@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { Suspense, useCallback, useMemo, useState } from 'react'
 
 import { LiveExamDocumentsList } from '@/components/live/LiveExamDocumentsList'
@@ -56,15 +55,7 @@ function LiveDocumentsPageAuthenticatedWithSearchParams() {
 
 export function LiveDocumentsPage() {
     return (
-        <LiveSessionGate
-            signedOut={
-                <LivePage>
-                    <LiveNotice>
-                        <Link href="/">Sign in</Link> to see exam documents.
-                    </LiveNotice>
-                </LivePage>
-            }
-        >
+        <LiveSessionGate>
             <LiveDocumentsPageAuthenticatedWithSearchParams />
         </LiveSessionGate>
     )

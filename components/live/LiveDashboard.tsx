@@ -1,11 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
 import { ExamSubmissionsTable } from '@/components/exams/ExamSubmissionsTable'
 import { ExamTimerCard } from '@/components/live/ExamTimerCard'
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
+import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
 import { LiveExamDocumentsSection } from '@/components/live/LiveExamDocumentsSection'
 import { LiveExamProblemsCards } from '@/components/live/LiveExamProblemsSection'
 import { ControllerExamTimerCard } from '@/components/live/ControllerExamTimerCard'
@@ -94,12 +94,7 @@ export function LiveDashboard() {
     if (!session.authenticated) {
         return (
             <LivePage title="Dashboard">
-                <LiveNotice>
-                    <Link href="/" className="underline">
-                        Sign in
-                    </Link>{' '}
-                    to enter.
-                </LiveNotice>
+                <LiveSignInRequiredCard />
             </LivePage>
         )
     }

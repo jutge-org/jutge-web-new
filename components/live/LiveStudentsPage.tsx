@@ -2,13 +2,13 @@
 
 import type { ColDef, RowClickedEvent } from 'ag-grid-community'
 import { CheckIcon, CircleCheckIcon, ClockPlusIcon } from 'lucide-react'
-import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { toast } from 'sonner'
 
 import { AgTableFull } from '@/components/administrator/AgTable'
 import { EmailAddressText } from '@/components/general/EmailAddressText'
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
+import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
 import { ProfileFormRow } from '@/components/profile/ProfileFormRow'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import { useSiteMode } from '@/components/SiteModeProvider'
@@ -552,11 +552,16 @@ export function LiveStudentsPage() {
 
     if (session.loading) return <LiveSpinner />
     if (session.role !== 'tutor') {
+        if (!session.authenticated) {
+            return (
+                <LivePage>
+                    <LiveSignInRequiredCard />
+                </LivePage>
+            )
+        }
         return (
             <LivePage>
-                <LiveNotice>
-                    {session.authenticated ? 'The roster is for tutors.' : <Link href="/">Sign in</Link>}
-                </LiveNotice>
+                <LiveNotice>The roster is for tutors.</LiveNotice>
             </LivePage>
         )
     }

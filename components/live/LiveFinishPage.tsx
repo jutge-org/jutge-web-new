@@ -1,9 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
 
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
+import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import { Button } from '@/components/ui/button'
 import { liveErrorMessage } from '@/lib/data/liveExam'
@@ -15,12 +15,17 @@ export function LiveFinishPage() {
     const [error, setError] = useState<string | null>(null)
 
     if (session.loading) return <LiveSpinner />
-    if (!session.authenticated || session.role !== 'student') {
+    if (!session.authenticated) {
         return (
             <LivePage title="Finish">
-                <LiveNotice>
-                    {session.authenticated ? 'Tutors do not finish their own session here.' : <Link href="/">Sign in</Link>}
-                </LiveNotice>
+                <LiveSignInRequiredCard />
+            </LivePage>
+        )
+    }
+    if (session.role !== 'student') {
+        return (
+            <LivePage title="Finish">
+                <LiveNotice>Tutors do not finish their own session here.</LiveNotice>
             </LivePage>
         )
     }

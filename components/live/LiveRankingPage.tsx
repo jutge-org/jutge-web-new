@@ -1,11 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { PauseIcon, RabbitIcon, RefreshCwIcon, SnailIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { ExamRankingTable } from '@/components/exams/ExamRankingTable'
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
+import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import { Button } from '@/components/ui/button'
@@ -95,9 +95,7 @@ export function LiveRankingPage() {
     if (!session.authenticated) {
         return (
             <LivePage>
-                <LiveNotice>
-                    <Link href="/">Sign in</Link> to see the ranking.
-                </LiveNotice>
+                <LiveSignInRequiredCard />
             </LivePage>
         )
     }

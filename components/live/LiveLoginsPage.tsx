@@ -1,11 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { Clock3Icon, PauseIcon, RabbitIcon, RefreshCwIcon, ShieldCheckIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { EmailAddressText } from '@/components/general/EmailAddressText'
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
+import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import AnimatedTabs from '@/components/smoothui/animated-tabs'
 import { Button } from '@/components/ui/button'
@@ -343,11 +343,16 @@ export function LiveLoginsPage() {
 
     if (session.loading) return <LiveSpinner />
     if (session.role !== 'tutor') {
+        if (!session.authenticated) {
+            return (
+                <LivePage>
+                    <LiveSignInRequiredCard />
+                </LivePage>
+            )
+        }
         return (
             <LivePage>
-                <LiveNotice>
-                    {session.authenticated ? 'IP control is for tutors.' : <Link href="/">Sign in</Link>}
-                </LiveNotice>
+                <LiveNotice>IP control is for tutors.</LiveNotice>
             </LivePage>
         )
     }

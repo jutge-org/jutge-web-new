@@ -1,9 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { Suspense } from 'react'
 
-import { LiveNotice, LiveSpinner } from '@/components/live/LiveChrome'
+import { LiveSpinner } from '@/components/live/LiveChrome'
 import { LiveExamProblemsPageContent } from '@/components/live/LiveExamProblemsPageContent'
 import { LiveSessionGate } from '@/components/live/LiveSessionGate'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
@@ -29,14 +28,7 @@ function LiveProblemsPageAuthenticatedWithSearchParams() {
 
 export function LiveProblemsPage() {
     return (
-        <LiveSessionGate
-            loadingFallback={<LiveSpinner label="Loading problems…" />}
-            signedOut={
-                <LiveNotice>
-                    <Link href="/">Sign in</Link> to see the problems.
-                </LiveNotice>
-            }
-        >
+        <LiveSessionGate loadingFallback={<LiveSpinner label="Loading problems…" />}>
             <LiveProblemsPageAuthenticatedWithSearchParams />
         </LiveSessionGate>
     )

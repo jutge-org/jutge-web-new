@@ -1,9 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { LiveNotice, LiveSpinner } from '@/components/live/LiveChrome'
+import { LiveSpinner } from '@/components/live/LiveChrome'
+import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 
 export function LiveSessionGate({
@@ -18,13 +18,7 @@ export function LiveSessionGate({
     const session = useLiveSession()
     if (session.loading) return loadingFallback ?? <LiveSpinner />
     if (!session.authenticated) {
-        return (
-            signedOut ?? (
-                <LiveNotice>
-                    <Link href="/">Sign in</Link> to view this page.
-                </LiveNotice>
-            )
-        )
+        return signedOut ?? <LiveSignInRequiredCard />
     }
     return children
 }
