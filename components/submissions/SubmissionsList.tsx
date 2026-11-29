@@ -4,7 +4,7 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { SearchIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { fetchProblemSubmissionsRowsAction, fetchSubmissionsRowsAction } from '@/lib/data/submissionsActions'
 import { AgTable, AgTableFull } from '@/components/administrator/AgTable'
@@ -77,10 +77,22 @@ export function SubmissionsList(props: SubmissionsListProps) {
     const [columnVisibility, setColumnVisibility] = useState<SubmissionsColumnVisibility>(
         showAnnotationColumn ? DEFAULT_SUBMISSIONS_COLUMN_VISIBILITY : LIVE_SUBMISSIONS_COLUMN_VISIBILITY,
     )
+    const [refreshing, setRefreshing] = useState(false)
 
     useEffect(() => {
         setRows(initialRows)
     }, [initialRows])
+
+    const handleRefresh = useCallback(async () => {
+        if (!onRefreshPending || refreshing) return
+        setRefreshing(true)
+        try {
+            const nextRows = await onRefreshPending()
+            setRows(nextRows)
+        } finally {
+            setRefreshing(false)
+        }
+    }, [onRefreshPending, refreshing])
 
     const hasPending = rows.some((row) => row.verdict === 'Pending')
 
@@ -332,6 +344,8 @@ export function SubmissionsList(props: SubmissionsListProps) {
                     showHelp={showHelp}
                     showAnnotationColumn={showAnnotationColumn}
                     tutorLatestLimit={tutorLatestLimit}
+                    onRefresh={tutorLatestLimit ? handleRefresh : undefined}
+                    refreshing={refreshing}
                 />
                 <div
                     aria-busy="true"
@@ -372,6 +386,8 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 showHelp={showHelp}
                 showAnnotationColumn={showAnnotationColumn}
                 tutorLatestLimit={tutorLatestLimit}
+                onRefresh={tutorLatestLimit ? handleRefresh : undefined}
+                refreshing={refreshing}
             />
 
             {visibleRows.length === 0 ? (
