@@ -125,6 +125,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
 
     const okKoCounts = useMemo(() => tallySubmissionOkKo(rows), [rows])
     const showStudentEmail = variant === 'default' && rows.some((row) => row.studentEmail)
+    const evenControllerColumns = !showAnnotationColumn && showStudentEmail
 
     function handleColumnVisibilityChange(field: SubmissionsColumnField, visible: boolean) {
         setColumnVisibility((current) => ({ ...current, [field]: visible }))
@@ -152,7 +153,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                       {
                           field: 'studentEmail',
                           headerName: 'Student',
-                          width: 220,
+                          ...(evenControllerColumns ? { flex: 1, minWidth: 160 } : { width: 220 }),
                           sortable: true,
                           filter: true,
                           cellRenderer: (params: { data: SubmissionRow }) =>
@@ -189,7 +190,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 : {
                     field: 'problem_id',
                     headerName: 'Problem',
-                    width: 112,
+                    ...(evenControllerColumns ? { flex: 1, minWidth: 110 } : { width: 112 }),
                     sortable: true,
                     filter: true,
                     hide: !columnVisibility.problem_id,
@@ -211,7 +212,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'submission_id',
                 headerName: 'Submission',
-                width: 130,
+                width: evenControllerColumns ? 108 : 130,
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.submission_id,
@@ -230,7 +231,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'verdict',
                 headerName: 'Verdict',
-                ...(showAnnotationColumn ? { width: 180 } : { flex: 1, minWidth: 180 }),
+                width: evenControllerColumns ? 100 : showAnnotationColumn ? 160 : 120,
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.verdict,
@@ -261,7 +262,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'compiler_id',
                 headerName: 'Compiler',
-                width: 120,
+                width: evenControllerColumns ? 100 : 120,
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.compiler_id,
@@ -281,7 +282,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'time_inMs',
                 headerName: 'Time',
-                width: 180,
+                ...(evenControllerColumns ? { flex: 1, minWidth: 132 } : { width: 180 }),
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.time_inMs,
@@ -314,7 +315,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                   ]
                 : []),
         ],
-        [columnVisibility, showAnnotationColumn, showStudentEmail, variant],
+        [columnVisibility, evenControllerColumns, showAnnotationColumn, showStudentEmail, variant],
     )
 
     if (loading) {
