@@ -19,10 +19,18 @@ export function isDashboardCardAccentsEnabled(preference: DashboardCardAccentsPr
     return preference === DASHBOARD_CARD_ACCENTS_ON
 }
 
-/** Top border class for dashboard widgets when accents are optional. */
-export function dashboardCardTopBorderClass(
-    accentClassName: string,
-    accentsEnabled: boolean,
-): string {
-    return accentsEnabled ? accentClassName : 'border-t-border'
+/**
+ * Extra border classes for dashboard widget shells, on top of a uniform `border border-border`.
+ * Colorful mode uses a thicker colored top edge; subdued mode is a plain border all around.
+ */
+export function dashboardCardShellBorderClass(accentClassName: string, accentsEnabled: boolean): string {
+    return accentsEnabled ? `border-t-2 ${accentClassName}` : ''
+}
+
+/** Base chrome for home dashboard widgets that use shadcn `Card` (drops the default card ring). */
+export const DASHBOARD_HOME_WIDGET_SHELL_CLASS = 'border border-border bg-card shadow-sm ring-0'
+
+export function dashboardHomeWidgetShellClass(accentClassName: string, accentsEnabled: boolean): string {
+    const accent = dashboardCardShellBorderClass(accentClassName, accentsEnabled)
+    return accent ? `${DASHBOARD_HOME_WIDGET_SHELL_CLASS} ${accent}` : DASHBOARD_HOME_WIDGET_SHELL_CLASS
 }

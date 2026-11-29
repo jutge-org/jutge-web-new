@@ -17,7 +17,7 @@ import jutge from '@/lib/jutge'
 import { dashboardSummary, type DashboardSummary } from '@/lib/statistics/data'
 import { buildHeatmapWeekGrid } from '@/lib/statistics/heatmap'
 import type { SubmissionRow } from '@/lib/submissions'
-import { dashboardCardTopBorderClass } from '@/lib/dashboardCardAccents'
+import { dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
 import { cn } from '@/lib/utils'
 import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
@@ -78,8 +78,8 @@ export function HomeActivityStats() {
         <div className="grid gap-4 lg:grid-cols-5">
             <Card
                 className={cn(
-                    'rounded-2xl border border-border border-t-2 shadow-sm lg:col-span-3',
-                    dashboardCardTopBorderClass('border-t-yellow-400', cardAccentsEnabled),
+                    'rounded-2xl lg:col-span-3',
+                    dashboardHomeWidgetShellClass('border-t-yellow-400', cardAccentsEnabled),
                 )}
             >
                 <CardHeader>
@@ -132,8 +132,8 @@ function SummaryMetricsCard({
     return (
         <Card
             className={cn(
-                'h-full rounded-2xl border border-border border-t-2 shadow-sm',
-                dashboardCardTopBorderClass('border-t-sky-500', cardAccentsEnabled),
+                'h-full rounded-2xl',
+                dashboardHomeWidgetShellClass('border-t-sky-500', cardAccentsEnabled),
             )}
         >
             <CardHeader className="p-0">

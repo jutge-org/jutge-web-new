@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { fetchTradingCards, type TradingCardRow } from '@/lib/data/tradingCards'
 import jutge from '@/lib/jutge'
 import { tradingCardDisplayName } from '@/lib/tradingCards'
-import { dashboardCardTopBorderClass } from '@/lib/dashboardCardAccents'
+import { dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
 import { cn } from '@/lib/utils'
 import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
@@ -50,10 +50,7 @@ export function HomeRecentCollectibleCards() {
     return (
         <>
             <Card
-                className={cn(
-                    'rounded-2xl border border-border border-t-2 shadow-sm',
-                    dashboardCardTopBorderClass('border-t-rose-500', cardAccentsEnabled),
-                )}
+                className={cn('rounded-2xl', dashboardHomeWidgetShellClass('border-t-rose-500', cardAccentsEnabled))}
             >
                 <CardHeader className="p-0">
                     <Link
