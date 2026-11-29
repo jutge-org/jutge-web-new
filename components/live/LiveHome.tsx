@@ -44,6 +44,7 @@ import {
 } from '@/components/ui/combobox'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatLiveDateTime } from '@/lib/data/liveExam'
+import { consumeLiveSignInReturnTo } from '@/lib/liveSignInReturn'
 import type { ReadyExam } from '@/lib/jutge_api_client'
 import { isMotionReduced } from '@/lib/reducedMotion'
 import { cn } from '@/lib/utils'
@@ -288,7 +289,8 @@ function LiveSignIn({
             setError(result.error)
             return
         }
-        router.replace('/')
+        const returnTo = consumeLiveSignInReturnTo()
+        router.replace(returnTo ?? '/')
     }
 
     async function reloadExams() {
