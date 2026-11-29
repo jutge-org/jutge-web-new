@@ -29,7 +29,12 @@ import { SubmissionNavButton } from '@/components/submissions/SubmissionNavButto
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+    candyActiveTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useFontScalePreference } from '@/hooks/use-font-scale-preference'
 import { useMonacoThemePreference } from '@/hooks/use-monaco-theme-preference'
@@ -417,21 +422,26 @@ export function DebugInformationEditor({
                     </div>
                 </header>
 
-                <Tabs
+                <TabsRoot
                     value={activeTab}
                     onValueChange={(value) => setActiveTab(value as DebugInformationField['key'])}
                     className="shrink-0 gap-0"
                 >
                     <div className="overflow-x-auto border-b border-border px-4 py-2">
-                        <TabsList className="w-full">
+                        <TabsList variant="segment" className={cn(candySegmentTabsListClassName, 'w-max min-w-full')}>
                             {fields.map((field) => (
-                                <TabsTrigger key={field.key} value={field.key} className="w-32 truncate">
+                                <TabsTab
+                                    key={field.key}
+                                    value={field.key}
+                                    className={cn(candyActiveTabClassName, 'w-32 shrink-0 truncate py-1.5')}
+                                >
                                     {field.label}
-                                </TabsTrigger>
+                                </TabsTab>
                             ))}
+                            <TabsIndicator className={candyTabIndicatorClassName} />
                         </TabsList>
                     </div>
-                </Tabs>
+                </TabsRoot>
 
                 <div className="min-h-0 flex-1">
                     <MonacoEditor

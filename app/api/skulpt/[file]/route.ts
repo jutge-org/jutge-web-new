@@ -3,12 +3,24 @@ import path from 'path'
 
 import { NextResponse } from 'next/server'
 
-const skulptFiles = {
-    'skulpt.min.js': path.join(process.cwd(), 'node_modules/skulpt/dist/skulpt.min.js'),
-    'skulpt-stdlib.js': path.join(process.cwd(), 'node_modules/skulpt/dist/skulpt-stdlib.js'),
-} as const
+const SKULPT_DIST = path.join(process.cwd(), 'node_modules', 'skulpt', 'dist')
 
-type SkulptFile = keyof typeof skulptFiles
+const skulptFileNames = ['skulpt.min.js', 'skulpt-stdlib.js'] as const
+
+type SkulptFile = (typeof skulptFileNames)[number]
+
+function isSkulptFile(file: string): file is SkulptFile {
+    return (skulptFileNames as readonly string[]).includes(file)
+}
+
+async function readSkulptFile(file: SkulptFile) {
+    switch (file) {
+        case 'skulpt.min.js':
+            return readFile(path.join(SKULPT_DIST, 'skulpt.min.js'))
+        case 'skulpt-stdlib.js':
+            return readFile(path.join(SKULPT_DIST, 'skulpt-stdlib.js'))
+    }
+}
 
 type RouteContext = {
     params: Promise<{ file: string }>
@@ -16,13 +28,12 @@ type RouteContext = {
 
 export async function GET(_request: Request, context: RouteContext) {
     const { file } = await context.params
-    const filePath = skulptFiles[file as SkulptFile]
-    if (!filePath) {
+    if (!isSkulptFile(file)) {
         return new NextResponse(null, { status: 404 })
     }
 
     try {
-        const body = await readFile(filePath)
+        const body = await readSkulptFile(file)
         return new NextResponse(body, {
             headers: {
                 'Content-Type': 'text/javascript; charset=utf-8',

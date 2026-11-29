@@ -8,12 +8,18 @@ import {
 import SimpleSpinner from '@/components/administrator/SimpleSpinner'
 import { JForm, type JFormFields } from '@/components/instructor/JForm'
 import { showError } from '@/lib/instructor/utils'
+import {
+    candySegmentTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { SaveIcon, Share2Icon } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 const passcodeRegex = /^[a-zA-Z0-9]{8,}$/
 const passcodeSchema = z.string().refine((v) => v.trim() === '' || passcodeRegex.test(v.trim()), {
@@ -229,12 +235,17 @@ export function ProblemSharingView() {
     const canShareByEmail = passcode != null && passcode !== ''
 
     return (
-        <Tabs defaultValue="settings" className="w-full">
-            <TabsList className="grid w-full max-w-md grid-cols-2">
-                <TabsTrigger value="settings">Sharing settings</TabsTrigger>
-                <TabsTrigger value="share">Share by email</TabsTrigger>
+        <TabsRoot defaultValue="settings" className="w-full gap-4">
+            <TabsList variant="segment" className={candySegmentTabsListClassName}>
+                <TabsTab value="settings" className={candySegmentTabClassName}>
+                    Sharing settings
+                </TabsTab>
+                <TabsTab value="share" className={candySegmentTabClassName}>
+                    Share by email
+                </TabsTab>
+                <TabsIndicator className={candyTabIndicatorClassName} />
             </TabsList>
-            <TabsContent value="settings" className="mt-4">
+            <TabsPanel value="settings" className={smoothSegmentTabsPanelClassName}>
                 <SharingSettingsForm
                     problem_nm={problem_nm}
                     passcodeInput={passcodeInput}
@@ -245,8 +256,8 @@ export function ProblemSharingView() {
                     setSharedSolutions={setSharedSolutions}
                     onSave={saveSharing}
                 />
-            </TabsContent>
-            <TabsContent value="share" className="mt-4">
+            </TabsPanel>
+            <TabsPanel value="share" className={smoothSegmentTabsPanelClassName}>
                 {canShareByEmail ? (
                     <ShareWithEmailsForm
                         shareEmailsInput={shareEmailsInput}
@@ -260,7 +271,7 @@ export function ProblemSharingView() {
                         <p>This problem has no passcode.</p>
                     </div>
                 )}
-            </TabsContent>
-        </Tabs>
+            </TabsPanel>
+        </TabsRoot>
     )
 }

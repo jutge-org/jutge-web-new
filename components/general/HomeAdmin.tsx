@@ -7,14 +7,21 @@ import HistogramDayWidget from '@/components/administrator/dashboard/HistogramDa
 import HistogramHourWidget from '@/components/administrator/dashboard/HistogramHourWidget'
 import ZombiesWidget from '@/components/administrator/dashboard/ZombiesWidget'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
+import { cn } from '@/lib/utils'
+import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
 /** Administrator summary on the home dashboard: the same widgets as the admin dashboard. */
 export function HomeAdmin() {
+    const cardAccentsEnabled = useDashboardCardAccentsEnabled()
+
     return (
-        <Card className="rounded-2xl border border-border border-t-2 border-t-amber-500 shadow-sm">
+        <Card
+            className={cn('rounded-2xl', dashboardHomeWidgetShellClass('border-t-amber-500', cardAccentsEnabled))}
+        >
             <CardHeader className="p-0">
                 <Link
-                    href="/administrator/dashboard"
+                    href="/administrator"
                     className="group flex min-h-11 items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                     <h2 className="flex min-w-0 items-center gap-2 font-heading text-base font-semibold leading-snug text-foreground">

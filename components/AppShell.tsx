@@ -21,7 +21,7 @@ import { isContextualHeaderGradientsEnabled } from '@/lib/contextualHeaderGradie
 import { cn } from '@/lib/utils'
 import { useDashboardCustomizationStore } from '@/store/dashboardCustomization'
 import { Settings2Icon } from 'lucide-react'
-import { usePathname } from 'next/navigation'
+import { usePublicPathname } from '@/hooks/usePublicPathname'
 import { useEffect } from 'react'
 
 function headerBarClassName(pathname: string, gradientsEnabled: boolean): string {
@@ -34,7 +34,7 @@ function headerBarClassName(pathname: string, gradientsEnabled: boolean): string
 function AppShellInner({ children }: { children: React.ReactNode }) {
     const { user } = useAuth()
     const authenticated = user !== null
-    const pathname = usePathname() ?? ''
+    const pathname = usePublicPathname()
     const { contextualHeaderGradients } = useAppearancePreferences()
     const gradientsEnabled = isContextualHeaderGradientsEnabled(contextualHeaderGradients)
     const stopDashboardEditing = useDashboardCustomizationStore((state) => state.stopEditing)

@@ -47,6 +47,11 @@ import {
     type ContextualHeaderGradientsPreference,
 } from '@/lib/contextualHeaderGradients'
 import { DEFAULT_STATEMENT_ET_BOOK, parseStatementEtBook, type StatementEtBookPreference } from '@/lib/statementEtBook'
+import {
+    DEFAULT_DASHBOARD_CARD_ACCENTS,
+    parseDashboardCardAccents,
+    type DashboardCardAccentsPreference,
+} from '@/lib/dashboardCardAccents'
 
 export const OPENWEB_SETTINGS_API_KEY = 'openweb'
 export const LOCAL_SETTINGS_STORAGE_KEY = 'settings'
@@ -86,6 +91,8 @@ export type OpenWebDashboardSettings = {
     /** Dashboard modules in display order; removed modules are simply absent. */
     modules: DashboardModuleId[]
     cardSize: DashboardCardSize
+    /** Colored top borders on home dashboard widget cards. */
+    cardAccents: DashboardCardAccentsPreference
     /** Last mode chosen in the suggested-problems widget. */
     suggestionMode: SuggestionMode
 }
@@ -131,6 +138,7 @@ export function createDefaultOpenWebSettings(): OpenWebSettings {
         dashboard: {
             modules: [...DEFAULT_DASHBOARD_MODULES],
             cardSize: DEFAULT_DASHBOARD_CARD_SIZE,
+            cardAccents: DEFAULT_DASHBOARD_CARD_ACCENTS,
             suggestionMode: 'continue',
         },
         recents: emptyRecents(),
@@ -293,6 +301,9 @@ export function parseOpenWebSettings(raw: unknown): OpenWebSettings {
         dashboard: {
             modules,
             cardSize: parseDashboardCardSize(parsed.dashboard?.cardSize),
+            cardAccents:
+                parseDashboardCardAccents(String(parsed.dashboard?.cardAccents ?? '')) ??
+                defaults.dashboard.cardAccents,
             suggestionMode: parseSuggestionMode(parsed.dashboard?.suggestionMode),
         },
         recents: parseRecentsData(JSON.stringify(parsed.recents ?? defaults.recents)),
@@ -428,6 +439,7 @@ export function migrateLegacyLocalStorageSettings(): OpenWebSettings {
         dashboard: {
             modules: [...DEFAULT_DASHBOARD_MODULES],
             cardSize: DEFAULT_DASHBOARD_CARD_SIZE,
+            cardAccents: DEFAULT_DASHBOARD_CARD_ACCENTS,
             suggestionMode: 'continue',
         },
         recents: readLegacyRecentsSettings(),

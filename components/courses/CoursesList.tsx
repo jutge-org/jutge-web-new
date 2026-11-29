@@ -33,7 +33,14 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+    candyActiveTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
+import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { CourseProgress } from '@/lib/data/coursesProgress'
 import {
@@ -184,45 +191,51 @@ function AvailableCoursesTabs({
         )
     }
 
+    const courseAccessTabClassName = cn(
+        candyActiveTabClassName,
+        'h-auto min-h-8 px-2 py-1.5 text-left sm:text-center',
+    )
+
     return (
-        <Tabs
+        <TabsRoot
             value={accessTab}
             onValueChange={(value) => onAccessTabChange(value as AvailableAccessTab)}
             className="gap-4"
         >
-            <TabsList className="grid h-auto w-full grid-cols-1 gap-1 p-1 sm:grid-cols-2 sm:h-auto">
-                <TabsTrigger value="invited" className="h-auto min-h-8 px-2 py-1.5 text-left sm:text-center">
+            <TabsList variant="segment" className={cn(candySegmentTabsListClassName, 'flex-col sm:flex-row')}>
+                <TabsTab value="invited" className={courseAccessTabClassName}>
                     <span className="text-pretty">Courses where you are invited</span>
                     <Badge variant="secondary" className="ml-1 shrink-0 px-1.5 tabular-nums">
                         {invitedTotal}
                     </Badge>
-                </TabsTrigger>
-                <TabsTrigger value="public" className="h-auto min-h-8 px-2 py-1.5 text-left sm:text-center">
+                </TabsTab>
+                <TabsTab value="public" className={courseAccessTabClassName}>
                     Public courses
                     {publicTotal > 0 ? (
                         <Badge variant="secondary" className="ml-1 shrink-0 px-1.5 tabular-nums">
                             {publicTotal}
                         </Badge>
                     ) : null}
-                </TabsTrigger>
+                </TabsTab>
+                <TabsIndicator className={candyTabIndicatorClassName} />
             </TabsList>
-            <TabsContent value="invited" className="mt-0">
+            <TabsPanel value="invited" className={smoothSegmentTabsPanelClassName}>
                 <AvailableCoursesTabPanel
                     courses={invitedCourses}
                     accessTab="invited"
                     totalInAccessTab={invitedTotal}
                     {...listProps}
                 />
-            </TabsContent>
-            <TabsContent value="public" className="mt-0">
+            </TabsPanel>
+            <TabsPanel value="public" className={smoothSegmentTabsPanelClassName}>
                 <AvailableCoursesTabPanel
                     courses={publicCourses}
                     accessTab="public"
                     totalInAccessTab={publicTotal}
                     {...listProps}
                 />
-            </TabsContent>
-        </Tabs>
+            </TabsPanel>
+        </TabsRoot>
     )
 }
 

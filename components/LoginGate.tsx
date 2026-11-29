@@ -1,14 +1,25 @@
 'use client'
 
-import { usePathname, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
+import { usePublicPathname } from '@/hooks/usePublicPathname'
 import { SignInDialog } from '@/components/SignInDialog'
+import { useSiteMode } from '@/components/SiteModeProvider'
 
 export function LoginGate() {
+    const site = useSiteMode()
+    if (site.kind !== 'normal') {
+        return <LiveSignInRequiredCard />
+    }
+    return <NormalLoginGate />
+}
+
+function NormalLoginGate() {
     const router = useRouter()
-    const pathname = usePathname()
+    const pathname = usePublicPathname()
     const [open, setOpen] = useState(true)
 
     return (

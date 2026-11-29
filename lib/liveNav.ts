@@ -1,0 +1,110 @@
+import { examStatus } from '@/lib/data/liveExam'
+import type { RunningExam } from '@/lib/jutge_api_client'
+import { siteBrand, type SiteKind } from '@/lib/siteMode'
+import type { MainBreadcrumbSegment } from '@/store/MainBreadcrumbs'
+
+export type LiveNavItem = {
+    href: string
+    label: string
+}
+
+const LIVE_META_NAV: LiveNavItem[] = [
+    { href: '/interpreters', label: 'Interpreters' },
+    { href: '/utilities', label: 'Utilities' },
+    { href: '/documentation', label: 'Documentation' },
+    { href: '/about', label: 'About' },
+]
+
+function appendLiveMetaNav(items: LiveNavItem[]): LiveNavItem[] {
+    return [...items, ...LIVE_META_NAV]
+}
+
+export function liveNavItems(
+    kind: SiteKind,
+    role: 'student' | 'tutor' | null,
+    started: boolean,
+): LiveNavItem[] {
+    if (role === 'tutor') {
+        const items: LiveNavItem[] = [
+            { href: '/', label: 'Home' },
+            { href: '/problems', label: 'Problems' },
+            { href: '/participants', label: 'Participants' },
+            { href: '/submissions', label: 'Submissions' },
+            { href: '/documents', label: 'Documents' },
+        ]
+        items.push(
+            { href: '/ranking', label: 'Ranking' },
+            { href: '/statistics', label: 'Statistics' },
+            { href: '/ip-control', label: 'IP Control' },
+            ...LIVE_META_NAV,
+        )
+        return items
+    }
+    if (role === 'student') {
+        const items: LiveNavItem[] = [
+            { href: '/', label: 'Home' },
+            { href: '/problems', label: 'Problems' },
+            { href: '/submissions', label: 'Submissions' },
+            { href: '/documents', label: 'Documents' },
+        ]
+        if (kind === 'contest' && started) items.push({ href: '/ranking', label: 'Rankings' })
+        return appendLiveMetaNav(items)
+    }
+    const items: LiveNavItem[] = [{ href: '/', label: 'Home' }]
+    if (kind === 'contest') items.push({ href: '/watch', label: 'Watch' })
+    return appendLiveMetaNav(items)
+}
+
+export function navIsCurrent(pathname: string, href: string): boolean {
+    if (href === '/') return pathname === '/'
+    return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+/** Breadcrumb trail when the page has not registered segments via MainBreadcrumbs. */
+export function liveFallbackBreadcrumbs(
+    pathname: string,
+    brand: string,
+    items: readonly LiveNavItem[],
+): readonly MainBreadcrumbSegment[] {
+    const byLength = [...items].sort((a, b) => b.href.length - a.href.length)
+    for (const item of byLength) {
+        if (navIsCurrent(pathname, item.href)) {
+            if (item.href === '/') return [{ title: brand, url: '/' }]
+            return [{ title: item.label, url: item.href }]
+        }
+    }
+    return [{ title: brand, url: '/' }]
+}
+
+export function liveNavItemsForSession(
+    kind: SiteKind,
+    role: 'student' | 'tutor' | null,
+    exam: RunningExam | null,
+): LiveNavItem[] {
+    return liveNavItems(kind, role, examStatus(exam) !== 'waiting')
+}
+
+const LIVE_META_NAV_HREFS = new Set(LIVE_META_NAV.map((item) => item.href))
+
+/** Controller quick links in the sticky sub-nav (exam sections; no site meta). */
+export function liveTutorHomeNavItems(kind: SiteKind): LiveNavItem[] {
+    return liveNavItems(kind, 'tutor', true).filter((item) => !LIVE_META_NAV_HREFS.has(item.href))
+}
+
+/** Participant quick links in the sticky sub-nav (exam or contest; no meta sections). */
+export function liveStudentLiveNavItems(kind: SiteKind, exam: RunningExam | null): LiveNavItem[] {
+    const items: LiveNavItem[] = [
+        { href: '/', label: 'Home' },
+        { href: '/problems', label: 'Problems' },
+        { href: '/documents', label: 'Documents' },
+        { href: '/submissions', label: 'Submissions' },
+    ]
+    if (kind === 'contest' && examStatus(exam) !== 'waiting') {
+        items.push({ href: '/ranking', label: 'Ranking' })
+    }
+    return items
+}
+
+export function liveSiteBrand(kind: SiteKind): string {
+    return siteBrand(kind)
+}

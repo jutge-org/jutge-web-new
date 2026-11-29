@@ -25,17 +25,15 @@ import {
     STATEMENT_FONT_TIMES_NEW_ROMAN,
     type StatementEtBookPreference,
 } from '@/lib/statementEtBook'
-import type { DashboardCardSize } from '@/lib/dashboardModules'
 import type { ThemePreference } from '@/lib/openWebSettings'
-import { GithubIcon } from '@/components/GithubIcon'
+import {
+    DashboardCardAccentsToggle,
+    DashboardCardSizeToggle,
+    GitHubCornerToggle,
+} from '@/components/general/DashboardHomeSettingsControls'
 import { cn } from '@/lib/utils'
 import { useDashboardCustomizationStore } from '@/store/dashboardCustomization'
-import {
-    useOpenWebDashboardCardSize,
-    useOpenWebShowHeaderSearch,
-    useOpenWebShowHomeGithubCorner,
-    useOpenWebSettingsStore,
-} from '@/store/openWebSettings'
+import { useOpenWebShowHeaderSearch, useOpenWebSettingsStore } from '@/store/openWebSettings'
 import {
     AccessibilityIcon,
     AArrowDownIcon,
@@ -183,12 +181,8 @@ export function AppearanceSettings({ className, onNavigateAway }: AppearanceSett
     const { user } = useAuth()
     const router = useRouter()
     const startEditing = useDashboardCustomizationStore((state) => state.startEditing)
-    const dashboardCardSize = useOpenWebDashboardCardSize()
-    const setDashboardCardSize = useOpenWebSettingsStore((state) => state.setDashboardCardSize)
     const showHeaderSearch = useOpenWebShowHeaderSearch()
     const setShowHeaderSearch = useOpenWebSettingsStore((state) => state.setShowHeaderSearch)
-    const showHomeGithubCorner = useOpenWebShowHomeGithubCorner()
-    const setShowHomeGithubCorner = useOpenWebSettingsStore((state) => state.setShowHomeGithubCorner)
     const {
         monacoTheme,
         setMonacoTheme,
@@ -473,53 +467,19 @@ export function AppearanceSettings({ className, onNavigateAway }: AppearanceSett
                         title="GitHub corner"
                         description="Show the GitHub ribbon on your home page."
                     >
-                        <ToggleGroup
-                            type="single"
-                            variant="outline"
-                            spacing={0}
-                            value={showHomeGithubCorner ? 'show' : 'hide'}
-                            onValueChange={(value) => {
-                                if (value) {
-                                    setShowHomeGithubCorner(value === 'show')
-                                }
-                            }}
-                            className="grid w-full grid-cols-2"
-                        >
-                            <SegmentedOption
-                                value="show"
-                                label="Show"
-                                icon={<GithubIcon className="size-4" aria-hidden />}
-                            />
-                            <SegmentedOption
-                                value="hide"
-                                label="Hide"
-                                icon={<SquareIcon className="size-4" aria-hidden />}
-                            />
-                        </ToggleGroup>
+                        <GitHubCornerToggle />
+                    </SettingSection>
+                    <SettingSection
+                        title="Card accents"
+                        description="Colored stripes along the top of dashboard widgets. Turn off for a calmer, more neutral look."
+                    >
+                        <DashboardCardAccentsToggle />
                     </SettingSection>
                     <SettingSection
                         title="Card size"
                         description="Height of the scrollable dashboard cards. Suggested problems always stays small."
                     >
-                        <ToggleGroup
-                            type="single"
-                            variant="outline"
-                            spacing={0}
-                            value={dashboardCardSize}
-                            onValueChange={(value) => value && setDashboardCardSize(value as DashboardCardSize)}
-                            className="grid w-full grid-cols-2"
-                        >
-                            <SegmentedOption
-                                value="small"
-                                label="Small"
-                                icon={<RectangleHorizontalIcon className="size-4" aria-hidden />}
-                            />
-                            <SegmentedOption
-                                value="large"
-                                label="Double"
-                                icon={<SquareIcon className="size-4" aria-hidden />}
-                            />
-                        </ToggleGroup>
+                        <DashboardCardSizeToggle />
                     </SettingSection>
                 </SettingsCategorySection>
             ) : null}

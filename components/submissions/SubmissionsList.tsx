@@ -4,11 +4,12 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { SearchIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { fetchProblemSubmissionsRowsAction, fetchSubmissionsRowsAction } from '@/lib/data/submissionsActions'
 import { AgTable, AgTableFull } from '@/components/administrator/AgTable'
 import { CompilerLink, VerdictLink } from '@/components/documentation/ReferenceLink'
+import { EmailAddressText } from '@/components/general/EmailAddressText'
 import { ProblemIdLabel } from '@/components/problems/ProblemIdLabel'
 import { SubmissionsListToolbar } from '@/components/submissions/SubmissionsListToolbar'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
@@ -16,6 +17,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
     DEFAULT_SUBMISSIONS_COLUMN_VISIBILITY,
+    LIVE_SUBMISSIONS_COLUMN_VISIBILITY,
     PENDING_SUBMISSION_REFRESH_INTERVAL_MS,
     PENDING_SUBMISSION_REFRESH_MAX_COUNT,
     type ProblemSubmissionRow,
@@ -26,6 +28,7 @@ import {
     buildProblemSubmissionSearchHaystack,
     filterSubmissions,
     tallySubmissionOkKo,
+    TUTOR_SUBMISSION_ID_PLACEHOLDER,
 } from '@/lib/submissions'
 import { Skeleton } from '../ui/skeleton'
 
@@ -36,9 +39,14 @@ type SubmissionsListProps =
         rows: SubmissionRow[]
         variant?: 'default'
         showHelp?: boolean
+        showAnnotationColumn?: boolean
         loading?: boolean
         onRefreshPending?: () => Promise<SubmissionRow[]>
         emptyMessage?: string
+        tutorLatestLimit?: {
+            limit: number
+            onLimitChange: (limit: number) => void
+        }
     }
     | {
         rows: ProblemSubmissionRow[]
@@ -59,17 +67,32 @@ export function SubmissionsList(props: SubmissionsListProps) {
         onRefreshPending,
         emptyMessage,
     } = props
+    const showAnnotationColumn =
+        props.variant === 'problem' ? true : (props.showAnnotationColumn ?? true)
+    const tutorLatestLimit = props.variant === 'problem' ? undefined : props.tutorLatestLimit
     const problemNm = props.variant === 'problem' ? props.problemNm : undefined
     const [rows, setRows] = useState(initialRows)
     const [searchQuery, setSearchQuery] = useState('')
     const [verdictFilter, setVerdictFilter] = useState<SubmissionsVerdictFilter>('all')
     const [columnVisibility, setColumnVisibility] = useState<SubmissionsColumnVisibility>(
-        DEFAULT_SUBMISSIONS_COLUMN_VISIBILITY,
+        showAnnotationColumn ? DEFAULT_SUBMISSIONS_COLUMN_VISIBILITY : LIVE_SUBMISSIONS_COLUMN_VISIBILITY,
     )
+    const [refreshing, setRefreshing] = useState(false)
 
     useEffect(() => {
         setRows(initialRows)
     }, [initialRows])
+
+    const handleRefresh = useCallback(async () => {
+        if (!onRefreshPending || refreshing) return
+        setRefreshing(true)
+        try {
+            const nextRows = await onRefreshPending()
+            setRows(nextRows)
+        } finally {
+            setRefreshing(false)
+        }
+    }, [onRefreshPending, refreshing])
 
     const hasPending = rows.some((row) => row.verdict === 'Pending')
 
@@ -113,6 +136,8 @@ export function SubmissionsList(props: SubmissionsListProps) {
     }, [rows, searchQuery, verdictFilter, variant])
 
     const okKoCounts = useMemo(() => tallySubmissionOkKo(rows), [rows])
+    const showStudentEmail = variant === 'default' && rows.some((row) => row.studentEmail)
+    const evenControllerColumns = !showAnnotationColumn && showStudentEmail
 
     function handleColumnVisibilityChange(field: SubmissionsColumnField, visible: boolean) {
         setColumnVisibility((current) => ({ ...current, [field]: visible }))
@@ -135,6 +160,22 @@ export function SubmissionsList(props: SubmissionsListProps) {
                         '—'
                     ),
             },
+            ...(showStudentEmail
+                ? [
+                      {
+                          field: 'studentEmail',
+                          headerName: 'Student',
+                          ...(evenControllerColumns ? { flex: 1, minWidth: 160 } : { width: 220 }),
+                          sortable: true,
+                          filter: true,
+                          cellRenderer: (params: { data: SubmissionRow }) =>
+                              params.data.studentEmail ? (
+                                  <EmailAddressText email={params.data.studentEmail} className="text-sm" />
+                              ) : null,
+                          valueGetter: (params: { data: SubmissionRow }) => params.data.studentEmail ?? '',
+                      },
+                  ]
+                : []),
             variant === 'problem'
                 ? {
                     field: 'language_id',
@@ -161,7 +202,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 : {
                     field: 'problem_id',
                     headerName: 'Problem',
-                    width: 112,
+                    ...(evenControllerColumns ? { flex: 1, minWidth: 110 } : { width: 112 }),
                     sortable: true,
                     filter: true,
                     hide: !columnVisibility.problem_id,
@@ -183,20 +224,26 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'submission_id',
                 headerName: 'Submission',
-                width: 130,
+                width: evenControllerColumns ? 108 : 130,
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.submission_id,
-                cellRenderer: (params: { data: SubmissionRow }) => (
-                    <Link href={params.data.submissionHref} className="text-sm hover:text-primary hover:underline">
-                        {params.data.submission_id}
-                    </Link>
-                ),
+                cellRenderer: (params: { data: SubmissionRow }) =>
+                    params.data.submission_id === TUTOR_SUBMISSION_ID_PLACEHOLDER ? (
+                        <span className="text-sm text-muted-foreground">{TUTOR_SUBMISSION_ID_PLACEHOLDER}</span>
+                    ) : (
+                        <Link
+                            href={params.data.submissionHref}
+                            className="text-sm hover:text-primary hover:underline"
+                        >
+                            {params.data.submission_id}
+                        </Link>
+                    ),
             },
             {
                 field: 'verdict',
                 headerName: 'Verdict',
-                width: 180,
+                width: evenControllerColumns ? 100 : showAnnotationColumn ? 160 : 120,
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.verdict,
@@ -227,7 +274,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'compiler_id',
                 headerName: 'Compiler',
-                width: 120,
+                width: evenControllerColumns ? 100 : 120,
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.compiler_id,
@@ -247,7 +294,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'time_inMs',
                 headerName: 'Time',
-                width: 180,
+                ...(evenControllerColumns ? { flex: 1, minWidth: 132 } : { width: 180 }),
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.time_inMs,
@@ -262,21 +309,25 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 ),
                 valueGetter: (params: { data: SubmissionRow }) => params.data.time_inMs,
             },
-            {
-                field: 'annotation',
-                headerName: 'Annotation',
-                flex: 1,
-                sortable: true,
-                filter: true,
-                hide: !columnVisibility.annotation,
-                cellRenderer: (params: { data: SubmissionRow }) =>
-                    params.data.annotation ? (
-                        <span className="text-muted-foreground">{params.data.annotation}</span>
-                    ) : null,
-                valueGetter: (params: { data: SubmissionRow }) => params.data.annotation ?? '',
-            },
+            ...(showAnnotationColumn
+                ? [
+                      {
+                          field: 'annotation',
+                          headerName: 'Annotation',
+                          flex: 1,
+                          sortable: true,
+                          filter: true,
+                          hide: !columnVisibility.annotation,
+                          cellRenderer: (params: { data: SubmissionRow }) =>
+                              params.data.annotation ? (
+                                  <span className="text-muted-foreground">{params.data.annotation}</span>
+                              ) : null,
+                          valueGetter: (params: { data: SubmissionRow }) => params.data.annotation ?? '',
+                      },
+                  ]
+                : []),
         ],
-        [columnVisibility, variant],
+        [columnVisibility, evenControllerColumns, showAnnotationColumn, showStudentEmail, variant],
     )
 
     if (loading) {
@@ -291,6 +342,10 @@ export function SubmissionsList(props: SubmissionsListProps) {
                     columnVisibility={columnVisibility}
                     onColumnVisibilityChange={handleColumnVisibilityChange}
                     showHelp={showHelp}
+                    showAnnotationColumn={showAnnotationColumn}
+                    tutorLatestLimit={tutorLatestLimit}
+                    onRefresh={tutorLatestLimit ? handleRefresh : undefined}
+                    refreshing={refreshing}
                 />
                 <div
                     aria-busy="true"
@@ -329,6 +384,10 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 okCount={okKoCounts.ok}
                 koCount={okKoCounts.ko}
                 showHelp={showHelp}
+                showAnnotationColumn={showAnnotationColumn}
+                tutorLatestLimit={tutorLatestLimit}
+                onRefresh={tutorLatestLimit ? handleRefresh : undefined}
+                refreshing={refreshing}
             />
 
             {visibleRows.length === 0 ? (

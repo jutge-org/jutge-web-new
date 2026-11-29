@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-11-17T10:26:22.709Z
+ * This file has been automatically generated at 2026-11-27T16:01:02.226Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -83,6 +83,31 @@ export type ConfirmChangeEmailIn = {
     new_email_code: string
     password: string
     recaptcha_token: string
+}
+
+export type ReadyExamsUser = {
+    name: string // Display name of the user
+    administrator: boolean // Whether the user is a Jutge administrator
+    instructor: boolean // Whether the user is an instructor
+    username: string | null
+}
+
+export type GetReadyExamsOut = {
+    exams: {
+        exam_key: string /* Unique key for the exam, in the format "username:exam_nm" */
+        title: string /* Title of the exam */
+        place: string /* Place where the exam t */
+        description: string /* Description of the exam in Markdown format */
+        course_name: string /* Title of the course this exam belongs to */
+        instructor_name: string /* Name of the instructor who owns this exam */
+        exp_time_start: Iso8601Date /* Expected start time of the exam */
+        time_start: Iso8601Date | null
+        running_time: number /* Nomimal running time of the exam (in minutes) */
+        extra_minutes: number /* Extra time granted to this user for the exam (in minutes) */
+        contest: boolean /* Whether the exam is a contest */
+        role: string /* How the user may enter this exam: `participant` (student) or `controller` (course owner or tutor) */
+    }[]
+    user: ReadyExamsUser
 }
 
 export type Time = {
@@ -608,38 +633,47 @@ export type Passcode = {
 
 export type ReadyExam = {
     exam_key: string // Unique key for the exam, in the format "username:exam_nm"
-    title: string
-    place: string
-    description: string
-    exp_time_start: Iso8601Date
-    running_time: number
-    contest: boolean
+    title: string // Title of the exam
+    place: string // Place where the exam t
+    description: string // Description of the exam in Markdown format
+    course_name: string // Title of the course this exam belongs to
+    instructor_name: string // Name of the instructor who owns this exam
+    exp_time_start: Iso8601Date // Expected start time of the exam
+    time_start: Iso8601Date | null
+    running_time: number // Nomimal running time of the exam (in minutes)
+    extra_minutes: number // Extra time granted to this user for the exam (in minutes)
+    contest: boolean // Whether the exam is a contest
+    role: string // How the user may enter this exam: `participant` (student) or `controller` (course owner or tutor)
 }
 
 export type RunningExamProblem = {
-    problem_nm: string
+    problem_nm: string // Problem name
     icon: string | null
     caption: string | null
     weight: number | null
 }
 
 export type RunningExamDocument = {
-    document_nm: string
-    title: string
-    description: string
+    document_nm: string // Document name
+    title: string // Title of the document
+    description: string // Description of the document
+    type: string // The type of the document: pdf|zip
 }
 
 export type RunningExam = {
-    title: string
-    description: string
-    instructions: string
+    title: string // Title of the exam
+    description: string // Description of the exam in Markdown format
+    course_name: string // Title of the course this exam belongs to
+    instructor_name: string // Name of the instructor who owns this exam
+    instructions: string // Instructions of the exam (placeholder text if the exam has not started yet)
     time_start: Iso8601Date | null
-    exp_time_start: Iso8601Date
-    running_time: number
-    contest: number
-    problems: RunningExamProblem[]
-    compilers: string[]
-    documents: RunningExamDocument[]
+    exp_time_start: Iso8601Date // Expected start time of the exam
+    extra_minutes: number // Extra time granted to this user for the exam (in minutes)
+    running_time: number // Nomimal running time of the exam (in minutes)
+    contest: number // Whether the exam is a contest
+    problems: RunningExamProblem[] // Problems of the exam (empty if the exam has not started yet)
+    compilers: string[] // Compiler IDs allowed in the exam (empty if the exam has not started yet)
+    documents: RunningExamDocument[] // Documents attached to the exam (empty if the exam has not started yet)
 }
 
 export type StudentExamCourse = {
@@ -1187,6 +1221,21 @@ export type SubmitMatchIn = {
     players: SubmitMatchPlayer[]
 }
 
+export type ArenaContest = {
+    title: string // Title of the contest
+    exp_time_start: Iso8601Date // Expected start time
+    running_time: number // Running time in minutes
+    username: string // Username of the contest owner
+    exam_nm: string // Exam name of the contest
+}
+
+export type ArenaContests = ArenaContest[]
+
+export type ArenaRankingIn = {
+    username: string // Username of the contest owner
+    exam_nm: string // Exam name of the contest
+}
+
 export type InstructorEntry = {
     username: string
     name: string
@@ -1648,6 +1697,7 @@ export class JutgeApiClient {
     readonly tutor: Module_tutor
     readonly instructor: Module_instructor
     readonly games: Module_games
+    readonly arena: Module_arena
     readonly admin: Module_admin
 
     constructor() {
@@ -1661,6 +1711,7 @@ export class JutgeApiClient {
         this.tutor = new Module_tutor(this)
         this.instructor = new Module_instructor(this)
         this.games = new Module_games(this)
+        this.arena = new Module_arena(this)
         this.admin = new Module_admin(this)
 
         this.clientTTLs.set("misc.getAvatarPacks", 3600)
@@ -1812,14 +1863,14 @@ class Module_auth {
     }
 
     /**
-     * Get list of ready exams for a user, given their credentials.
+     * List exams available for exam login.
      *
-     * Validates user credentials and returns the list of ready exams. Does not create a session or return a token.
+     * Validates email and password, then returns exams the user may open: as a participant (not finished, banned, or past their running window) or as a controller (user U00000 for any exam, or owner or tutor of the course). Each exam includes a `role` of `participant` or `controller`. Results are ordered by closeness to the expected start time. Also returns a `user` object (name, role flags, and instructor username when applicable). Does not create a session or return a token; use loginExam to obtain one. Throws UnauthorizedError on failure.
      *
-     * 🗂️ Domains: exam, contest
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
-    async getReadyExams(data: CredentialsIn): Promise<ReadyExam[]> {
+    async getReadyExams(data: CredentialsIn): Promise<{ exams: ReadyExam[]; user: ReadyExamsUser }> {
         const [output, ofiles] = await this.root.execute("auth.getReadyExams", data)
         return output
     }
@@ -1944,7 +1995,7 @@ class Module_misc {
     /**
      * Get version information of the API.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getApiVersion(): Promise<ApiVersion> {
@@ -1955,7 +2006,7 @@ class Module_misc {
     /**
      * Get requestion information.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getRequestInformation(): Promise<RequestInformation> {
@@ -1966,7 +2017,7 @@ class Module_misc {
     /**
      * Get a fortune message.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getFortune(): Promise<string> {
@@ -1977,7 +2028,7 @@ class Module_misc {
     /**
      * Get server time.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getTime(): Promise<Time> {
@@ -1988,7 +2039,7 @@ class Module_misc {
     /**
      * Get homepage stats.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getHomepageStats(): Promise<HomepageStats> {
@@ -1999,7 +2050,7 @@ class Module_misc {
     /**
      * Get Jutge.org logo as a PNG file.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getLogo(): Promise<Download> {
@@ -2012,7 +2063,7 @@ class Module_misc {
      *
      * Avatars are used in exams and contests to identify students or participants.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getAvatarPacks(): Promise<string[]> {
@@ -2025,7 +2076,7 @@ class Module_misc {
      *
      * Exam icon are used in exams and contests to identify problems.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getExamIcons(): Promise<TagsDict> {
@@ -2038,7 +2089,7 @@ class Module_misc {
      *
      * Color mappings may be used to colorize keys in the frontends. Color names are as defined in https://github.com/timoxley/colornames
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getColors(): Promise<ColorMapping> {
@@ -2051,7 +2102,7 @@ class Module_misc {
      *
      * Color mappings may be used to colorize keys in the frontends.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getHexColors(): Promise<ColorMapping> {
@@ -2062,7 +2113,7 @@ class Module_misc {
     /**
      * Returns code demos for a given compiler as a dictionary of base64 codes indexed by problem_nm.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getDemosForCompiler(compiler_id: string): Promise<Record<string, string>> {
@@ -2075,8 +2126,8 @@ class Module_misc {
      *
      * Source and target languages are ISO 639-1 codes. Use "auto" as the source language to detect it.
      *
-     * 🗂️ Domains: jutge
-     * 🔐 Authentication: user
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
      */
     async translate(data: TranslationIn): Promise<TranslationOut> {
         const [output, ofiles] = await this.root.execute("misc.translate", data)
@@ -2101,7 +2152,7 @@ class Module_tables {
      *
      * Returns all compilers, countries, drivers, languages, proglangs, and verdicts in a single request. This data does not change often, so you should only request it once per session.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async get(): Promise<AllTables> {
@@ -2114,7 +2165,7 @@ class Module_tables {
      *
      * Returns all languages as a dictionary of objects, indexed by id.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getLanguages(): Promise<Record<string, Language>> {
@@ -2127,7 +2178,7 @@ class Module_tables {
      *
      * Returns all countries as a dictionary of objects, indexed by id.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getCountries(): Promise<Record<string, Country>> {
@@ -2140,7 +2191,7 @@ class Module_tables {
      *
      * Returns all compilers as a dictionary of objects, indexed by id.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getCompilers(): Promise<Record<string, Compiler>> {
@@ -2153,7 +2204,7 @@ class Module_tables {
      *
      * Returns all drivers as a dictionary of objects, indexed by id.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getDrivers(): Promise<Record<string, Driver>> {
@@ -2166,7 +2217,7 @@ class Module_tables {
      *
      * Returns all verdicts as a dictionary of objects, indexed by id.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getVerdicts(): Promise<Record<string, Verdict>> {
@@ -2179,7 +2230,7 @@ class Module_tables {
      *
      * Returns all proglangs (porgramming languages) as a dictionary of objects, indexed by id.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getProglangs(): Promise<Record<string, Proglang>> {
@@ -2192,7 +2243,7 @@ class Module_tables {
      *
      * Returns all timezones as a dictionary of objects, indexed by id.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
     async getTimezones(): Promise<Record<string, Timezone>> {
@@ -2771,7 +2822,7 @@ class Module_student_profile {
     /**
      * Get the profile.
      *
-     * 🗂️ Domains: jutge
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: user
      */
     async get(): Promise<Profile> {
@@ -3469,19 +3520,6 @@ class Module_student_exam {
     }
 
     /**
-     * Get list of ready exams.
-     *
-     * An exam is ready if the current time is between its expected start time minus two days and its expected end time plus two days. Exams are sorted by their distance to the current time and by title order in case of ties.
-     *
-     * 🗂️ Domains: jutge
-     * 🔐 Authentication: user
-     */
-    async getReadyExams(): Promise<ReadyExam[]> {
-        const [output, ofiles] = await this.root.execute("student.exam.getReadyExams", null)
-        return output
-    }
-
-    /**
      * Get current exam.
      *
      * 🗂️ Domains: exam, contest
@@ -3511,6 +3549,17 @@ class Module_student_exam {
      */
     async getDocumentPdf(document_nm: string): Promise<Download> {
         const [output, ofiles] = await this.root.execute("student.exam.getDocumentPdf", document_nm)
+        return ofiles[0]
+    }
+
+    /**
+     * Get ZIP of a document in an exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: exam
+     */
+    async getDocumentZip(document_nm: string): Promise<Download> {
+        const [output, ofiles] = await this.root.execute("student.exam.getDocumentZip", document_nm)
         return ofiles[0]
     }
 
@@ -3766,19 +3815,37 @@ class Module_tutor_examctl {
     }
 
     /**
-     * Get the status of the exam.
+     * Get the exam.
      *
-     * Returns waiting, started, or finished, plus the start time and the latest end time among students who have not finished.
+     * Returns the exam lifecycle status, aggregated participant end times, and exam metadata. Problems, compilers, and documents are empty until the exam has started, like student.exam.get.
      *
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async getStatus(): Promise<{
+    async get(): Promise<{
         status: string /* waiting, started, or finished */
+        time_end_max: Iso8601Date | null
+        time_end_min: Iso8601Date | null
+        time_end_avg: Iso8601Date | null
+        time_end_mode: Iso8601Date | null
+        title: string /* Title of the exam */
+        place: string /* Place of the exam */
+        description: string /* Description of the exam in Markdown format */
+        course_name: string /* Title of the course this exam belongs to */
+        instructor_name: string /* Name of the instructor who owns this exam */
+        password: string | null
+        starter_name: string | null
+        starter_email: string | null
+        instructions: string /* Instructions of the exam (placeholder text if the exam has not started yet) */
         time_start: Iso8601Date | null
-        time_end: Iso8601Date | null
+        exp_time_start: Iso8601Date /* Expected start time of the exam */
+        running_time: number /* Nomimal running time of the exam (in minutes) */
+        contest: number /* Whether the exam is a contest */
+        problems: RunningExamProblem[] /* Problems of the exam (empty if the exam has not started yet) */
+        compilers: string[] /* Compiler IDs allowed in the exam (empty if the exam has not started yet) */
+        documents: RunningExamDocument[] /* Documents attached to the exam (empty if the exam has not started yet) */
     }> {
-        const [output, ofiles] = await this.root.execute("tutor.examctl.getStatus", null)
+        const [output, ofiles] = await this.root.execute("tutor.examctl.get", null)
         return output
     }
 
@@ -5455,6 +5522,48 @@ class Module_games {
      */
     async submitMatch(data: SubmitMatchIn): Promise<NewSubmissionOut> {
         const [output, ofiles] = await this.root.execute("games.submitMatch", data)
+        return output
+    }
+}
+
+/**
+ *
+ *
+Public contest arena. A contest is an exam with contest set to 1.
+These operations are available to any user, including guests, on every domain.
+
+ *
+ */
+class Module_arena {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * List all available contests.
+     *
+     * Returns every contest, with its title, expected start time, running time, owner username and exam name. Contests are sorted by the absolute distance between the expected start time and the current time, then by title and exam name.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getContests(): Promise<ArenaContests> {
+        const [output, ofiles] = await this.root.execute("arena.getContests", null)
+        return output
+    }
+
+    /**
+     * Get the ranking of a contest.
+     *
+     * Returns the ranking of the contest owned by the given username with the given exam name. The ranking is not available before the contest has started.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getRanking(data: ArenaRankingIn): Promise<Ranking> {
+        const [output, ofiles] = await this.root.execute("arena.getRanking", data)
         return output
     }
 }

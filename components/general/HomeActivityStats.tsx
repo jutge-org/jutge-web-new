@@ -17,7 +17,9 @@ import jutge from '@/lib/jutge'
 import { dashboardSummary, type DashboardSummary } from '@/lib/statistics/data'
 import { buildHeatmapWeekGrid } from '@/lib/statistics/heatmap'
 import type { SubmissionRow } from '@/lib/submissions'
+import { dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
 import { cn } from '@/lib/utils'
+import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
 export function HomeActivityStats() {
     const [overview, setOverview] = useState<DashboardOverview | null>(null)
@@ -25,6 +27,7 @@ export function HomeActivityStats() {
     const [selectedDay, setSelectedDay] = useState<number | null>(null)
     // Submissions of the selected day, fetched per day via student.submissions.getRange.
     const [dayRows, setDayRows] = useState<SubmissionRow[] | null>(null)
+    const cardAccentsEnabled = useDashboardCardAccentsEnabled()
 
     useEffect(() => {
         let active = true
@@ -73,7 +76,12 @@ export function HomeActivityStats() {
 
     return (
         <div className="grid gap-4 lg:grid-cols-5">
-            <Card className="rounded-2xl border border-border border-t-2 border-t-yellow-400 shadow-sm lg:col-span-3">
+            <Card
+                className={cn(
+                    'rounded-2xl lg:col-span-3',
+                    dashboardHomeWidgetShellClass('border-t-yellow-400', cardAccentsEnabled),
+                )}
+            >
                 <CardHeader>
                     <CardTitle className="gap-2 text-base font-semibold">
                         <CalendarIcon className="size-4 shrink-0 text-yellow-600 dark:text-yellow-400" aria-hidden />
@@ -103,7 +111,7 @@ export function HomeActivityStats() {
             <div className="relative lg:col-span-2">
                 <div className="lg:absolute lg:inset-0">
                     {selectedDay === null ? (
-                        <SummaryMetricsCard summary={summary} />
+                        <SummaryMetricsCard summary={summary} cardAccentsEnabled={cardAccentsEnabled} />
                     ) : (
                         <HomeDaySubmissions dayTs={selectedDay} rows={dayRows} onClose={() => setSelectedDay(null)} />
                     )}
@@ -114,9 +122,20 @@ export function HomeActivityStats() {
 }
 
 /** Compact stacked variant of the activity summary, sized to sit beside the calendar. */
-function SummaryMetricsCard({ summary }: { summary: DashboardSummary | null }) {
+function SummaryMetricsCard({
+    summary,
+    cardAccentsEnabled,
+}: {
+    summary: DashboardSummary | null
+    cardAccentsEnabled: boolean
+}) {
     return (
-        <Card className="h-full rounded-2xl border border-border border-t-2 border-t-sky-500 shadow-sm">
+        <Card
+            className={cn(
+                'h-full rounded-2xl',
+                dashboardHomeWidgetShellClass('border-t-sky-500', cardAccentsEnabled),
+            )}
+        >
             <CardHeader className="p-0">
                 <Link
                     href="/activity"

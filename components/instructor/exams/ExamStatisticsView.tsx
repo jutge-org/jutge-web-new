@@ -6,13 +6,23 @@ import {
     fetchInstructorExamStatistics,
     fetchMiscHexColors,
 } from '@/lib/instructor/client'
+import {
+    fetchLiveExamStatisticsViewData,
+    type LiveExamStatisticsViewSource,
+} from '@/lib/data/liveExamStatisticsView'
 import SimpleSpinner from '@/components/administrator/SimpleSpinner'
 import { Warning } from '@/components/instructor/Warning'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+    candySegmentTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { getProblemTitle } from '@/lib/instructor/problems'
 import type { Dict } from '@/lib/instructor/utils'
@@ -37,30 +47,48 @@ dayjs.extend(duration)
 
 type ExamStatisticsViewProps = {
     profile: Profile
+    /** When set, loads from the live exam tutor API instead of the instructor routes. */
+    live?: LiveExamStatisticsViewSource
 }
 
-export function ExamStatisticsView({ profile }: ExamStatisticsViewProps) {
-    const { exam_nm } = useParams<{ exam_nm: string }>()
+export function ExamStatisticsView({ profile, live }: ExamStatisticsViewProps) {
+    const { exam_nm: routeExamNm } = useParams<{ exam_nm?: string }>()
     const [exam, setExam] = useState<InstructorExam | null>(null)
     const [statistics, setStatistics] = useState<ExamStatistics | null>(null)
     const [abstractProblems, setAbstractProblems] = useState<Dict<AbstractProblem> | null>(null)
     const [colors, setColors] = useState<ColorMapping | null>(null)
 
     useEffect(() => {
-        async function fetchData() {
-            const exam = await fetchInstructorExam(exam_nm)
-            const statistics = await fetchInstructorExamStatistics(exam_nm)
-            const problem_nms = exam.problems.map((problem) => problem.problem_nm).join(',')
-            const allAbstractProblems = await fetchAbstractProblems(problem_nms)
-            const colors = await fetchMiscHexColors()
+        let cancelled = false
 
-            setExam(exam)
-            setStatistics(statistics)
+        async function fetchData() {
+            if (live) {
+                const data = await fetchLiveExamStatisticsViewData(live)
+                if (cancelled) return
+                setExam(data.exam)
+                setStatistics(data.statistics)
+                setAbstractProblems(data.abstractProblems)
+                setColors(data.colors)
+                return
+            }
+            if (!routeExamNm) return
+            const fetchedExam = await fetchInstructorExam(routeExamNm)
+            const fetchedStatistics = await fetchInstructorExamStatistics(routeExamNm)
+            const problem_nms = fetchedExam.problems.map((problem) => problem.problem_nm).join(',')
+            const allAbstractProblems = await fetchAbstractProblems(problem_nms)
+            const fetchedColors = await fetchMiscHexColors()
+            if (cancelled) return
+            setExam(fetchedExam)
+            setStatistics(fetchedStatistics)
             setAbstractProblems(allAbstractProblems)
-            setColors(colors)
+            setColors(fetchedColors)
         }
-        fetchData()
-    }, [exam_nm])
+
+        void fetchData()
+        return () => {
+            cancelled = true
+        }
+    }, [live, routeExamNm])
 
     if (exam === null || statistics === null || abstractProblems === null || colors === null) {
         return <SimpleSpinner />
@@ -169,20 +197,41 @@ export function ExamStatisticsView({ profile }: ExamStatisticsViewProps) {
     )
 
     return (
-        <Tabs defaultValue="submissions" className="w-full">
-            <TabsList className="grid w-full grid-cols-5 mb-4">
-                <TabsTrigger value="submissions">Submissions</TabsTrigger>
-                <TabsTrigger value="statuses">Statuses</TabsTrigger>
-                <TabsTrigger value="timeline">Timeline</TabsTrigger>
-                <TabsTrigger value="compilers">Compilers</TabsTrigger>
-                <TabsTrigger value="proglangs">Proglangs</TabsTrigger>
+        <TabsRoot defaultValue="submissions" className="w-full gap-4">
+            <TabsList variant="segment" className={candySegmentTabsListClassName}>
+                <TabsTab value="submissions" className={candySegmentTabClassName}>
+                    Submissions
+                </TabsTab>
+                <TabsTab value="statuses" className={candySegmentTabClassName}>
+                    Statuses
+                </TabsTab>
+                <TabsTab value="timeline" className={candySegmentTabClassName}>
+                    Timeline
+                </TabsTab>
+                <TabsTab value="compilers" className={candySegmentTabClassName}>
+                    Compilers
+                </TabsTab>
+                <TabsTab value="proglangs" className={candySegmentTabClassName}>
+                    Proglangs
+                </TabsTab>
+                <TabsIndicator className={candyTabIndicatorClassName} />
             </TabsList>
-            <TabsContent value="submissions">{submissions}</TabsContent>
-            <TabsContent value="statuses">{statuses}</TabsContent>
-            <TabsContent value="timeline">{timeline}</TabsContent>
-            <TabsContent value="compilers">{compilers}</TabsContent>
-            <TabsContent value="proglangs">{proglangs}</TabsContent>
-        </Tabs>
+            <TabsPanel value="submissions" className={smoothSegmentTabsPanelClassName}>
+                {submissions}
+            </TabsPanel>
+            <TabsPanel value="statuses" className={smoothSegmentTabsPanelClassName}>
+                {statuses}
+            </TabsPanel>
+            <TabsPanel value="timeline" className={smoothSegmentTabsPanelClassName}>
+                {timeline}
+            </TabsPanel>
+            <TabsPanel value="compilers" className={smoothSegmentTabsPanelClassName}>
+                {compilers}
+            </TabsPanel>
+            <TabsPanel value="proglangs" className={smoothSegmentTabsPanelClassName}>
+                {proglangs}
+            </TabsPanel>
+        </TabsRoot>
     )
 }
 

@@ -23,6 +23,7 @@ import { CheckIcon, GripVerticalIcon, PlusIcon, RotateCcwIcon, XIcon } from 'luc
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 
+import { DashboardHomeQuickSettings } from '@/components/general/DashboardHomeSettingsControls'
 import { HOME_DASHBOARD_MODULE_COMPONENTS } from '@/components/general/HomeDashboardModuleMap'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -117,32 +118,35 @@ export function HomeDashboardCustomizer({ administrator }: { administrator: bool
 
     return (
         <div className="flex flex-col gap-4 pb-12">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
-                <div className="min-w-0">
-                    <h2 className="font-heading text-sm font-semibold text-foreground">Customize dashboard</h2>
-                    <p className="text-xs text-muted-foreground">
-                        Drag modules to reorder them, remove what you do not need, and add modules back below.
-                    </p>
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <div className="min-w-0">
+                        <h2 className="font-heading text-sm font-semibold text-foreground">Customize dashboard</h2>
+                        <p className="text-xs text-muted-foreground">
+                            Drag modules to reorder them, remove what you do not need, and add modules back below.
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setDraft(visibleDashboardModules(DEFAULT_DASHBOARD_MODULES, administrator))}
+                        >
+                            <RotateCcwIcon className="size-3.5" aria-hidden />
+                            Reset layout
+                        </Button>
+                        <Button type="button" variant="outline" size="sm" onClick={stopEditing}>
+                            <XIcon className="size-3.5" aria-hidden />
+                            Cancel
+                        </Button>
+                        <Button type="button" size="sm" onClick={handleSave}>
+                            <CheckIcon className="size-3.5" aria-hidden />
+                            Save
+                        </Button>
+                    </div>
                 </div>
-                <div className="flex items-center gap-2">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setDraft(visibleDashboardModules(DEFAULT_DASHBOARD_MODULES, administrator))}
-                    >
-                        <RotateCcwIcon className="size-3.5" aria-hidden />
-                        Reset layout
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={stopEditing}>
-                        <XIcon className="size-3.5" aria-hidden />
-                        Cancel
-                    </Button>
-                    <Button type="button" size="sm" onClick={handleSave}>
-                        <CheckIcon className="size-3.5" aria-hidden />
-                        Save
-                    </Button>
-                </div>
+                <DashboardHomeQuickSettings />
             </div>
 
             {hiddenModules.length > 0 ? (

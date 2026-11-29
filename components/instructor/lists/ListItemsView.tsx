@@ -4,10 +4,16 @@ import { fetchAllAbstractProblems, fetchInstructorList, instructorListUpdate } f
 import { AgTable, AgTableFull } from '@/components/administrator/AgTable'
 import { ProblemNmLink, iconUrlFromAbstractProblems } from '@/components/instructor/ProblemNmLink'
 import SimpleSpinner from '@/components/administrator/SimpleSpinner'
-import { Button } from '@/components/ui/button'
+import SmoothButton from '@/components/smoothui/smooth-button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+    candySegmentTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { usePageChanges } from '@/hooks/use-page-changes'
 import { getProblemTitle } from '@/lib/instructor/problems'
 import type { AbstractProblem, InstructorListItem, Profile } from '@/lib/jutge_api_client'
@@ -155,16 +161,16 @@ export function ListItemsView({ profile }: ListItemsViewProps) {
     return (
         <>
             <div className="mb-4 flex flex-row-reverse gap-2">
-                <Button className="w-28 justify-start" onClick={saveAction}>
+                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={saveAction}>
                     <SaveIcon className={changes ? 'animate-pulse' : ''} />
                     Save
-                </Button>
-                <Button className="w-28 justify-start" onClick={deleteAction}>
+                </SmoothButton>
+                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={deleteAction}>
                     <CircleMinusIcon /> Remove
-                </Button>
-                <Button className="w-28 justify-start" onClick={() => setIsAddDialogOpen(true)}>
+                </SmoothButton>
+                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={() => setIsAddDialogOpen(true)}>
                     <PlusCircleIcon /> Add
-                </Button>
+                </SmoothButton>
             </div>
             <div className="h-[calc(100vh-200px)] w-full">
                 <AgTableFull
@@ -258,13 +264,18 @@ function DialogToAddProblems({
                 <DialogDescription className="hidden">Add items to list</DialogDescription>
                 <DialogHeader>
                     <DialogTitle>Add items to list</DialogTitle>
-                    <Tabs defaultValue="account">
-                        <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="problems">Problems</TabsTrigger>
-                            <TabsTrigger value="separator">Separator</TabsTrigger>
+                    <TabsRoot defaultValue="problems" className="gap-4">
+                        <TabsList variant="segment" className={candySegmentTabsListClassName}>
+                            <TabsTab value="problems" className={candySegmentTabClassName}>
+                                Problems
+                            </TabsTab>
+                            <TabsTab value="separator" className={candySegmentTabClassName}>
+                                Separator
+                            </TabsTab>
+                            <TabsIndicator className={candyTabIndicatorClassName} />
                         </TabsList>
 
-                        <TabsContent value="problems">
+                        <TabsPanel value="problems" className={smoothSegmentTabsPanelClassName}>
                             <div className="h-96 w-full pt-4 pb-4">
                                 <AgTable
                                     rowData={rows}
@@ -278,13 +289,13 @@ function DialogToAddProblems({
                                     onGridReady={onGridReady}
                                 />
                             </div>
-                            <Button onClick={addProblemsCallback} className="w-full mt-2">
+                            <SmoothButton color="blue" variant="candy" size="xs" onClick={addProblemsCallback} className="w-full mt-2">
                                 <PlusCircleIcon />
                                 Add problems
-                            </Button>
-                        </TabsContent>
+                            </SmoothButton>
+                        </TabsPanel>
 
-                        <TabsContent value="separator">
+                        <TabsPanel value="separator" className={smoothSegmentTabsPanelClassName}>
                             <div className="h-96 w-full pt-4 pb-4">
                                 <div className="mt-32 flex flex-col gap-2">
                                     <p className="text-sm font-bold">Separator:</p>
@@ -296,12 +307,12 @@ function DialogToAddProblems({
                                     />
                                 </div>
                             </div>
-                            <Button onClick={addSeparatorCallback} className="w-full mt-2">
+                            <SmoothButton color="blue" variant="candy" size="xs" onClick={addSeparatorCallback} className="w-full mt-2">
                                 <PlusCircleIcon />
                                 Add separator
-                            </Button>
-                        </TabsContent>
-                    </Tabs>
+                            </SmoothButton>
+                        </TabsPanel>
+                    </TabsRoot>
                 </DialogHeader>
             </DialogContent>
         </Dialog>
