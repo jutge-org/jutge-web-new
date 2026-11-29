@@ -24,6 +24,8 @@ import type { ReducedMotionPreference } from '@/lib/reducedMotion'
 import type { SoundEffectsPreference } from '@/lib/soundEffects'
 import type { ContextualHeaderGradientsPreference } from '@/lib/contextualHeaderGradients'
 import type { StatementEtBookPreference } from '@/lib/statementEtBook'
+import type { DashboardCardAccentsPreference } from '@/lib/dashboardCardAccents'
+import { isDashboardCardAccentsEnabled } from '@/lib/dashboardCardAccents'
 
 type HydrateOptions = {
     dirty?: boolean
@@ -49,6 +51,7 @@ type OpenWebSettingsStore = {
     resetAppearanceDefaults: () => void
     setDashboardModules: (modules: DashboardModuleId[]) => void
     setDashboardCardSize: (cardSize: DashboardCardSize) => void
+    setDashboardCardAccents: (preference: DashboardCardAccentsPreference) => void
     setDashboardSuggestionMode: (suggestionMode: SuggestionMode) => void
     setCourseListAccordionOpenItems: (courseKey: string, openItems: string[]) => void
     setCourseStatisticsPeriod: (courseKey: string, period: CourseStatisticsPeriod) => void
@@ -253,6 +256,16 @@ export const useOpenWebSettingsStore = create<OpenWebSettingsStore>((set, get) =
         }))
     },
 
+    setDashboardCardAccents: (preference) => {
+        set((state) => ({
+            settings: patchSettings(state.settings, (settings) => ({
+                ...settings,
+                dashboard: { ...settings.dashboard, cardAccents: preference },
+            })),
+            dirty: true,
+        }))
+    },
+
     setDashboardSuggestionMode: (suggestionMode) => {
         set((state) => ({
             settings: patchSettings(state.settings, (settings) => ({
@@ -434,6 +447,15 @@ export function useOpenWebDashboardModules() {
 
 export function useOpenWebDashboardCardSize() {
     return useOpenWebSettingsStore((state) => state.settings.dashboard.cardSize)
+}
+
+export function useOpenWebDashboardCardAccents() {
+    return useOpenWebSettingsStore((state) => state.settings.dashboard.cardAccents)
+}
+
+export function useDashboardCardAccentsEnabled() {
+    const preference = useOpenWebDashboardCardAccents()
+    return isDashboardCardAccentsEnabled(preference)
 }
 
 export function useOpenWebDashboardSuggestionMode() {

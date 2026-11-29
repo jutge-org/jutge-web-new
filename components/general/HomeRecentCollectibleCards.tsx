@@ -11,12 +11,16 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { fetchTradingCards, type TradingCardRow } from '@/lib/data/tradingCards'
 import jutge from '@/lib/jutge'
 import { tradingCardDisplayName } from '@/lib/tradingCards'
+import { dashboardCardTopBorderClass } from '@/lib/dashboardCardAccents'
+import { cn } from '@/lib/utils'
+import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
 export function HomeRecentCollectibleCards() {
     const [cards, setCards] = useState<TradingCardRow[] | null>(null)
     const [failed, setFailed] = useState(false)
     const [selectedCard, setSelectedCard] = useState<TradingCardRow | null>(null)
     const [dialogOpen, setDialogOpen] = useState(false)
+    const cardAccentsEnabled = useDashboardCardAccentsEnabled()
 
     useEffect(() => {
         let active = true
@@ -45,7 +49,12 @@ export function HomeRecentCollectibleCards() {
 
     return (
         <>
-            <Card className="rounded-2xl border border-border border-t-2 border-t-rose-500 shadow-sm">
+            <Card
+                className={cn(
+                    'rounded-2xl border border-border border-t-2 shadow-sm',
+                    dashboardCardTopBorderClass('border-t-rose-500', cardAccentsEnabled),
+                )}
+            >
                 <CardHeader className="p-0">
                     <Link
                         href="/collectible-cards"

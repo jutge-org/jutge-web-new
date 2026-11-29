@@ -6,7 +6,9 @@ import type { ReactNode } from 'react'
 
 import { Spinner } from '@/components/ui/spinner'
 import type { DashboardCardSize } from '@/lib/dashboardModules'
+import { dashboardCardTopBorderClass } from '@/lib/dashboardCardAccents'
 import { cn } from '@/lib/utils'
+import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
 /**
  * Shared shell for the home dashboard widget cards. The body has a fixed height per size (extra
@@ -40,6 +42,8 @@ export function HomeWidgetCard({
     action,
     children,
 }: HomeWidgetCardProps) {
+    const cardAccentsEnabled = useDashboardCardAccentsEnabled()
+
     const heading = (
         <>
             <div className="min-w-0 flex-1">
@@ -67,7 +71,7 @@ export function HomeWidgetCard({
             aria-label={title}
             className={cn(
                 'flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border border-t-2 bg-card shadow-sm',
-                accentClassName,
+                dashboardCardTopBorderClass(accentClassName, cardAccentsEnabled),
             )}
         >
             {href ? (
