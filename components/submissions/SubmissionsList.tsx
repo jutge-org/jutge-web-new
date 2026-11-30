@@ -11,6 +11,7 @@ import { AgTable, AgTableFull } from '@/components/administrator/AgTable'
 import { CompilerLink, VerdictLink } from '@/components/documentation/ReferenceLink'
 import { EmailAddressText } from '@/components/general/EmailAddressText'
 import { JutgeIllustratedEmptyState } from '@/components/general/JutgeIllustratedEmptyState'
+import { ProblemIconImage } from '@/components/problems/ProblemIconImage'
 import { ProblemIdLabel } from '@/components/problems/ProblemIdLabel'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import { SubmissionsListToolbar } from '@/components/submissions/SubmissionsListToolbar'
@@ -141,6 +142,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
     const okKoCounts = useMemo(() => tallySubmissionOkKo(rows), [rows])
     const showStudentEmail = variant === 'default' && rows.some((row) => row.studentEmail)
     const evenControllerColumns = !showAnnotationColumn && showStudentEmail
+    const narrowProblemColumn = variant === 'default' && site.kind !== 'normal'
 
     function handleColumnVisibilityChange(field: SubmissionsColumnField, visible: boolean) {
         setColumnVisibility((current) => ({ ...current, [field]: visible }))
@@ -148,21 +150,6 @@ export function SubmissionsList(props: SubmissionsListProps) {
 
     const colDefs = useMemo(
         () => [
-            {
-                field: 'verdictEmoji',
-                headerName: '',
-                width: 48,
-                sortable: false,
-                filter: false,
-                cellRenderer: (params: { data: SubmissionRow }) =>
-                    params.data.verdictEmoji ? (
-                        <span aria-hidden className={params.data.verdict === 'Pending' ? 'animate-pulse' : undefined}>
-                            {params.data.verdictEmoji}
-                        </span>
-                    ) : (
-                        '—'
-                    ),
-            },
             ...(showStudentEmail
                 ? [
                       {
@@ -205,17 +192,25 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 : {
                     field: 'problem_id',
                     headerName: 'Problem',
-                    ...(evenControllerColumns ? { flex: 1, minWidth: 110 } : { width: 112 }),
+                    ...(narrowProblemColumn ? { width: 108 } : { width: 124 }),
                     sortable: true,
                     filter: true,
                     hide: !columnVisibility.problem_id,
+                    cellStyle: { display: 'flex', alignItems: 'center' },
                     cellRenderer: (params: { data: SubmissionRow }) => (
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Link
                                     href={params.data.problemHref}
-                                    className="text-sm hover:text-primary hover:underline"
+                                    className="inline-flex min-w-0 items-center gap-1.5 text-sm hover:text-primary hover:underline"
                                 >
+                                    {params.data.iconUrl ? (
+                                        <ProblemIconImage
+                                            iconUrl={params.data.iconUrl}
+                                            size="2xs"
+                                            className="shrink-0"
+                                        />
+                                    ) : null}
                                     <ProblemIdLabel problemId={params.data.problem_id} />
                                 </Link>
                             </TooltipTrigger>
@@ -254,10 +249,22 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 cellRenderer: (params: { data: SubmissionRow }) => (
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <span className="inline-flex min-w-0 items-center gap-1 leading-none">
+                            <span className="inline-flex min-w-0 items-center gap-1.5 leading-none">
+                                {params.data.verdictEmoji ? (
+                                    <span
+                                        aria-hidden
+                                        className={
+                                            params.data.verdict === 'Pending'
+                                                ? 'shrink-0 animate-pulse'
+                                                : 'shrink-0'
+                                        }
+                                    >
+                                        {params.data.verdictEmoji}
+                                    </span>
+                                ) : null}
                                 <VerdictLink verdictId={params.data.verdict} className="shrink-0 leading-none" />
                                 {params.data.verdict_info ? (
-                                    <span className="ml-2 min-w-0 truncate text-xs text-muted-foreground">
+                                    <span className="min-w-0 truncate text-xs text-muted-foreground">
                                         {params.data.verdict_info}
                                     </span>
                                 ) : null}
@@ -330,7 +337,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                   ]
                 : []),
         ],
-        [columnVisibility, evenControllerColumns, showAnnotationColumn, showStudentEmail, variant],
+        [columnVisibility, evenControllerColumns, narrowProblemColumn, showAnnotationColumn, showStudentEmail, variant],
     )
 
     if (loading) {
