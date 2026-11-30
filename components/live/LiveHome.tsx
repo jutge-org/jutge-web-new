@@ -415,10 +415,9 @@ function LiveSignIn({
                                     disabled={pending}
                                     id="live-exam"
                                     placeholder={`Search ${contest ? 'contests' : 'exams'}…`}
-                                    showClear
                                 >
                                     {showExamPickerSummary && selectedReadyExam ? (
-                                        <div className="pointer-events-none absolute inset-y-0 right-16 left-0 z-10 flex items-center px-2.5 py-2">
+                                        <div className="pointer-events-none absolute inset-y-0 right-9 left-0 z-10 flex items-center px-2.5 py-2">
                                             <ReadyExamSelectOption exam={selectedReadyExam} />
                                         </div>
                                     ) : null}
