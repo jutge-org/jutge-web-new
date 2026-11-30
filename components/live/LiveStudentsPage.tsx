@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
     fetchLiveRoster,
     formatLiveDateTime,
@@ -65,32 +66,103 @@ function LiveParticipantIpList({ ips }: { ips: string[] }) {
 
 type LiveStudentsToolbarProps = {
     pending: boolean
-    onApplyAll: (minutes: number, reason: string) => Promise<boolean>
+    onApplyAll: (minutes: number) => Promise<boolean>
 }
 
-const ALL_MINUTES_SLIDER_MIN = -60
-const ALL_MINUTES_SLIDER_MAX = 60
+type LiveTimeUnit = 'minutes' | 'hours' | 'days'
+type LiveTimeDirection = 'add' | 'remove'
 
-function clampLiveMinutes(value: number): number {
-    return Math.min(ALL_MINUTES_SLIDER_MAX, Math.max(ALL_MINUTES_SLIDER_MIN, value))
+const LIVE_TIME_UNIT_MINUTES: Record<LiveTimeUnit, number> = {
+    minutes: 1,
+    hours: 60,
+    days: 24 * 60,
 }
 
-function liveMinutesInputChange(
-    event: ChangeEvent<HTMLInputElement>,
-    setMinutes: (minutes: number) => void,
-) {
+function liveSignedTimeMinutes(
+    amount: number,
+    unit: LiveTimeUnit,
+    direction: LiveTimeDirection,
+): number {
+    const magnitude = Math.abs(amount) * LIVE_TIME_UNIT_MINUTES[unit]
+    if (magnitude === 0) return 0
+    return direction === 'remove' ? -magnitude : magnitude
+}
+
+function parseLiveTimeAmount(event: ChangeEvent<HTMLInputElement>): number {
     const next = Number(event.target.value)
-    if (Number.isNaN(next)) {
-        setMinutes(0)
-        return
-    }
-    setMinutes(clampLiveMinutes(next))
+    if (Number.isNaN(next)) return 0
+    return Math.max(0, Math.abs(next))
+}
+
+type LiveAddTimeFieldProps = {
+    amountId: string
+    amount: number
+    unit: LiveTimeUnit
+    direction: LiveTimeDirection
+    disabled?: boolean
+    onAmountChange: (amount: number) => void
+    onUnitChange: (unit: LiveTimeUnit) => void
+    onDirectionChange: (direction: LiveTimeDirection) => void
+}
+
+function LiveAddTimeField({
+    amountId,
+    amount,
+    unit,
+    direction,
+    disabled,
+    onAmountChange,
+    onUnitChange,
+    onDirectionChange,
+}: LiveAddTimeFieldProps) {
+    return (
+        <div className="flex flex-wrap items-center gap-2">
+            <Select
+                value={direction}
+                disabled={disabled}
+                onValueChange={(value) => onDirectionChange(value as LiveTimeDirection)}
+            >
+                <SelectTrigger className="w-[6.5rem]" aria-label="Add or remove time">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="add">Add</SelectItem>
+                    <SelectItem value="remove">Remove</SelectItem>
+                </SelectContent>
+            </Select>
+            <Input
+                id={amountId}
+                type="number"
+                className="w-24 tabular-nums"
+                min={0}
+                step={1}
+                value={amount}
+                disabled={disabled}
+                onChange={(event) => onAmountChange(parseLiveTimeAmount(event))}
+            />
+            <Select
+                value={unit}
+                disabled={disabled}
+                onValueChange={(value) => onUnitChange(value as LiveTimeUnit)}
+            >
+                <SelectTrigger className="w-[7.5rem]" aria-label="Time unit">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="minutes">Minutes</SelectItem>
+                    <SelectItem value="hours">Hours</SelectItem>
+                    <SelectItem value="days">Days</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+    )
 }
 
 function LiveStudentsToolbar({ pending, onApplyAll }: LiveStudentsToolbarProps) {
     const [open, setOpen] = useState(false)
-    const [minutes, setMinutes] = useState(5)
-    const [reason, setReason] = useState('')
+    const [timeAmount, setTimeAmount] = useState(5)
+    const [timeUnit, setTimeUnit] = useState<LiveTimeUnit>('minutes')
+    const [timeDirection, setTimeDirection] = useState<LiveTimeDirection>('add')
     const [confirmed, setConfirmed] = useState(false)
 
     useEffect(() => {
@@ -99,7 +171,7 @@ function LiveStudentsToolbar({ pending, onApplyAll }: LiveStudentsToolbarProps) 
 
     useEffect(() => {
         setConfirmed(false)
-    }, [minutes, reason])
+    }, [timeAmount, timeUnit, timeDirection])
 
     async function submit(event: FormEvent) {
         event.preventDefault()
@@ -107,12 +179,13 @@ function LiveStudentsToolbar({ pending, onApplyAll }: LiveStudentsToolbarProps) 
             setConfirmed(true)
             return
         }
-        const ok = await onApplyAll(minutes, reason.trim())
+        const ok = await onApplyAll(liveSignedTimeMinutes(timeAmount, timeUnit, timeDirection))
         if (!ok) return
         toast.success('Exam time updated for all participants.')
         setOpen(false)
-        setReason('')
-        setMinutes(5)
+        setTimeAmount(5)
+        setTimeUnit('minutes')
+        setTimeDirection('add')
         setConfirmed(false)
     }
 
@@ -136,8 +209,9 @@ function LiveStudentsToolbar({ pending, onApplyAll }: LiveStudentsToolbarProps) 
                 onOpenChange={(next) => {
                     setOpen(next)
                     if (!next) {
-                        setReason('')
-                        setMinutes(5)
+                        setTimeAmount(5)
+                        setTimeUnit('minutes')
+                        setTimeDirection('add')
                         setConfirmed(false)
                     }
                 }}
@@ -148,27 +222,16 @@ function LiveStudentsToolbar({ pending, onApplyAll }: LiveStudentsToolbarProps) 
                             <DialogTitle>Change time to all participants</DialogTitle>
                         </DialogHeader>
                         <div className="flex flex-col gap-2 mt-4">
-                            <Label htmlFor="all-minutes">Minutes to add (negative to remove)</Label>
-                            <Input
-                                id="all-minutes"
-                                type="number"
-                                className="w-24 tabular-nums"
-                                step={1}
-                                value={minutes}
+                            <Label htmlFor="all-time-amount">Adjust time</Label>
+                            <LiveAddTimeField
+                                amountId="all-time-amount"
+                                amount={timeAmount}
+                                unit={timeUnit}
+                                direction={timeDirection}
                                 disabled={pending}
-                                onChange={(event) => {
-                                    const next = Number(event.target.value)
-                                    setMinutes(Number.isNaN(next) ? 0 : next)
-                                }}
-                            />
-                        </div>
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="all-reason">Reason</Label>
-                            <Input
-                                id="all-reason"
-                                value={reason}
-                                onChange={(event) => setReason(event.target.value)}
-                                required
+                                onAmountChange={setTimeAmount}
+                                onUnitChange={setTimeUnit}
+                                onDirectionChange={setTimeDirection}
                             />
                         </div>
                         <SmoothButton
@@ -218,15 +281,21 @@ function LiveStudentManageDialog({
     const [finished, setFinished] = useState(false)
     const [banned, setBanned] = useState(false)
     const [invited, setInvited] = useState(false)
-    const [minutes, setMinutes] = useState(0)
+    const [timeAmount, setTimeAmount] = useState(0)
+    const [timeUnit, setTimeUnit] = useState<LiveTimeUnit>('minutes')
+    const [timeDirection, setTimeDirection] = useState<LiveTimeDirection>('add')
     const [confirmed, setConfirmed] = useState(false)
+
+    const minutesDelta = liveSignedTimeMinutes(timeAmount, timeUnit, timeDirection)
 
     useEffect(() => {
         if (!open || !student) return
         setFinished(!!student.finished)
         setBanned(!!student.banned)
         setInvited(!!student.invited)
-        setMinutes(0)
+        setTimeAmount(0)
+        setTimeUnit('minutes')
+        setTimeDirection('add')
         setConfirmed(false)
     }, [open, student])
 
@@ -236,7 +305,7 @@ function LiveStudentManageDialog({
 
     useEffect(() => {
         setConfirmed(false)
-    }, [finished, banned, invited, minutes])
+    }, [finished, banned, invited, timeAmount, timeUnit, timeDirection])
 
     if (!student) return null
 
@@ -246,7 +315,7 @@ function LiveStudentManageDialog({
         finished !== !!student.finished ||
         banned !== !!student.banned ||
         (contest && invited !== !!student.invited) ||
-        minutes !== 0
+        minutesDelta !== 0
 
     async function applyChanges(event: FormEvent) {
         event.preventDefault()
@@ -272,10 +341,10 @@ function LiveStudentManageDialog({
                 if (invited) await jutge.tutor.examctl.invite({ email })
                 else await jutge.tutor.examctl.uninvite({ email })
             }
-            if (minutes !== 0) {
+            if (minutesDelta !== 0) {
                 await jutge.tutor.examctl.addStudentMinutes({
                     email,
-                    minutes,
+                    minutes: minutesDelta,
                     reason_inc: '',
                 })
             }
@@ -287,7 +356,7 @@ function LiveStudentManageDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+            <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
                 <form className="flex flex-col gap-4" onSubmit={(event) => void applyChanges(event)}>
                     <DialogHeader>
                         <DialogTitle>Participant properties</DialogTitle>
@@ -370,17 +439,16 @@ function LiveStudentManageDialog({
                                 </div>
                             </ProfileFormRow>
                         ) : null}
-                        <ProfileFormRow label="Minutes to add (negative to remove)" htmlFor="student-minutes">
-                            <Input
-                                id="student-minutes"
-                                type="number"
-                                className="w-24 tabular-nums"
-                                min={ALL_MINUTES_SLIDER_MIN}
-                                max={ALL_MINUTES_SLIDER_MAX}
-                                step={1}
-                                value={minutes}
+                        <ProfileFormRow label="Adjust time" htmlFor="student-time-amount">
+                            <LiveAddTimeField
+                                amountId="student-time-amount"
+                                amount={timeAmount}
+                                unit={timeUnit}
+                                direction={timeDirection}
                                 disabled={pending}
-                                onChange={(event) => liveMinutesInputChange(event, setMinutes)}
+                                onAmountChange={setTimeAmount}
+                                onUnitChange={setTimeUnit}
+                                onDirectionChange={setTimeDirection}
                             />
                         </ProfileFormRow>
                     </dl>
@@ -540,11 +608,11 @@ export function LiveStudentsPage() {
     }, [])
 
     const applyAllMinutes = useCallback(
-        (minutes: number, reason: string) =>
+        (minutes: number) =>
             run(() =>
                 jutge.tutor.examctl.addMinutes({
                     minutes,
-                    reason_inc: reason,
+                    reason_inc: '',
                 }),
             ),
         [],
