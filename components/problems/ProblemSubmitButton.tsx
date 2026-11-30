@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { SendHorizonalIcon } from 'lucide-react'
 
 import { useAuth } from '@/components/AuthProvider'
+import { useLiveProblemParticipantUi } from '@/hooks/useLiveProblemParticipantUi'
 import { problemHeaderRoundIconClassName } from '@/components/problems/problemHeaderRoundIcon'
 import { SubmissionDialog } from '@/components/problems/SubmissionDialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -18,9 +19,10 @@ type ProblemSubmitButtonProps = {
 
 export function ProblemSubmitButton({ problemId, compilers, defaultCompilerId }: ProblemSubmitButtonProps) {
     const { user, loading } = useAuth()
+    const { blocked: liveParticipantBlocked } = useLiveProblemParticipantUi()
     const [dialogOpen, setDialogOpen] = useState(false)
 
-    if (loading || !user) {
+    if (loading || !user || liveParticipantBlocked) {
         return null
     }
 

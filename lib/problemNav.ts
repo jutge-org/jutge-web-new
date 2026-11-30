@@ -36,11 +36,13 @@ export function problemNavItems(
     problem_nm?: string | null,
     isInstructorOwner = false,
     showStatisticsTab = false,
+    showSubmissionsTab = true,
 ): ProblemNavItem[] {
-    const items: ProblemNavItem[] = [
-        { tab: 'statement', label: 'Statement', href: `/problems/${pageKey}` },
-        { tab: 'submissions', label: 'Submissions', href: `/problems/${pageKey}/submissions` },
-    ]
+    const items: ProblemNavItem[] = [{ tab: 'statement', label: 'Statement', href: `/problems/${pageKey}` }]
+
+    if (showSubmissionsTab) {
+        items.push({ tab: 'submissions', label: 'Submissions', href: `/problems/${pageKey}/submissions` })
+    }
 
     if (instructorTabs.showSolutionsTab) {
         items.push({ tab: 'solutions', label: 'Solutions', href: `/problems/${pageKey}/solutions` })

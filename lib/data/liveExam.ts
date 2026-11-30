@@ -420,6 +420,17 @@ export function canAccessLiveRanking(
     return role === 'student' && kind === 'contest' && examStatus(exam) !== 'waiting'
 }
 
+/** Live exam/contest controllers must not use per-problem submissions, statistics, or new submits. */
+export function liveProblemParticipantUiBlocked(
+    kind: SiteKind,
+    role: 'student' | 'tutor' | null,
+    sessionReady: boolean,
+): boolean {
+    if (kind === 'normal') return false
+    if (!sessionReady) return false
+    return role === 'tutor'
+}
+
 export function examStartedAtMs(exam: RunningExam): number {
     return exam.time_start ? new Date(exam.time_start).getTime() : new Date(exam.exp_time_start).getTime()
 }

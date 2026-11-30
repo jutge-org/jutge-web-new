@@ -5,6 +5,7 @@ import { usePublicPathname } from '@/hooks/usePublicPathname'
 
 import { useAuth } from '@/components/AuthProvider'
 import { SubNav } from '@/components/general/SubNav'
+import { useLiveProblemParticipantUi } from '@/hooks/useLiveProblemParticipantUi'
 import { computeProblemInstructorNavTabs } from '@/lib/data/instructorSharedResources'
 import { problemNavItems, problemTabFromPathname } from '@/lib/problemNav'
 import { isGameProblem } from '@/lib/problems'
@@ -29,6 +30,7 @@ export function ProblemNav({
     isInstructorOwner,
 }: ProblemNavProps) {
     const { user } = useAuth()
+    const { blocked: liveParticipantBlocked } = useLiveProblemParticipantUi()
     const pathname = usePublicPathname()
     const activeTab = problemTabFromPathname(pathname, pageKey)
     const showSecondaryNav = Boolean(user?.instructor || user?.administrator)
@@ -56,7 +58,9 @@ export function ProblemNav({
         showSecondaryNav,
     ])
 
-    const showStatisticsTab = showSecondaryNav && Boolean(problem_nm) && !isGameProblem(driverId)
+    const showStatisticsTab =
+        showSecondaryNav && Boolean(problem_nm) && !isGameProblem(driverId) && !liveParticipantBlocked
+    const showSubmissionsTab = !liveParticipantBlocked
 
     const items = useMemo((): readonly SubNavItem[] => {
         return problemNavItems(
@@ -65,12 +69,13 @@ export function ProblemNav({
             problem_nm,
             isInstructorOwner === true,
             showStatisticsTab,
+            showSubmissionsTab,
         ).map(({ tab, label, href }) => ({
             key: tab,
             label,
             href,
         }))
-    }, [pageKey, instructorTabs, problem_nm, isInstructorOwner, showStatisticsTab])
+    }, [pageKey, instructorTabs, problem_nm, isInstructorOwner, showStatisticsTab, showSubmissionsTab])
 
     if (!showSecondaryNav) {
         return null

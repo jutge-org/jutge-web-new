@@ -6,6 +6,7 @@ import { motion } from 'motion/react'
 import { useRef, type ReactNode } from 'react'
 
 import { useAppearancePreferences } from '@/components/AppearancePreferencesProvider'
+import { useLiveProblemParticipantUi } from '@/hooks/useLiveProblemParticipantUi'
 import { launchAcceptedConfetti } from '@/components/problems/celebrateAccepted'
 import { ProblemIconImage } from '@/components/problems/ProblemIconImage'
 import { ProblemInformation } from '@/components/problems/ProblemInformation'
@@ -131,6 +132,7 @@ export function ProblemHeaderCard({
     overlapHeader = true,
 }: ProblemHeaderCardProps) {
     const { problem } = data
+    const { blocked: liveParticipantBlocked } = useLiveProblemParticipantUi()
     const iconUrl = problemIconUrl(problem.abstract_problem.icon)
     const isAccepted = status?.status === 'accepted'
 
@@ -213,12 +215,15 @@ export function ProblemHeaderCard({
                             ) : null}
                         </div>
                     </div>
-                    {showActions ? (
+                    {showActions && !liveParticipantBlocked ? (
                         <div className="flex shrink-0 items-center gap-4">
                             <ProblemHeaderNavButton href={`/problems/${pageKey}`} label="Show statement">
                                 <ScrollIcon className="size-8 stroke-[1.5] shrink-0" aria-hidden />
                             </ProblemHeaderNavButton>
-                            <ProblemHeaderNavButton href={`/problems/${pageKey}/submissions`} label="List submissions">
+                            <ProblemHeaderNavButton
+                                href={`/problems/${pageKey}/submissions`}
+                                label="List submissions"
+                            >
                                 <ListTodoIcon className="size-8 stroke-[1.5] shrink-0" aria-hidden />
                             </ProblemHeaderNavButton>
                             <ProblemHeaderAction>
