@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-11-27T16:01:02.226Z
+ * This file has been automatically generated at 2026-11-30T14:42:19.219Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -105,7 +105,7 @@ export type GetReadyExamsOut = {
         running_time: number /* Nomimal running time of the exam (in minutes) */
         extra_minutes: number /* Extra time granted to this user for the exam (in minutes) */
         contest: boolean /* Whether the exam is a contest */
-        role: string /* How the user may enter this exam: `participant` (student) or `controller` (course owner or tutor) */
+        role: string /* How the user may enter this exam: `participant` (student), `controller` (course owner or tutor), or `administrator` (Jutge admin without course control) */
     }[]
     user: ReadyExamsUser
 }
@@ -643,7 +643,7 @@ export type ReadyExam = {
     running_time: number // Nomimal running time of the exam (in minutes)
     extra_minutes: number // Extra time granted to this user for the exam (in minutes)
     contest: boolean // Whether the exam is a contest
-    role: string // How the user may enter this exam: `participant` (student) or `controller` (course owner or tutor)
+    role: string // How the user may enter this exam: `participant` (student), `controller` (course owner or tutor), or `administrator` (Jutge admin without course control)
 }
 
 export type RunningExamProblem = {
@@ -1865,7 +1865,7 @@ class Module_auth {
     /**
      * List exams available for exam login.
      *
-     * Validates email and password, then returns exams the user may open: as a participant (not finished, banned, or past their running window) or as a controller (user U00000 for any exam, or owner or tutor of the course). Each exam includes a `role` of `participant` or `controller`. Results are ordered by closeness to the expected start time. Also returns a `user` object (name, role flags, and instructor username when applicable). Does not create a session or return a token; use loginExam to obtain one. Throws UnauthorizedError on failure.
+     * Validates email and password, then returns exams the user may open: as a participant (not finished, banned, or past their running window), as a controller (owner or tutor of the course), or as an administrator (any other exam visible to a Jutge admin). Each exam includes a `role` of `participant`, `controller`, or `administrator`. Results are ordered by closeness to the expected start time. Also returns a `user` object (name, role flags, and instructor username when applicable). Does not create a session or return a token; use loginExam to obtain one. Throws UnauthorizedError on failure.
      *
      * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any

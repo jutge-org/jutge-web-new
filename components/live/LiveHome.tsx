@@ -1,6 +1,7 @@
 'use client'
 
 import {
+    ChevronDownIcon,
     CrownIcon,
     DoorOpenIcon,
     EyeIcon,
@@ -9,6 +10,7 @@ import {
     LogOutIcon,
     RefreshCwIcon,
     SwordsIcon,
+    UserIcon,
 } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -19,6 +21,7 @@ import { ApiStatusCard } from '@/components/live/ApiStatusCard'
 import { ContestWatchForm } from '@/components/live/ContestWatchForm'
 import { LiveErrorNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
+import { SmoothDropdownMenuContent } from '@/components/smoothui/dropdown-menu/animated-content'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import {
     candySegmentTabClassName,
@@ -42,6 +45,12 @@ import {
     ComboboxList,
     ComboboxSeparator,
 } from '@/components/ui/combobox'
+import {
+    DropdownMenu,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatLiveDateTime } from '@/lib/data/liveExam'
 import { consumeLiveSignInReturnTo } from '@/lib/liveSignInReturn'
@@ -50,6 +59,54 @@ import { isMotionReduced } from '@/lib/reducedMotion'
 import { cn } from '@/lib/utils'
 
 type ContestTabId = 'arena' | 'lounge'
+
+type AdminExamScope = 'default' | 'recent' | 'all'
+
+const ADMIN_EXAM_SCOPE_LABELS: Record<AdminExamScope, string> = {
+    default: 'Default',
+    recent: 'Recent',
+    all: 'All',
+}
+
+const ONE_YEAR_MS = 365.25 * 24 * 60 * 60 * 1000
+
+function parseReadyExamUsername(examKey: string): string | null {
+    const colon = examKey.indexOf(':')
+    if (colon <= 0) return null
+    return examKey.slice(0, colon)
+}
+
+function isReadyExamRecent(expTimeStart: string, now = Date.now()): boolean {
+    const start = Date.parse(expTimeStart)
+    if (Number.isNaN(start)) return false
+    return Math.abs(start - now) < ONE_YEAR_MS
+}
+
+function filterReadyExamsForAdminScope(
+    exams: ReadyExam[],
+    scope: AdminExamScope,
+    username: string | null,
+): ReadyExam[] {
+    switch (scope) {
+        case 'all':
+            return exams
+        case 'recent':
+            return exams.filter((exam) => isReadyExamRecent(exam.exp_time_start))
+        case 'default':
+            if (!username) return []
+            return exams.filter((exam) => parseReadyExamUsername(exam.exam_key) === username)
+    }
+}
+
+function firstReadyExamKeyForAdminScope(
+    exams: ReadyExam[],
+    administrator: boolean,
+    scope: AdminExamScope,
+    username: string | null,
+): string {
+    const list = administrator ? filterReadyExamsForAdminScope(exams, scope, username) : exams
+    return list[0]?.exam_key ?? ''
+}
 
 const contestHomeTabClassName = cn(
     candySegmentTabClassName,
@@ -234,6 +291,7 @@ function LiveSignIn({
     const [pending, setPending] = useState(false)
     const [examPickerOpen, setExamPickerOpen] = useState(false)
     const [examPickerSearch, setExamPickerSearch] = useState<string | null>(null)
+    const [adminExamScope, setAdminExamScope] = useState<AdminExamScope>('default')
 
     useEffect(() => {
         if (session.email && inPreExam) {
@@ -241,17 +299,25 @@ function LiveSignIn({
         }
     }, [session.email, inPreExam])
 
+    const adminExamPicker = session.administrator && inPreExam
+
+    const visibleReadyExams = useMemo(() => {
+        if (!readyExams?.length) return []
+        if (!adminExamPicker) return readyExams
+        return filterReadyExamsForAdminScope(readyExams, adminExamScope, session.username)
+    }, [adminExamPicker, adminExamScope, readyExams, session.username])
+
     useEffect(() => {
-        if (!readyExams?.length) return
+        if (!visibleReadyExams.length) return
         setExamKey((current) => {
-            if (current && readyExams.some((exam) => exam.exam_key === current)) return current
-            return readyExams[0]?.exam_key ?? ''
+            if (current && visibleReadyExams.some((exam) => exam.exam_key === current)) return current
+            return visibleReadyExams[0]?.exam_key ?? ''
         })
-    }, [readyExams])
+    }, [visibleReadyExams])
 
     const readyExamItems = useMemo(
-        () => (readyExams ?? []).map(toReadyExamItem),
-        [readyExams],
+        () => visibleReadyExams.map(toReadyExamItem),
+        [visibleReadyExams],
     )
     const selectedReadyExamItem = useMemo(
         () => readyExamItems.find((item) => item.value === examKey) ?? null,
@@ -282,7 +348,15 @@ function LiveSignIn({
             setError(result.error)
             return
         }
-        setExamKey(result.exams[0]?.exam_key ?? '')
+        setExamKey(
+            firstReadyExamKeyForAdminScope(
+                result.exams,
+                result.administrator,
+                'default',
+                result.username,
+            ),
+        )
+        setAdminExamScope('default')
         setPassword('')
     }
 
@@ -311,11 +385,19 @@ function LiveSignIn({
             setError(result.error)
             return
         }
-        setExamKey(result.exams[0]?.exam_key ?? '')
+        setExamKey(
+            firstReadyExamKeyForAdminScope(
+                result.exams,
+                session.administrator,
+                adminExamScope,
+                session.username,
+            ),
+        )
     }
 
     function handleBack() {
         session.cancelPreExam()
+        setAdminExamScope('default')
         setExamPassword('')
         setError(null)
     }
@@ -381,6 +463,44 @@ function LiveSignIn({
                 ) : null}
                 {inPreExam && readyExams ? (
                     <>
+                        {adminExamPicker ? (
+                            <div className="mt-2 flex flex-col gap-2">
+                                <Label id="live-admin-scope-label">Admin</Label>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="w-full justify-between font-normal"
+                                            disabled={pending}
+                                            aria-labelledby="live-admin-scope-label"
+                                        >
+                                            {ADMIN_EXAM_SCOPE_LABELS[adminExamScope]}
+                                            <ChevronDownIcon aria-hidden className="size-4 opacity-50" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <SmoothDropdownMenuContent
+                                        align="start"
+                                        className="w-[var(--radix-dropdown-menu-trigger-width)] **:data-[slot=dropdown-menu-item]:py-1.5"
+                                    >
+                                        <DropdownMenuRadioGroup
+                                            value={adminExamScope}
+                                            onValueChange={(value) =>
+                                                setAdminExamScope(value as AdminExamScope)
+                                            }
+                                        >
+                                            <DropdownMenuRadioItem value="default">
+                                                Default
+                                            </DropdownMenuRadioItem>
+                                            <DropdownMenuRadioItem value="recent">
+                                                Recent
+                                            </DropdownMenuRadioItem>
+                                            <DropdownMenuRadioItem value="all">All</DropdownMenuRadioItem>
+                                        </DropdownMenuRadioGroup>
+                                    </SmoothDropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
+                        ) : null}
                         <div className="mt-2 flex flex-col gap-2">
                             <div className="relative pr-8">
                                 <Label htmlFor="live-exam">
@@ -558,18 +678,37 @@ function toReadyExamItem(exam: ReadyExam): ReadyExamItem {
     return { value: exam.exam_key, label, exam }
 }
 
-function ReadyExamSelectOption({ exam }: { exam: ReadyExam }) {
-    const isController = exam.role === 'controller'
+function ReadyExamRoleIcon({ role }: { role: string }) {
+    switch (role) {
+        case 'controller':
+            return (
+                <span className="inline-flex shrink-0 text-foreground" role="img" aria-label="Instructor">
+                    <GraduationCapIcon aria-hidden className="size-3.5" />
+                </span>
+            )
+        case 'administrator':
+            return (
+                <span className="inline-flex shrink-0 text-foreground" role="img" aria-label="Administrator">
+                    <CrownIcon aria-hidden className="size-3.5" />
+                </span>
+            )
+        case 'participant':
+            return (
+                <span className="inline-flex shrink-0 text-foreground" role="img" aria-label="Participant">
+                    <UserIcon aria-hidden className="size-3.5" />
+                </span>
+            )
+        default:
+            return null
+    }
+}
 
+function ReadyExamSelectOption({ exam }: { exam: ReadyExam }) {
     return (
         <div className="flex min-w-0 flex-col gap-1 text-left">
             <span className="flex min-w-0 items-center gap-1.5 leading-snug">
                 <span className="min-w-0 truncate font-medium">{exam.title}</span>
-                {isController ? (
-                    <span className="inline-flex shrink-0 text-foreground" role="img" aria-label="Instructor">
-                        <GraduationCapIcon aria-hidden className="size-3.5" />
-                    </span>
-                ) : null}
+                <ReadyExamRoleIcon role={exam.role} />
             </span>
             <span className="min-w-0 truncate text-xs leading-snug text-muted-foreground">
                 {formatLiveDateTime(exam.exp_time_start)}

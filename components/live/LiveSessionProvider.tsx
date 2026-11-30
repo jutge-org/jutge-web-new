@@ -41,7 +41,9 @@ export type LiveRole = 'student' | 'tutor'
 
 type SignInResult = { ok: true } | { ok: false; error: string }
 
-type ContinueSignInResult = { ok: true; exams: ReadyExam[] } | { ok: false; error: string }
+type ContinueSignInResult =
+    | { ok: true; exams: ReadyExam[]; username: string | null; administrator: boolean }
+    | { ok: false; error: string }
 
 export type LiveSessionValue = {
     loading: boolean
@@ -52,6 +54,8 @@ export type LiveSessionValue = {
     name: string | null
     instructor: boolean
     administrator: boolean
+    /** Jutge username from `getReadyExams`, when available. */
+    username: string | null
     readyExams: ReadyExam[] | null
     exam: RunningExam | null
     examKey: string | null
@@ -107,6 +111,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
     const [name, setName] = useState<string | null>(null)
     const [instructor, setInstructor] = useState(false)
     const [administrator, setAdministrator] = useState(false)
+    const [username, setUsername] = useState<string | null>(null)
     const [readyExams, setReadyExams] = useState<ReadyExam[] | null>(null)
     const [exam, setExam] = useState<RunningExam | null>(null)
     const [examKey, setExamKey] = useState<string | null>(() =>
@@ -138,6 +143,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
         setName(null)
         setInstructor(false)
         setAdministrator(false)
+        setUsername(null)
         setPhase('signed-out')
     }, [])
 
@@ -228,7 +234,12 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
             try {
                 const {
                     exams: ready,
-                    user: { name: userName, instructor: isInstructor, administrator: isAdministrator },
+                    user: {
+                        name: userName,
+                        instructor: isInstructor,
+                        administrator: isAdministrator,
+                        username: readyUsername,
+                    },
                 } = await fetchReadyExamsUnauthenticated(trimmedEmail, credentials.password)
                 const filtered = filterReadyExams(ready, contest)
                 if (filtered.length === 0) {
@@ -244,10 +255,16 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
                 setName(userName.trim() || null)
                 setInstructor(isInstructor)
                 setAdministrator(isAdministrator)
+                setUsername(readyUsername?.trim() || null)
                 setReadyExams(filtered)
                 setPhase('pre-exam')
                 setError(null)
-                return { ok: true, exams: filtered }
+                return {
+                    ok: true,
+                    exams: filtered,
+                    username: readyUsername?.trim() || null,
+                    administrator: isAdministrator,
+                }
             } catch (loadError) {
                 return { ok: false, error: liveErrorMessage(loadError, 'Could not look up exams.') }
             }
@@ -354,6 +371,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
             name,
             instructor,
             administrator,
+            username,
             readyExams,
             exam,
             examKey,
@@ -376,6 +394,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
             name,
             instructor,
             administrator,
+            username,
             readyExams,
             exam,
             examKey,
