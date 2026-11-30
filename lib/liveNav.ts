@@ -107,7 +107,9 @@ const LIVE_META_NAV_HREFS = new Set(LIVE_META_NAV.map((item) => item.href))
 
 /** Controller quick links in the sticky sub-nav (exam sections; no site meta). */
 export function liveTutorHomeNavItems(kind: SiteKind): LiveNavItem[] {
-    return liveNavItems(kind, 'tutor', true).filter((item) => !LIVE_META_NAV_HREFS.has(item.href))
+    const items = liveNavItems(kind, 'tutor', true).filter((item) => !LIVE_META_NAV_HREFS.has(item.href))
+    items.push({ href: '/dev', label: 'Dev' })
+    return items
 }
 
 /** Participant quick links in the sticky sub-nav (exam or contest; no meta sections). */
@@ -121,6 +123,7 @@ export function liveStudentLiveNavItems(kind: SiteKind, exam: RunningExam | null
     if (kind === 'contest' && examStatus(exam) !== 'waiting') {
         items.push({ href: '/ranking', label: 'Ranking' })
     }
+    items.push({ href: '/dev', label: 'Dev' })
     return items
 }
 

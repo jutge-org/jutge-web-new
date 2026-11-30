@@ -4,6 +4,7 @@ import {
     MonitorIcon,
     BookText,
     ChartPieIcon,
+    FileCodeIcon,
     EyeIcon,
     FileBracesCornerIcon,
     FileTextIcon,
@@ -47,6 +48,8 @@ export function LiveNavMenuItemIcon({
             return <ChartPieIcon aria-hidden className={iconClass} />
         case '/ip-control':
             return <MonitorIcon aria-hidden className={iconClass} />
+        case '/dev':
+            return <FileCodeIcon aria-hidden className={iconClass} />
         case '/watch':
             return <EyeIcon aria-hidden className={iconClass} />
         case '/interpreters':

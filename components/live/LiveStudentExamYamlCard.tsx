@@ -7,13 +7,23 @@ import { Card, CardContent } from '@/components/ui/card'
 import { useHljsThemePreference } from '@/hooks/use-hljs-theme-preference'
 import { useHljsThemeStyles } from '@/hooks/use-hljs-theme-styles'
 import { highlightYaml, objectToYaml } from '@/lib/highlightYaml'
-import type { RunningExam } from '@/lib/jutge_api_client'
 import { cn } from '@/lib/utils'
 
 import '@/styles/submission-hljs.css'
 
-export function LiveStudentExamYamlCard({ exam, className }: { exam: RunningExam; className?: string }) {
-    const yaml = useMemo(() => objectToYaml(exam), [exam])
+export function LiveStudentExamYamlCard({
+    data,
+    className,
+    expand = false,
+    ariaLabel,
+}: {
+    data: unknown
+    className?: string
+    /** When true, show the full YAML block instead of a short preview. */
+    expand?: boolean
+    ariaLabel: string
+}) {
+    const yaml = useMemo(() => objectToYaml(data), [data])
     const [highlightTheme] = useHljsThemePreference()
     const { resolvedTheme } = useTheme()
     const [mounted, setMounted] = useState(false)
@@ -38,8 +48,11 @@ export function LiveStudentExamYamlCard({ exam, className }: { exam: RunningExam
                     suppressHydrationWarning
                 >
                     <pre
-                        className="max-h-64 overflow-auto p-4 font-mono text-xs leading-relaxed whitespace-pre text-foreground"
-                        aria-label="student.exam.get"
+                        className={cn(
+                            'overflow-auto p-4 font-mono text-xs leading-relaxed whitespace-pre text-foreground',
+                            !expand && 'max-h-64',
+                        )}
+                        aria-label={ariaLabel}
                     >
                         <code className="hljs language-yaml" dangerouslySetInnerHTML={{ __html: highlightedYaml }} />
                     </pre>

@@ -199,7 +199,7 @@ export function LiveDashboard() {
                         <span className="text-lg font-medium">Dev</span>
                     </SmoothCollapsibleTrigger>
                     <SmoothCollapsibleContent>
-                        <LiveStudentExamYamlCard exam={exam} />
+                        <LiveStudentExamYamlCard data={exam} ariaLabel="student.exam.get" />
                     </SmoothCollapsibleContent>
                 </SmoothCollapsible>
             </section>
