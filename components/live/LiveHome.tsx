@@ -232,6 +232,8 @@ function LiveSignIn({
     const [examPassword, setExamPassword] = useState('0000')
     const [error, setError] = useState<string | null>(null)
     const [pending, setPending] = useState(false)
+    const [examPickerOpen, setExamPickerOpen] = useState(false)
+    const [examPickerSearch, setExamPickerSearch] = useState<string | null>(null)
 
     useEffect(() => {
         if (session.email && inPreExam) {
@@ -256,6 +258,13 @@ function LiveSignIn({
         [readyExamItems, examKey],
     )
     const selectedReadyExam = selectedReadyExamItem?.exam ?? null
+    const selectedExamSearchLabel = selectedReadyExam?.title ?? ''
+    const examPickerIsFiltering =
+        examPickerSearch !== null &&
+        examPickerSearch !== '' &&
+        examPickerSearch !== selectedExamSearchLabel
+    const showExamPickerSummary =
+        selectedReadyExamItem != null && (examPickerOpen ? !examPickerIsFiltering : true)
     const controllerEntry = selectedReadyExam?.role === 'controller'
     const participantEntry = selectedReadyExam?.role === 'participant'
 
@@ -387,17 +396,33 @@ function LiveSignIn({
                             </div>
                             <Combobox
                                 isItemEqualToValue={(a, b) => a.value === b.value}
+                                itemToStringLabel={(item) => item.exam.title}
                                 items={readyExamItems}
+                                onInputValueChange={(value) => setExamPickerSearch(value)}
+                                onOpenChange={(open) => {
+                                    setExamPickerOpen(open)
+                                    if (open) setExamPickerSearch(null)
+                                }}
                                 onValueChange={(item) => setExamKey(item?.value ?? '')}
                                 value={selectedReadyExamItem}
                             >
                                 <ComboboxInput
-                                    className="w-full"
+                                    className={cn(
+                                        'w-full',
+                                        showExamPickerSummary &&
+                                            'h-auto [&_[data-slot=input-group-addon]]:self-center [&_[data-slot=input-group-control]]:h-auto [&_[data-slot=input-group-control]]:min-h-12 [&_[data-slot=input-group-control]]:py-2.5 [&_[data-slot=input-group-control]]:text-transparent [&_[data-slot=input-group-control]]:caret-transparent',
+                                    )}
                                     disabled={pending}
                                     id="live-exam"
                                     placeholder={`Search ${contest ? 'contests' : 'exams'}…`}
                                     showClear
-                                />
+                                >
+                                    {showExamPickerSummary && selectedReadyExam ? (
+                                        <div className="pointer-events-none absolute inset-y-0 right-16 left-0 z-10 flex items-center px-2.5 py-2">
+                                            <ReadyExamSelectOption exam={selectedReadyExam} />
+                                        </div>
+                                    ) : null}
+                                </ComboboxInput>
                                 <ComboboxContent className="p-0">
                                     <ComboboxEmpty>
                                         No {contest ? 'contests' : 'exams'} found.
