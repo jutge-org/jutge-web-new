@@ -54,6 +54,10 @@ function writeLiveLoginsRefreshSpeed(speed: LiveLoginsRefreshSpeed): void {
     }
 }
 
+function liveRosterEntryHasIps(entry: LiveRosterEntry): boolean {
+    return entry.login_ips.length > 0 || entry.submission_ips.length > 0
+}
+
 function parseLiveLoginsView(value: string | null | undefined): LiveLoginsView {
     if (value === 'multiple' || value === 'all') return value
     return 'multiple'
@@ -286,16 +290,21 @@ export function LiveLoginsPage() {
         [multipleIpByEmail],
     )
 
+    const rosterWithIps = useMemo(
+        () => (roster ? roster.filter(liveRosterEntryHasIps) : null),
+        [roster],
+    )
+
     const toolbarSummary = useMemo(() => {
         if (view === 'multiple') {
             if (multipleIpRows === null) return null
             if (multipleIpRows.length === 0) return null
             return `${multipleIpRows.length} access${multipleIpRows.length === 1 ? '' : 'es'} with multiple IPs.`
         }
-        if (roster === null) return null
-        if (roster.length === 0) return null
-        return `${roster.length} participant${roster.length === 1 ? '' : 's'}.`
-    }, [view, multipleIpRows, roster])
+        if (rosterWithIps === null) return null
+        if (rosterWithIps.length === 0) return null
+        return `${rosterWithIps.length} login${rosterWithIps.length === 1 ? '' : 's'}.`
+    }, [view, multipleIpRows, rosterWithIps])
 
     const reload = useCallback(async () => {
         const next = await fetchLiveLoginsPageData()
@@ -384,16 +393,16 @@ export function LiveLoginsPage() {
                     {multipleIpRows !== null && multipleIpRows.length === 0 ? <LiveMultipleIpsEmptyCard /> : null}
                 </TabsPanel>
                 <TabsPanel value="all" className={smoothSegmentTabsPanelClassName}>
-                    {roster && roster.length > 0 ? (
+                    {rosterWithIps && rosterWithIps.length > 0 ? (
                         <ul className="flex list-none flex-col gap-4">
-                            {roster.map((entry) => (
+                            {rosterWithIps.map((entry) => (
                                 <li key={entry.email}>
                                     <LiveAllIpsStudentCard roster={entry} />
                                 </li>
                             ))}
                         </ul>
                     ) : null}
-                    {roster !== null && roster.length === 0 ? <LiveAllIpsEmptyCard /> : null}
+                    {rosterWithIps !== null && rosterWithIps.length === 0 ? <LiveAllIpsEmptyCard /> : null}
                 </TabsPanel>
             </TabsRoot>
         </LivePage>
