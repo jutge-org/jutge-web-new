@@ -1,5 +1,6 @@
 import { examStatus } from '@/lib/data/liveExam'
 import type { RunningExam } from '@/lib/jutge_api_client'
+import { pathsHrefEqual } from '@/lib/siteNavLinks'
 import { siteBrand, type SiteKind } from '@/lib/siteMode'
 import type { MainBreadcrumbSegment } from '@/store/MainBreadcrumbs'
 
@@ -58,6 +59,24 @@ export function liveNavItems(
 export function navIsCurrent(pathname: string, href: string): boolean {
     if (href === '/') return pathname === '/'
     return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+/** Whether `pathname` is this segment URL or a sub-route of it. */
+export function pathIsUnderOrEqual(pathname: string, segmentUrl: string): boolean {
+    if (pathsHrefEqual(pathname, segmentUrl)) return true
+    if (segmentUrl === '/') return false
+    const base = segmentUrl.replace(/\/+$/, '')
+    return pathname.startsWith(`${base}/`)
+}
+
+/** Stored page crumbs apply only while the current route is still under the last segment. */
+export function breadcrumbTrailMatchesPathname(
+    pathname: string,
+    segments: readonly MainBreadcrumbSegment[],
+): boolean {
+    if (segments.length === 0) return false
+    const last = segments[segments.length - 1]
+    return pathIsUnderOrEqual(pathname, last.url)
 }
 
 /** Breadcrumb trail when the page has not registered segments via MainBreadcrumbs. */

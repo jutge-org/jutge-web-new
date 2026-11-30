@@ -31,6 +31,7 @@ import { useSiteMode } from '@/components/SiteModeProvider'
 import { aboutNavItems } from '@/lib/about'
 import { documentationNavItems } from '@/lib/documentation'
 import {
+    breadcrumbTrailMatchesPathname,
     liveFallbackBreadcrumbs,
     liveNavItemsForSession,
     liveSiteBrand,
@@ -253,10 +254,18 @@ export function LiveBreadcrumbsInLayout() {
         [site.kind, session.role, session.exam],
     )
     const storedBreadcrumbs = useMainBreadcrumbs((s) => s.breadcrumbs)
+    const setBreadcrumbs = useMainBreadcrumbs((s) => s.setBreadcrumbs)
+    const storedMatchesPath = breadcrumbTrailMatchesPathname(pathname, storedBreadcrumbs)
     const breadcrumbs = useMemo(() => {
-        if (storedBreadcrumbs.length > 0) return storedBreadcrumbs
+        if (storedBreadcrumbs.length > 0 && storedMatchesPath) return storedBreadcrumbs
         return liveFallbackBreadcrumbs(pathname, brand, menuItems)
-    }, [storedBreadcrumbs, pathname, brand, menuItems])
+    }, [storedBreadcrumbs, storedMatchesPath, pathname, brand, menuItems])
+
+    useEffect(() => {
+        if (storedBreadcrumbs.length > 0 && !storedMatchesPath) {
+            setBreadcrumbs([])
+        }
+    }, [pathname, storedBreadcrumbs, storedMatchesPath, setBreadcrumbs])
 
     const menuAnchor = breadcrumbs[0]
     const trail = breadcrumbs.length > 0 ? breadcrumbs.slice(1) : []
