@@ -291,9 +291,6 @@ export type SubmissionRow = {
     studentEmail?: string
 }
 
-/** Placeholder when the API row has no submission id (tutor latest-submissions feed). */
-export const TUTOR_SUBMISSION_ID_PLACEHOLDER = '—'
-
 export type ProblemSubmissionRow = SubmissionRow & {
     language_id: string
     languageTitle: string

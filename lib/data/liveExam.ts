@@ -12,9 +12,9 @@ import {
 import { fetchSubmissionsInRange } from '@/lib/data/submissions'
 import { parseProblemKey } from '@/lib/problems'
 import {
+    buildSubmissionHref,
     formatSubmissionTime,
     parseSubmissionTime,
-    TUTOR_SUBMISSION_ID_PLACEHOLDER,
     type SubmissionRow,
 } from '@/lib/submissions'
 import { isDocumentZip } from '@/lib/instructor/documents'
@@ -87,9 +87,9 @@ export async function fetchTutorExamLatestSubmissions(
         const compilerMeta = tables.compilers[entry.compiler_id]
 
         return {
-            submission_id: TUTOR_SUBMISSION_ID_PLACEHOLDER,
-            rowKey: `${entry.email}:${problem_id}:${entry.time_in}`,
-            submissionHref: problemHref,
+            submission_id: entry.submission_id,
+            rowKey: `${problem_id}:${entry.submission_id}`,
+            submissionHref: buildSubmissionHref(problem_id, entry.submission_id),
             problem_id,
             problem_nm,
             problemTitle,

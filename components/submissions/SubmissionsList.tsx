@@ -31,7 +31,6 @@ import {
     buildProblemSubmissionSearchHaystack,
     filterSubmissions,
     tallySubmissionOkKo,
-    TUTOR_SUBMISSION_ID_PLACEHOLDER,
 } from '@/lib/submissions'
 import { Skeleton } from '../ui/skeleton'
 
@@ -226,17 +225,14 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.submission_id,
-                cellRenderer: (params: { data: SubmissionRow }) =>
-                    params.data.submission_id === TUTOR_SUBMISSION_ID_PLACEHOLDER ? (
-                        <span className="text-sm text-muted-foreground">{TUTOR_SUBMISSION_ID_PLACEHOLDER}</span>
-                    ) : (
-                        <Link
-                            href={params.data.submissionHref}
-                            className="text-sm hover:text-primary hover:underline"
-                        >
-                            {params.data.submission_id}
-                        </Link>
-                    ),
+                cellRenderer: (params: { data: SubmissionRow }) => (
+                    <Link
+                        href={params.data.submissionHref}
+                        className="text-sm hover:text-primary hover:underline"
+                    >
+                        {params.data.submission_id}
+                    </Link>
+                ),
             },
             {
                 field: 'verdict',

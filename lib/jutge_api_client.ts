@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-11-30T14:42:19.219Z
+ * This file has been automatically generated at 2026-11-30T16:03:03.286Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -3823,6 +3823,7 @@ class Module_tutor_examctl {
      * 🔐 Authentication: examctl
      */
     async get(): Promise<{
+        key: string /* Unique key for the exam, in the format "username:exam_nm" */
         status: string /* waiting, started, or finished */
         time_end_max: Iso8601Date | null
         time_end_min: Iso8601Date | null
@@ -3887,6 +3888,7 @@ class Module_tutor_examctl {
         limit: number /* Maximum number of submissions to return */
     }): Promise<
         {
+            submission_id: string /* Submission id */
             email: string /* Email of the student */
             problem: string /* Problem name */
             verdict: string | null
