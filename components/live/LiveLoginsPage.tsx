@@ -7,7 +7,13 @@ import { EmailAddressText } from '@/components/general/EmailAddressText'
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
 import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
-import AnimatedTabs from '@/components/smoothui/animated-tabs'
+import {
+    candySegmentTabClassName,
+    candySegmentTabsListClassName,
+    candyTabIndicatorClassName,
+    smoothSegmentTabsPanelClassName,
+} from '@/components/smoothui/tabs/candy-tab-classes'
+import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
@@ -28,12 +34,7 @@ type LiveLoginsView = 'multiple' | 'all'
 
 const LIVE_LOGINS_REFRESH_SPEED_STORAGE_KEY = 'jutge:live-logins-refresh-speed'
 const LIVE_LOGINS_VIEW_STORAGE_KEY = 'jutge:live-logins-view'
-const LIVE_LOGINS_VIEW_TABS_LAYOUT_ID = 'live-logins-view-tabs'
-
-const LIVE_LOGINS_VIEW_TABS = [
-    { id: 'multiple' as const, label: 'Multiple IPs' },
-    { id: 'all' as const, label: 'All IPs' },
-]
+const liveLoginsSegmentTabClassName = cn(candySegmentTabClassName, 'w-44 flex-none shrink-0 whitespace-nowrap')
 
 function parseLiveLoginsRefreshSpeed(value: string | null | undefined): LiveLoginsRefreshSpeed {
     if (value === '300' || value === '60' || value === '0') return value
@@ -72,16 +73,12 @@ function writeLiveLoginsView(view: LiveLoginsView): void {
 }
 
 function LiveLoginsRefreshToolbar({
-    view,
-    onViewChange,
     speed,
     onSpeedChange,
     onRefresh,
     refreshing,
     summary,
 }: {
-    view: LiveLoginsView
-    onViewChange: (view: LiveLoginsView) => void
     speed: LiveLoginsRefreshSpeed
     onSpeedChange: (speed: LiveLoginsRefreshSpeed) => void
     onRefresh: () => void
@@ -90,18 +87,15 @@ function LiveLoginsRefreshToolbar({
 }) {
     return (
         <div className="flex flex-row flex-wrap items-center gap-2">
-            <AnimatedTabs
-                activeTab={view}
-                className="inline-flex w-auto shrink-0 [&_button]:w-44 [&_button]:min-w-44 [&_button]:max-w-44 [&_button]:flex-none [&_button]:shrink-0 [&_button]:whitespace-nowrap [&_button]:px-3 [&_button]:py-2"
-                layoutId={LIVE_LOGINS_VIEW_TABS_LAYOUT_ID}
-                onChange={(tabId) => {
-                    const next = parseLiveLoginsView(tabId)
-                    onViewChange(next)
-                    writeLiveLoginsView(next)
-                }}
-                tabs={LIVE_LOGINS_VIEW_TABS}
-                variant="segment"
-            />
+            <TabsList variant="segment" className={cn(candySegmentTabsListClassName, 'w-auto shrink-0')}>
+                <TabsTab value="multiple" className={liveLoginsSegmentTabClassName}>
+                    Multiple IPs
+                </TabsTab>
+                <TabsTab value="all" className={liveLoginsSegmentTabClassName}>
+                    All IPs
+                </TabsTab>
+                <TabsIndicator className={candyTabIndicatorClassName} />
+            </TabsList>
             {summary ? <p className="min-w-0 text-sm text-muted-foreground">{summary}</p> : null}
             <div className="grow" />
             <div className="flex shrink-0 flex-row items-center gap-2">
@@ -359,63 +353,49 @@ export function LiveLoginsPage() {
 
     return (
         <LivePage>
-            <LiveLoginsRefreshToolbar
-                view={view}
-                onViewChange={setView}
-                speed={speed}
-                onSpeedChange={setSpeed}
-                onRefresh={refreshNow}
-                refreshing={refreshing}
-                summary={toolbarSummary}
-            />
-            {error ? <LiveNotice>{error}</LiveNotice> : null}
-            {loading && roster === null ? <LiveSpinner /> : null}
-            {view === 'multiple' && multipleIpRows && multipleIpRows.length > 0 ? (
-                <ul
-                    className="flex list-none flex-col gap-4"
-                    role="tabpanel"
-                    id="live-logins-panel-multiple"
-                    aria-labelledby={`${LIVE_LOGINS_VIEW_TABS_LAYOUT_ID}-tab-multiple`}
-                >
-                    {multipleIpRows.map((row) => (
-                        <li key={row.email}>
-                            <LiveMultipleIpStudentCard row={row} />
-                        </li>
-                    ))}
-                </ul>
-            ) : null}
-            {view === 'multiple' && multipleIpRows !== null && multipleIpRows.length === 0 ? (
-                <div
-                    role="tabpanel"
-                    id="live-logins-panel-multiple"
-                    aria-labelledby={`${LIVE_LOGINS_VIEW_TABS_LAYOUT_ID}-tab-multiple`}
-                >
-                    <LiveMultipleIpsEmptyCard />
-                </div>
-            ) : null}
-            {view === 'all' && roster && roster.length > 0 ? (
-                <ul
-                    className="flex list-none flex-col gap-4"
-                    role="tabpanel"
-                    id="live-logins-panel-all"
-                    aria-labelledby={`${LIVE_LOGINS_VIEW_TABS_LAYOUT_ID}-tab-all`}
-                >
-                    {roster.map((entry) => (
-                        <li key={entry.email}>
-                            <LiveAllIpsStudentCard roster={entry} />
-                        </li>
-                    ))}
-                </ul>
-            ) : null}
-            {view === 'all' && roster !== null && roster.length === 0 ? (
-                <div
-                    role="tabpanel"
-                    id="live-logins-panel-all"
-                    aria-labelledby={`${LIVE_LOGINS_VIEW_TABS_LAYOUT_ID}-tab-all`}
-                >
-                    <LiveAllIpsEmptyCard />
-                </div>
-            ) : null}
+            <TabsRoot
+                value={view}
+                onValueChange={(value) => {
+                    const next = parseLiveLoginsView(value)
+                    setView(next)
+                    writeLiveLoginsView(next)
+                }}
+                className="w-full gap-4"
+            >
+                <LiveLoginsRefreshToolbar
+                    speed={speed}
+                    onSpeedChange={setSpeed}
+                    onRefresh={refreshNow}
+                    refreshing={refreshing}
+                    summary={toolbarSummary}
+                />
+                {error ? <LiveNotice>{error}</LiveNotice> : null}
+                {loading && roster === null ? <LiveSpinner /> : null}
+                <TabsPanel value="multiple" className={smoothSegmentTabsPanelClassName}>
+                    {multipleIpRows && multipleIpRows.length > 0 ? (
+                        <ul className="flex list-none flex-col gap-4">
+                            {multipleIpRows.map((row) => (
+                                <li key={row.email}>
+                                    <LiveMultipleIpStudentCard row={row} />
+                                </li>
+                            ))}
+                        </ul>
+                    ) : null}
+                    {multipleIpRows !== null && multipleIpRows.length === 0 ? <LiveMultipleIpsEmptyCard /> : null}
+                </TabsPanel>
+                <TabsPanel value="all" className={smoothSegmentTabsPanelClassName}>
+                    {roster && roster.length > 0 ? (
+                        <ul className="flex list-none flex-col gap-4">
+                            {roster.map((entry) => (
+                                <li key={entry.email}>
+                                    <LiveAllIpsStudentCard roster={entry} />
+                                </li>
+                            ))}
+                        </ul>
+                    ) : null}
+                    {roster !== null && roster.length === 0 ? <LiveAllIpsEmptyCard /> : null}
+                </TabsPanel>
+            </TabsRoot>
         </LivePage>
     )
 }
