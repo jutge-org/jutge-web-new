@@ -10,7 +10,9 @@ import { fetchProblemSubmissionsRowsAction, fetchSubmissionsRowsAction } from '@
 import { AgTable, AgTableFull } from '@/components/administrator/AgTable'
 import { CompilerLink, VerdictLink } from '@/components/documentation/ReferenceLink'
 import { EmailAddressText } from '@/components/general/EmailAddressText'
+import { JutgeIllustratedEmptyState } from '@/components/general/JutgeIllustratedEmptyState'
 import { ProblemIdLabel } from '@/components/problems/ProblemIdLabel'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import { SubmissionsListToolbar } from '@/components/submissions/SubmissionsListToolbar'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
@@ -71,6 +73,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
         props.variant === 'problem' ? true : (props.showAnnotationColumn ?? true)
     const tutorLatestLimit = props.variant === 'problem' ? undefined : props.tutorLatestLimit
     const problemNm = props.variant === 'problem' ? props.problemNm : undefined
+    const site = useSiteMode()
     const [rows, setRows] = useState(initialRows)
     const [searchQuery, setSearchQuery] = useState('')
     const [verdictFilter, setVerdictFilter] = useState<SubmissionsVerdictFilter>('all')
@@ -359,13 +362,16 @@ export function SubmissionsList(props: SubmissionsListProps) {
     }
 
     if (rows.length === 0) {
+        const description =
+            emptyMessage ??
+            (variant === 'problem'
+                ? 'You have not submitted any solution to this problem yet.'
+                : 'No submissions yet.')
+        if (variant === 'default' && site.kind !== 'normal') {
+            return <JutgeIllustratedEmptyState title="No submissions" description={description} />
+        }
         return (
-            <p className="w-full border p-12 text-sm text-muted-foreground text-center">
-                {emptyMessage ??
-                    (variant === 'problem'
-                        ? 'You have not submitted any solution to this problem yet.'
-                        : 'No submissions yet.')}
-            </p>
+            <p className="w-full border p-12 text-sm text-muted-foreground text-center">{description}</p>
         )
     }
 

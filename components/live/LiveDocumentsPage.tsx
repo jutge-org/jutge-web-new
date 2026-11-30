@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useMemo, useState } from 'react'
 
+import { JutgeIllustratedEmptyState } from '@/components/general/JutgeIllustratedEmptyState'
 import { LiveExamDocumentsList } from '@/components/live/LiveExamDocumentsList'
 import { LiveNotice, LivePage } from '@/components/live/LiveChrome'
 import { LiveListLayoutToggle } from '@/components/live/LiveListLayoutToggle'
@@ -29,7 +30,10 @@ function LiveDocumentsPageAuthenticated() {
             ) : null}
             {error ? <LiveNotice>{error}</LiveNotice> : null}
             {documents.length === 0 ? (
-                <p className="text-sm text-muted-foreground">There are no documents for this exam.</p>
+                <JutgeIllustratedEmptyState
+                    title="No documents"
+                    description="There are no documents for this exam."
+                />
             ) : (
                 <LiveExamDocumentsList documents={documents} layout={layout} onError={onError} />
             )}

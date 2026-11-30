@@ -1,9 +1,10 @@
 'use client'
 
-import { Clock3Icon, PauseIcon, RabbitIcon, RefreshCwIcon, ShieldCheckIcon } from 'lucide-react'
+import { Clock3Icon, PauseIcon, RabbitIcon, RefreshCwIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { EmailAddressText } from '@/components/general/EmailAddressText'
+import { JutgeIllustratedEmptyState } from '@/components/general/JutgeIllustratedEmptyState'
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
 import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
@@ -16,7 +17,6 @@ import {
 import { TabsIndicator, TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/smoothui/tabs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useLiveRankingRefreshPoll } from '@/hooks/useLiveRankingRefreshPoll'
@@ -163,43 +163,19 @@ function LiveLoginsRefreshToolbar({
 
 function LiveMultipleIpsEmptyCard() {
     return (
-        <Card className="w-full border border-dashed border-border bg-muted/20 py-0 shadow-none">
-            <CardContent className="py-12">
-                <Empty className="border-0 p-0">
-                    <EmptyHeader>
-                        <EmptyMedia variant="icon">
-                            <ShieldCheckIcon aria-hidden />
-                        </EmptyMedia>
-                        <EmptyTitle>No multi-IP sign-ins</EmptyTitle>
-                        <EmptyDescription>
-                            Every participant has signed in from a single IP address so far. This list updates when
-                            someone uses more than one IP during the exam.
-                        </EmptyDescription>
-                    </EmptyHeader>
-                </Empty>
-            </CardContent>
-        </Card>
+        <JutgeIllustratedEmptyState
+            title="No multi-IP sign-ins"
+            description="Every participant has signed in from a single IP address so far. This list updates when someone uses more than one IP during the exam."
+        />
     )
 }
 
 function LiveAllIpsEmptyCard() {
     return (
-        <Card className="w-full border border-dashed border-border bg-muted/20 py-0 shadow-none">
-            <CardContent className="py-12">
-                <Empty className="border-0 p-0">
-                    <EmptyHeader>
-                        <EmptyMedia variant="icon">
-                            <ShieldCheckIcon aria-hidden />
-                        </EmptyMedia>
-                        <EmptyTitle>No participants yet</EmptyTitle>
-                        <EmptyDescription>
-                            The live roster is empty. Participant login and submission IPs will appear here once
-                            students join the exam.
-                        </EmptyDescription>
-                    </EmptyHeader>
-                </Empty>
-            </CardContent>
-        </Card>
+        <JutgeIllustratedEmptyState
+            title="No participants yet"
+            description="The live roster is empty. Participant login and submission IPs will appear here once students join the exam."
+        />
     )
 }
 
