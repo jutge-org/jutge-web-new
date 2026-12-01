@@ -1,8 +1,7 @@
-import type { SubmissionAnalysisRow } from '@/lib/data/submissions'
-import type { SubmissionTestcaseAnalysisData } from '@/lib/data/submissions'
+import type { SubmissionAnalysisRow, SubmissionTestcaseAnalysisData } from '@/lib/data/submissions'
 import { parseProblemKey } from '@/lib/problems'
 
-import { formatSupervisionSubmissionAnalysisMarkdown } from '@/lib/supervision/jutgeAiAnalysisText'
+import { formatSupervisionSubmissionAnalysisMarkdown } from '@/lib/supervisionJutgeAi/jutgeAiAnalysisText'
 
 const PROMPT_PREFIX = `
 
@@ -52,7 +51,7 @@ Two or three sentences with the main reason the submission fails and the most im
 function problemLanguageInstruction(problem_id: string): string {
     const parsed = parseProblemKey(problem_id)
     if (parsed.kind === 'problem_id') {
-        return `The problem id is \`${parsed.problem_id}\` (language code \`${parsed.language_id}\`). Write your entire response in that language. In this conversation, always reply in the same language as that problem variant.`
+        return `The problem id is \`${parsed.problem_id}\` (language code \`${parsed.language_id}\`). Write your entire response in that language (including sections headers). In this conversation, always reply in the same language as that problem variant.`
     }
     return `The problem id is \`${problem_id}\`. Infer the statement language from the problem statement above. Write your entire response in that language. In this conversation, always reply in the same language as the problem statement.`
 }

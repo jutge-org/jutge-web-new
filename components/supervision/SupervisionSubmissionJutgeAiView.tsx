@@ -58,7 +58,6 @@ export function SupervisionSubmissionJutgeAiView({
     return (
         <JutgeAIChatView
             preferredModel={SUPERVISION_JUTGE_AI_MODEL}
-            lockModel
             initialPrompt={initialPrompt}
             initialPromptDisplay={
                 <SupervisionJutgeAiUserPromptDisplay

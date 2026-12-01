@@ -36,7 +36,7 @@ export function SubmissionAnalysisCard({
                         <SmoothButton asChild color="blue" size="xs" variant="candy">
                             <Link href={jutgeAiAnalyseHref}>
                                 <BotIcon aria-hidden />
-                                Analyse with JutgeAI
+                                Analyse submission with JutgeAI
                             </Link>
                         </SmoothButton>
                     </CardAction>

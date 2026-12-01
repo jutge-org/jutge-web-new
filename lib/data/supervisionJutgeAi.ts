@@ -6,8 +6,8 @@ import {
     fetchSupervisionSubmissionTestcaseAnalysis,
 } from '@/lib/data/supervisionSubmissions'
 import type { SubmissionTestcaseAnalysisData } from '@/lib/data/submissions'
-import { buildSupervisionJutgeAiSubmissionPrompt } from '@/lib/supervision/jutgeAiSubmissionPrompt'
-import { analysisRowsNeedingDetails } from '@/lib/supervision/jutgeAiAnalysisText'
+import { analysisRowsNeedingDetails } from '@/lib/supervisionJutgeAi/jutgeAiAnalysisText'
+import { buildSupervisionJutgeAiSubmissionPrompt } from '@/lib/supervisionJutgeAi/jutgeAiSubmissionPrompt'
 import type { SupervisionContext } from '@/lib/supervision'
 
 export const SUPERVISION_JUTGE_AI_MODEL = 'deepseek/deepseek-v4.1-flash-1017'
