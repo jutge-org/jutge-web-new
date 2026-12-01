@@ -4,38 +4,94 @@ import { fetchInstructorExam, instructorExamGetSubmissions } from '@/lib/instruc
 import SimpleSpinner from '@/components/administrator/SimpleSpinner'
 import { JForm, type JFormFields } from '@/components/instructor/JForm'
 import { Warning } from '@/components/instructor/Warning'
+import {
+    liveExamGetSubmissions,
+    liveExamSubmissionsViewExam,
+    type LiveExamSubmissionsViewSource,
+} from '@/lib/data/liveExamSubmissionsDownload'
 import type { InstructorExam, InstructorExamSubmissionsOptions } from '@/lib/jutge_api_client'
 import { CloudDownloadIcon, Columns2Icon, RectangleHorizontalIcon, RectangleVerticalIcon } from 'lucide-react'
-import { redirect, useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-export function ExamSubmissionsView() {
-    const { exam_nm } = useParams<{ exam_nm: string }>()
+type ExamSubmissionsViewProps = {
+    live?: LiveExamSubmissionsViewSource
+}
+
+export function ExamSubmissionsView({ live }: ExamSubmissionsViewProps) {
+    const { exam_nm } = useParams<{ exam_nm?: string }>()
     const [exam, setExam] = useState<InstructorExam | null>(null)
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
+        let cancelled = false
+
         async function fetchData() {
-            const exam = await fetchInstructorExam(exam_nm)
-            setExam(exam)
+            setLoading(true)
+            if (live) {
+                const next = liveExamSubmissionsViewExam(live)
+                if (!cancelled) {
+                    setExam(next)
+                    setLoading(false)
+                }
+                return
+            }
+            if (!exam_nm) {
+                if (!cancelled) setLoading(false)
+                return
+            }
+            const fetched = await fetchInstructorExam(exam_nm)
+            if (!cancelled) {
+                setExam(fetched)
+                setLoading(false)
+            }
         }
 
-        fetchData()
-    }, [exam_nm])
+        void fetchData()
+        return () => {
+            cancelled = true
+        }
+    }, [exam_nm, live])
 
-    if (exam === null) return <SimpleSpinner />
+    if (loading) return <SimpleSpinner />
+    if (exam === null) return <Warning>Could not load exam.</Warning>
 
     if (!exam.time_start) {
         return <Warning>Exam has not started yet.</Warning>
     }
 
-    return <EditExamForm exam={exam} />
+    if (live) {
+        return (
+            <EditExamForm
+                exam={exam}
+                onRequestSubmissions={(options) => liveExamGetSubmissions(options)}
+                webstreamPath={(id) => `/submissions/download/${id}`}
+            />
+        )
+    }
+
+    return (
+        <EditExamForm
+            exam={exam}
+            onRequestSubmissions={(options) =>
+                instructorExamGetSubmissions({
+                    exam_nm: exam.exam_nm,
+                    options,
+                })
+            }
+            webstreamPath={(id) => `/instructor/exams/${exam.exam_nm}/submissions/${id}`}
+        />
+    )
 }
 
-interface ExamFormProps {
+type EditExamFormProps = {
     exam: InstructorExam
+    onRequestSubmissions: (options: InstructorExamSubmissionsOptions) => Promise<{ id: string }>
+    webstreamPath: (webstreamId: string) => string
 }
 
-function EditExamForm(props: ExamFormProps) {
+function EditExamForm(props: EditExamFormProps) {
+    const router = useRouter()
     const [selectedProblems, setSelectedProblems] = useState(props.exam.problems.map((p) => p.problem_nm))
     const [includeSource, setIncludeSource] = useState(true)
     const [includePDF, setIncludePDF] = useState(true)
@@ -163,11 +219,8 @@ function EditExamForm(props: ExamFormProps) {
             layout: layout,
             obscure_private_testcases_names: obscurePrivateTestNames,
         }
-        const webstream = await instructorExamGetSubmissions({
-            exam_nm: props.exam.exam_nm,
-            options: options,
-        })
-        redirect(`/instructor/exams/${props.exam.exam_nm}/submissions/${webstream.id}`)
+        const webstream = await props.onRequestSubmissions(options)
+        router.push(props.webstreamPath(webstream.id))
     }
 
     return <JForm fields={fields} />

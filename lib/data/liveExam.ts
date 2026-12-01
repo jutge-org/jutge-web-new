@@ -402,6 +402,12 @@ export function examStatus(
     return 'running'
 }
 
+/** Exam hosts hide the documents section when the running exam has no attached documents; contests always show it. */
+export function liveExamShowsDocuments(kind: SiteKind, exam: RunningExam | null): boolean {
+    if (kind !== 'exam') return true
+    return (exam?.documents?.length ?? 0) > 0
+}
+
 /** Controllers (`tutor`) on exams and contests; participants (`student`) on started contests only. */
 export function canAccessLiveRanking(
     kind: SiteKind,

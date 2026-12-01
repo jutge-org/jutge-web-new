@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-01T09:16:20.580Z
+ * This file has been automatically generated at 2026-12-01T09:37:51.720Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -3869,6 +3869,19 @@ class Module_tutor_examctl {
         }[]
     > {
         const [output, ofiles] = await this.root.execute("tutor.examctl.liveRoster", null)
+        return output
+    }
+
+    /**
+     * Get submissions of the exam as a webstream.
+     *
+     * Meant for real-time streaming while the pack is prepared, with the same options as instructor.exams.getSubmissions.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getSubmissions(data: InstructorExamSubmissionsOptions): Promise<WebStream> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.getSubmissions", data)
         return output
     }
 

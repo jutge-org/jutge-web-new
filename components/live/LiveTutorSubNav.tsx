@@ -17,13 +17,13 @@ export function LiveTutorSubNav() {
     const pathname = usePublicPathname()
 
     const items = useMemo((): readonly SubNavItem[] => {
-        return liveTutorHomeNavItems(site.kind).map(({ href, label }) => ({
+        return liveTutorHomeNavItems(site.kind, session.exam).map(({ href, label }) => ({
             key: href,
             label,
             href,
             icon: <LiveNavMenuItemIcon href={href} className="size-4 shrink-0" />,
         }))
-    }, [site.kind])
+    }, [site.kind, session.exam])
 
     const activeKey = useMemo(() => {
         const byLength = [...items].sort((a, b) => b.href.length - a.href.length)

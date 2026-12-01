@@ -9,22 +9,27 @@ import { useEffect, useState } from 'react'
 
 type ExamSubmissionsWebStreamViewProps = {
     webstream_id: string
+    apiUrl?: string
 }
 
-export function ExamSubmissionsWebStreamView({ webstream_id }: ExamSubmissionsWebStreamViewProps) {
+export function ExamSubmissionsWebStreamView({ webstream_id, apiUrl: apiUrlProp }: ExamSubmissionsWebStreamViewProps) {
     const { instance, ref } = useXTerm()
     const [loading, setLoading] = useState(true)
     const [packId, setPackId] = useState<string | null>(null)
-    const [apiUrl, setApiUrl] = useState<string | null>(null)
+    const [resolvedApiUrl, setResolvedApiUrl] = useState<string | null>(apiUrlProp ?? null)
 
     useEffect(() => {
-        fetchInstructorApiUrl().then(setApiUrl)
-    }, [])
+        if (apiUrlProp) {
+            setResolvedApiUrl(apiUrlProp)
+            return
+        }
+        void fetchInstructorApiUrl().then(setResolvedApiUrl)
+    }, [apiUrlProp])
 
     useEffect(() => {
         const fetchData = async () => {
-            if (!instance || !ref || !ref.current || !apiUrl) return
-            const response = await fetch(`${apiUrl}/webstreams/${webstream_id}`)
+            if (!instance || !ref || !ref.current || !resolvedApiUrl) return
+            const response = await fetch(`${resolvedApiUrl}/webstreams/${webstream_id}`)
             if (response.body === null) return
             const reader = response.body.getReader()
             while (true) {
@@ -40,7 +45,7 @@ export function ExamSubmissionsWebStreamView({ webstream_id }: ExamSubmissionsWe
         }
 
         fetchData()
-    }, [instance, ref, webstream_id, apiUrl])
+    }, [instance, ref, webstream_id, resolvedApiUrl])
 
     return (
         <div className="mb-8">
@@ -62,9 +67,9 @@ export function ExamSubmissionsWebStreamView({ webstream_id }: ExamSubmissionsWe
             <div className="w-full h-[400px] border-8 border-black rounded-lg mb-8">
                 <div ref={ref} style={{ width: '100%', height: '100%' }} />
             </div>
-            {!loading && packId && apiUrl && (
+            {!loading && packId && resolvedApiUrl && (
                 <SmoothButton asChild color="blue" variant="candy" size="xs" className="w-full text-center">
-                    <Link href={`${apiUrl}/packs/${packId}`}>
+                    <Link href={`${resolvedApiUrl}/packs/${packId}`}>
                         <CloudDownloadIcon />
                         Download
                     </Link>

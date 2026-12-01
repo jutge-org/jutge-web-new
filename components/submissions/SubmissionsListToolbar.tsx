@@ -1,5 +1,7 @@
 'use client'
 
+import type { ReactNode } from 'react'
+
 import { Columns3Icon, FunnelIcon, ListIcon, RefreshCwIcon } from 'lucide-react'
 
 import { ProblemCountBadge } from '@/components/courses/ProblemCountBadge'
@@ -71,6 +73,7 @@ type SubmissionsListToolbarProps = {
     }
     onRefresh?: () => void
     refreshing?: boolean
+    leadingActions?: ReactNode
 }
 
 export function SubmissionsListToolbar({
@@ -90,6 +93,7 @@ export function SubmissionsListToolbar({
     tutorLatestLimit,
     onRefresh,
     refreshing = false,
+    leadingActions,
 }: SubmissionsListToolbarProps) {
     const latestLimitLabel =
         tutorLatestLimit?.limit === TUTOR_EXAM_LATEST_SUBMISSIONS_ALL_LIMIT
@@ -106,6 +110,7 @@ export function SubmissionsListToolbar({
     return (
         <TooltipProvider>
             <div className="flex flex-row items-center justify-end gap-2">
+                {leadingActions ? <div className="mr-auto flex items-center gap-2">{leadingActions}</div> : null}
                 {showOkKoBadges || showCountBadge ? (
                     <div className="flex items-center gap-1.5">
                         {showOkKoBadges && okCount > 0 ? (

@@ -31,11 +31,13 @@ import {
     examStatus,
     fetchLiveExamSubmissions,
     finishTimeMs,
+    liveExamShowsDocuments,
 } from '@/lib/data/liveExam'
 import jutge from '@/lib/jutge'
 import type { SubmissionRow } from '@/lib/submissions'
 import type { RunningExam } from '@/lib/jutge_api_client'
 import { useLiveWallClockMs } from '@/hooks/use-live-wall-clock'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import { cn } from '@/lib/utils'
 
 export function LiveDashboard() {
@@ -268,17 +270,19 @@ function StudentExamSections({
     docError: string | null
     setDocError: (value: string | null) => void
 }) {
+    const site = useSiteMode()
     const documents = useMemo(
         () => [...exam.documents].sort((a, b) => a.title.localeCompare(b.title)),
         [exam.documents],
     )
+    const showDocuments = liveExamShowsDocuments(site.kind, exam) && documents.length > 0
 
     return (
         <>
             <section className="flex flex-col gap-4" aria-labelledby="live-problems-heading">
                 <LiveExamProblemsCards exam={exam} />
             </section>
-            {documents.length > 0 ? (
+            {showDocuments ? (
                 <section className="flex flex-col gap-4" aria-labelledby="live-documents-heading">
                     <LiveExamDocumentsSection
                         documents={documents}

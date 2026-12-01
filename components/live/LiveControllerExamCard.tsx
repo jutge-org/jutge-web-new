@@ -18,6 +18,7 @@ import { toast } from 'sonner'
 
 import { MarkdownText } from '@/components/general/MarkdownText'
 import { useLiveExamCourseTitle, useLiveExamPlace } from '@/components/live/LiveExamInfoCard'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import { useTimerReducedMotion } from '@/components/live/ExamTimerCard'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { Badge } from '@/components/ui/badge'
@@ -28,6 +29,7 @@ import {
     downloadExamDocument,
     fetchLiveRoster,
     liveErrorMessage,
+    liveExamShowsDocuments,
     liveRosterParticipantStats,
     runningExamInstructorName,
     tutorExamCtlStatusToLiveStatus,
@@ -602,6 +604,7 @@ type LiveControllerExamResourcesCardProps = {
 }
 
 export function LiveControllerExamResourcesCard({ exam, className }: LiveControllerExamResourcesCardProps) {
+    const site = useSiteMode()
     const [compilerNameById, setCompilerNameById] = useState<Record<string, string>>({})
 
     useEffect(() => {
@@ -620,10 +623,13 @@ export function LiveControllerExamResourcesCard({ exam, className }: LiveControl
         }
     }, [exam.compilers])
 
-    const resourceRows = useMemo(
-        () => buildControllerResourceRows(exam, compilerNameById),
-        [exam, compilerNameById],
-    )
+    const resourceRows = useMemo(() => {
+        const rows = buildControllerResourceRows(exam, compilerNameById)
+        if (!liveExamShowsDocuments(site.kind, exam)) {
+            return rows.filter((row) => row.label !== 'Documents')
+        }
+        return rows
+    }, [exam, compilerNameById, site.kind])
 
     return (
         <div className={cn(CONTROLLER_INFO_ROOT_CLASS, className)}>

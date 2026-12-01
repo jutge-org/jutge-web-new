@@ -1,4 +1,4 @@
-import { examStatus } from '@/lib/data/liveExam'
+import { examStatus, liveExamShowsDocuments } from '@/lib/data/liveExam'
 import type { RunningExam } from '@/lib/jutge_api_client'
 import { pathsHrefEqual } from '@/lib/siteNavLinks'
 import { siteBrand, type SiteKind } from '@/lib/siteMode'
@@ -20,7 +20,12 @@ function appendLiveMetaNav(items: LiveNavItem[]): LiveNavItem[] {
     return [...items, ...LIVE_META_NAV]
 }
 
-export function liveNavItems(kind: SiteKind, role: 'student' | 'tutor' | null, started: boolean): LiveNavItem[] {
+export function liveNavItems(
+    kind: SiteKind,
+    role: 'student' | 'tutor' | null,
+    started: boolean,
+    exam: RunningExam | null = null,
+): LiveNavItem[] {
     if (role === 'tutor') {
         const items: LiveNavItem[] = [
             { href: '/', label: 'Home' },
@@ -28,7 +33,8 @@ export function liveNavItems(kind: SiteKind, role: 'student' | 'tutor' | null, s
             { href: '/participants', label: 'Participants' },
         ]
         if (kind === 'exam') items.push({ href: '/supervision', label: 'Supervision' })
-        items.push({ href: '/submissions', label: 'Submissions' }, { href: '/documents', label: 'Documents' })
+        items.push({ href: '/submissions', label: 'Submissions' })
+        if (liveExamShowsDocuments(kind, exam)) items.push({ href: '/documents', label: 'Documents' })
         items.push(
             { href: '/ranking', label: 'Ranking' },
             { href: '/statistics', label: 'Statistics' },
@@ -42,8 +48,8 @@ export function liveNavItems(kind: SiteKind, role: 'student' | 'tutor' | null, s
             { href: '/', label: 'Home' },
             { href: '/problems', label: 'Problems' },
             { href: '/submissions', label: 'Submissions' },
-            { href: '/documents', label: 'Documents' },
         ]
+        if (liveExamShowsDocuments(kind, exam)) items.push({ href: '/documents', label: 'Documents' })
         if (kind === 'contest' && started) items.push({ href: '/ranking', label: 'Rankings' })
         return appendLiveMetaNav(items)
     }
@@ -93,14 +99,14 @@ export function liveNavItemsForSession(
     role: 'student' | 'tutor' | null,
     exam: RunningExam | null,
 ): LiveNavItem[] {
-    return liveNavItems(kind, role, examStatus(exam) !== 'waiting')
+    return liveNavItems(kind, role, examStatus(exam) !== 'waiting', exam)
 }
 
 const LIVE_META_NAV_HREFS = new Set(LIVE_META_NAV.map((item) => item.href))
 
 /** Controller quick links in the sticky sub-nav (exam sections; no site meta). */
-export function liveTutorHomeNavItems(kind: SiteKind): LiveNavItem[] {
-    return liveNavItems(kind, 'tutor', true).filter((item) => !LIVE_META_NAV_HREFS.has(item.href))
+export function liveTutorHomeNavItems(kind: SiteKind, exam: RunningExam | null): LiveNavItem[] {
+    return liveNavItems(kind, 'tutor', true, exam).filter((item) => !LIVE_META_NAV_HREFS.has(item.href))
 }
 
 /** Participant quick links in the sticky sub-nav (exam or contest; no meta sections). */
@@ -108,9 +114,9 @@ export function liveStudentLiveNavItems(kind: SiteKind, exam: RunningExam | null
     const items: LiveNavItem[] = [
         { href: '/', label: 'Home' },
         { href: '/problems', label: 'Problems' },
-        { href: '/documents', label: 'Documents' },
-        { href: '/submissions', label: 'Submissions' },
     ]
+    if (liveExamShowsDocuments(kind, exam)) items.push({ href: '/documents', label: 'Documents' })
+    items.push({ href: '/submissions', label: 'Submissions' })
     if (kind === 'contest' && examStatus(exam) !== 'waiting') {
         items.push({ href: '/ranking', label: 'Ranking' })
     }

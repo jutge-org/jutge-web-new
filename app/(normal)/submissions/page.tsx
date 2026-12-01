@@ -1,11 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { DownloadIcon } from 'lucide-react'
+import Link from 'next/link'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { AuthedGate, PageSpinner } from '@/components/ClientGates'
 import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
 import { PageTitle } from '@/components/general/PageTitle'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
+import SmoothButton from '@/components/smoothui/smooth-button'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import { SubmissionsList } from '@/components/submissions/SubmissionsList'
 import {
@@ -49,10 +52,22 @@ function NormalSubmissionsPageContent() {
 }
 
 function LiveSubmissionsPageContent() {
+    const site = useSiteMode()
     const session = useLiveSession()
     const [rows, setRows] = useState<SubmissionRow[] | null>(null)
     const [latestLimit, setLatestLimit] = useState(TUTOR_EXAM_LATEST_SUBMISSIONS_DEFAULT_LIMIT)
     const isTutor = session.role === 'tutor'
+    const toolbarLeadingActions = useMemo(() => {
+        if (site.kind !== 'exam' || !isTutor) return undefined
+        return (
+            <SmoothButton asChild color="blue" variant="candy" size="xs" className="w-32">
+                <Link href="/submissions/download">
+                    <DownloadIcon className="size-4" aria-hidden />
+                    Download
+                </Link>
+            </SmoothButton>
+        )
+    }, [isTutor, site.kind])
 
     const loadRows = useCallback(async () => {
         if (session.role === 'tutor') {
@@ -88,6 +103,7 @@ function LiveSubmissionsPageContent() {
                 isTutor ? { limit: latestLimit, onLimitChange: setLatestLimit } : undefined
             }
             showAnnotationColumn={!isTutor}
+            toolbarLeadingActions={toolbarLeadingActions}
         />
     )
 }
@@ -100,6 +116,7 @@ function SubmissionsPageLayout({
     showHelp = true,
     showAnnotationColumn = true,
     tutorLatestLimit,
+    toolbarLeadingActions,
 }: {
     rows: SubmissionRow[] | null
     loading: boolean
@@ -111,6 +128,7 @@ function SubmissionsPageLayout({
         limit: number
         onLimitChange: (limit: number) => void
     }
+    toolbarLeadingActions?: React.ReactNode
 }) {
     const site = useSiteMode()
     const showPageTitle = site.kind === 'normal'
@@ -127,6 +145,7 @@ function SubmissionsPageLayout({
                 onRefreshPending={onRefreshPending}
                 emptyMessage={emptyMessage}
                 tutorLatestLimit={tutorLatestLimit}
+                toolbarLeadingActions={toolbarLeadingActions}
             />
         </div>
     )

@@ -3,6 +3,7 @@
 import type { RowClickedEvent } from 'ag-grid-community'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
+import type { ReactNode } from 'react'
 import { SearchIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -53,6 +54,7 @@ type SubmissionsListProps =
             limit: number
             onLimitChange: (limit: number) => void
         }
+        toolbarLeadingActions?: ReactNode
     }
     | {
         rows: ProblemSubmissionRow[]
@@ -77,6 +79,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
         props.variant === 'problem' ? true : (props.showAnnotationColumn ?? true)
     const showToolbar = props.variant === 'problem' ? true : (props.showToolbar ?? true)
     const tutorLatestLimit = props.variant === 'problem' ? undefined : props.tutorLatestLimit
+    const toolbarLeadingActions = props.variant === 'problem' ? undefined : props.toolbarLeadingActions
     const problemNm = props.variant === 'problem' ? props.problemNm : undefined
     const site = useSiteMode()
     const router = useRouter()
@@ -371,6 +374,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                         tutorLatestLimit={tutorLatestLimit}
                         onRefresh={tutorLatestLimit ? handleRefresh : undefined}
                         refreshing={refreshing}
+                        leadingActions={toolbarLeadingActions}
                     />
                 ) : null}
                 <div
@@ -394,6 +398,28 @@ export function SubmissionsList(props: SubmissionsListProps) {
             return <p className="px-4 py-8 text-center text-sm text-muted-foreground">{description}</p>
         }
         if (variant === 'default' && site.kind !== 'normal') {
+            if (tutorLatestLimit) {
+                return (
+                    <div className="flex flex-col gap-4">
+                        <SubmissionsListToolbar
+                            variant={variant}
+                            searchQuery={searchQuery}
+                            onSearchQueryChange={setSearchQuery}
+                            verdictFilter={verdictFilter}
+                            onVerdictFilterChange={setVerdictFilter}
+                            columnVisibility={columnVisibility}
+                            onColumnVisibilityChange={handleColumnVisibilityChange}
+                            showHelp={showHelp}
+                            showAnnotationColumn={showAnnotationColumn}
+                            tutorLatestLimit={tutorLatestLimit}
+                            onRefresh={handleRefresh}
+                            refreshing={refreshing}
+                            leadingActions={toolbarLeadingActions}
+                        />
+                        <JutgeIllustratedEmptyState title="No submissions" description={description} />
+                    </div>
+                )
+            }
             return <JutgeIllustratedEmptyState title="No submissions" description={description} />
         }
         return (
@@ -421,6 +447,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                     tutorLatestLimit={tutorLatestLimit}
                     onRefresh={tutorLatestLimit ? handleRefresh : undefined}
                     refreshing={refreshing}
+                    leadingActions={toolbarLeadingActions}
                 />
             ) : null}
 
