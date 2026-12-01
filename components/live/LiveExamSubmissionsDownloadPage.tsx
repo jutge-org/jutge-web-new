@@ -10,6 +10,7 @@ import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import { liveExamSubmissionsApiBaseUrl } from '@/lib/data/liveExamSubmissionsDownload'
+import { isLiveKind } from '@/lib/siteMode'
 
 type LiveExamSubmissionsDownloadPageProps = {
     webstreamId?: string
@@ -30,10 +31,10 @@ export function LiveExamSubmissionsDownloadPage({ webstreamId }: LiveExamSubmiss
         [session.exam, session.examKey, session.role, session.tutorStatus],
     )
 
-    if (site.kind !== 'exam') {
+    if (!isLiveKind(site.kind)) {
         return (
             <LivePage>
-                <LiveNotice>Submission download is only available during live exams.</LiveNotice>
+                <LiveNotice>Submission download is only available during live exams and contests.</LiveNotice>
             </LivePage>
         )
     }
@@ -49,7 +50,7 @@ export function LiveExamSubmissionsDownloadPage({ webstreamId }: LiveExamSubmiss
         }
         return (
             <LivePage>
-                <LiveNotice>Only exam controllers can download submissions.</LiveNotice>
+                <LiveNotice>Only controllers can download submissions.</LiveNotice>
             </LivePage>
         )
     }

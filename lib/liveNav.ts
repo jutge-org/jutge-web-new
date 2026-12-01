@@ -1,7 +1,7 @@
 import { examStatus, liveExamShowsDocuments } from '@/lib/data/liveExam'
 import type { RunningExam } from '@/lib/jutge_api_client'
 import { pathsHrefEqual } from '@/lib/siteNavLinks'
-import { siteBrand, type SiteKind } from '@/lib/siteMode'
+import { isLiveKind, siteBrand, type SiteKind } from '@/lib/siteMode'
 import type { MainBreadcrumbSegment } from '@/store/MainBreadcrumbs'
 
 export type LiveNavItem = {
@@ -32,7 +32,7 @@ export function liveNavItems(
             { href: '/problems', label: 'Problems' },
             { href: '/participants', label: 'Participants' },
         ]
-        if (kind === 'exam') items.push({ href: '/supervision', label: 'Supervision' })
+        if (isLiveKind(kind)) items.push({ href: '/supervision', label: 'Supervision' })
         items.push({ href: '/submissions', label: 'Submissions' })
         if (liveExamShowsDocuments(kind, exam)) items.push({ href: '/documents', label: 'Documents' })
         items.push(

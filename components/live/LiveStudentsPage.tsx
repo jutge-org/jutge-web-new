@@ -470,14 +470,12 @@ function LiveStudentManageDialog({
                         )}
                         {pending ? 'Applying…' : confirmed ? 'Yes, apply changes' : 'Apply'}
                     </SmoothButton>
-                    {!contest ? (
-                        <SmoothButton asChild color="accent" variant="candy" className="w-full gap-2">
-                            <Link href={supervisionHref('', student.email, 'exam')}>
-                                <EyeIcon className="size-4" aria-hidden />
-                                Supervision
-                            </Link>
-                        </SmoothButton>
-                    ) : null}
+                    <SmoothButton asChild color="accent" variant="candy" className="w-full gap-2">
+                        <Link href={supervisionHref('', student.email, 'exam')}>
+                            <EyeIcon className="size-4" aria-hidden />
+                            Supervision
+                        </Link>
+                    </SmoothButton>
                 </form>
             </DialogContent>
         </Dialog>

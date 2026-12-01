@@ -17,6 +17,7 @@ import {
 } from '@/lib/data/liveExam'
 import { fetchSubmissionsData } from '@/lib/data/submissions'
 import jutge from '@/lib/jutge'
+import { isLiveKind } from '@/lib/siteMode'
 import type { SubmissionRow } from '@/lib/submissions'
 
 export default function SubmissionsPage() {
@@ -58,7 +59,7 @@ function LiveSubmissionsPageContent() {
     const [latestLimit, setLatestLimit] = useState(TUTOR_EXAM_LATEST_SUBMISSIONS_DEFAULT_LIMIT)
     const isTutor = session.role === 'tutor'
     const toolbarLeadingActions = useMemo(() => {
-        if (site.kind !== 'exam' || !isTutor) return undefined
+        if (!isLiveKind(site.kind) || !isTutor) return undefined
         return (
             <SmoothButton asChild color="blue" variant="candy" size="xs" className="w-32">
                 <Link href="/submissions/download">
