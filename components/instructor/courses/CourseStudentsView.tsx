@@ -70,7 +70,6 @@ function CourseStudentsForm(props: CourseStudentProps) {
         acceptLabel: 'Yes, send',
         acceptIcon: <SendHorizonalIcon />,
         cancelLabel: 'No',
-        smoothActions: true,
     })
 
     const { course_nm } = useParams<{ course_nm: string }>()

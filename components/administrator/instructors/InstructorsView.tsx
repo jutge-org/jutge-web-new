@@ -22,7 +22,6 @@ export default function InstructorsView() {
     const [runAddInstructorDialog, AddInstructorDialog] = useAddInstructorDialog()
     const [runConfirmDialog, ConfirmDialog] = useConfirmDialog({
         title: 'Are you sure?',
-        smoothActions: true,
     })
 
     useEffect(() => {
