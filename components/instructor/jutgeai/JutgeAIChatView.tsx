@@ -277,12 +277,12 @@ export function JutgeAIChatView({
     ).length
     const showFollowUpSuggestions = Boolean(
         followUpSuggestions &&
-            followUpSuggestions.length > 0 &&
-            !busy &&
-            assistantReplyCount === 1 &&
-            lastMessage?.role === 'assistant' &&
-            lastMessage.content.trim() !== '' &&
-            !lastMessage.failed,
+        followUpSuggestions.length > 0 &&
+        !busy &&
+        assistantReplyCount === 1 &&
+        lastMessage?.role === 'assistant' &&
+        lastMessage.content.trim() !== '' &&
+        !lastMessage.failed,
     )
 
     return (
@@ -316,6 +316,7 @@ export function JutgeAIChatView({
                                     </span>
                                 }
                                 bubble={isUser}
+                                bubbleScroll={!message.display}
                                 copyText={message.content || undefined}
                                 from={isUser ? 'user' : 'assistant'}
                                 key={message.id}
@@ -424,7 +425,14 @@ function AlternateUserMessageBody({ display, content }: { display: ReactNode; co
     const [expanded, setExpanded] = useState(false)
 
     return (
-        <div className="relative w-full min-w-0 pr-7">
+        <div className="flex max-h-64 w-full min-w-0 gap-1">
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+                {expanded ? (
+                    <MarkdownText className={USER_MARKDOWN_CLASS}>{content}</MarkdownText>
+                ) : (
+                    display
+                )}
+            </div>
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild>
@@ -432,7 +440,7 @@ function AlternateUserMessageBody({ display, content }: { display: ReactNode; co
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            className="absolute top-0 right-0 size-7 shrink-0 text-muted-foreground hover:text-foreground"
+                            className="-mt-0.5 size-7 shrink-0 self-start text-muted-foreground hover:text-foreground"
                             aria-expanded={expanded}
                             aria-label={expanded ? 'Show summary' : 'Show full message'}
                             onClick={() => setExpanded((open) => !open)}
@@ -443,11 +451,6 @@ function AlternateUserMessageBody({ display, content }: { display: ReactNode; co
                     <TooltipContent side="top">{expanded ? 'Show summary' : 'Show full message'}</TooltipContent>
                 </Tooltip>
             </TooltipProvider>
-            {expanded ? (
-                <MarkdownText className={USER_MARKDOWN_CLASS}>{content}</MarkdownText>
-            ) : (
-                display
-            )}
         </div>
     )
 }

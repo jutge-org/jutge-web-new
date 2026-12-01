@@ -54,6 +54,12 @@ export type AIMessageProps = {
      * stack of cards reads as a box inside a box.
      */
     bubble?: boolean
+    /**
+     * User bubbles clip tall content with an internal scroll. Turn this off when
+     * children manage their own scroll so chrome (e.g. a collapse control) stays
+     * visible outside the scrolling region.
+     */
+    bubbleScroll?: boolean
     children: ReactNode
     className?: string
     /** Plain text handed to the clipboard. Omit to hide the copy action. */
@@ -82,6 +88,7 @@ export type AIMessageProps = {
 const AIMessage = ({
     avatar,
     bubble = true,
+    bubbleScroll = true,
     children,
     className,
     copyText,
@@ -192,7 +199,11 @@ const AIMessage = ({
                         'text-sm leading-relaxed',
                         'w-full min-w-0 max-w-none',
                         bubble && 'rounded-2xl px-3.5 py-2.5',
-                        bubble && isUser && 'max-h-96 overflow-y-auto rounded-bl-md bg-muted text-foreground',
+                        bubble &&
+                            isUser &&
+                            (bubbleScroll
+                                ? 'max-h-96 overflow-y-auto rounded-bl-md bg-muted text-foreground'
+                                : 'rounded-bl-md bg-muted text-foreground'),
                         bubble && !isUser && 'rounded-bl-md bg-muted text-foreground',
                         !bubble && 'text-foreground',
                     )}

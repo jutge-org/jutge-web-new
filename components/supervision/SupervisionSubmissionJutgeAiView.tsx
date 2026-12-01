@@ -10,7 +10,7 @@ const SUPERVISION_JUTGE_AI_FOLLOW_UPS: readonly JutgeAIFollowUpSuggestion[] = [
         label: 'More information on the errors',
         displayText: 'Please give more detail on the errors in your analysis.',
         message:
-            'Please expand on the errors section: for each defect, add more technical detail, stronger evidence from the code and test analysis, and clearer links between symptom and root cause.',
+            'Please expand on the errors section: for each defect, add more technical detail, stronger evidence from the code and test analysis, and clearer links between symptom and root cause, including ways to fix them. Also include a discussion of the overall structure of the program and how it could be improved.',
     },
     {
         id: 'email',
