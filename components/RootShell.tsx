@@ -16,6 +16,10 @@ type RootShellProps = {
     footer: ReactNode
 }
 
+function isLiveRankingFullscreenPath(pathname: string): boolean {
+    return pathname === '/ranking' || pathname.startsWith('/watch/')
+}
+
 export function RootShell({ children, header, footer }: RootShellProps) {
     const pathname = usePublicPathname()
     const clockFullscreen = useClockFullscreen((state) => state.active)
@@ -31,7 +35,7 @@ export function RootShell({ children, header, footer }: RootShellProps) {
     }
 
     const hideClockChrome = clockFullscreen && pathname === '/utilities/clock'
-    const hideLiveRankingChrome = liveRankingFullscreen && pathname === '/ranking'
+    const hideLiveRankingChrome = liveRankingFullscreen && isLiveRankingFullscreenPath(pathname)
     const hideChrome = hideClockChrome || hideLiveRankingChrome
 
     return (

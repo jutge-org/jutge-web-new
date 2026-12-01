@@ -1,20 +1,24 @@
 'use client'
 
-import { useParams } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { ExamRankingTable } from '@/components/exams/ExamRankingTable'
+import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
+import { NotFoundView } from '@/components/general/NotFoundView'
 import { ContestWatchForm } from '@/components/live/ContestWatchForm'
-import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
+import { LivePage } from '@/components/live/LiveChrome'
+import { LiveRankingDisplay } from '@/components/live/LiveRankingDisplay'
 import {
+    contestWatchPath,
     examProblemsFromRanking,
     fetchPublicContestRanking,
+    fetchPublicContestTitle,
     fetchPublicContestWatchColors,
+    isContestWatchNotFoundError,
+    normalizeContestWatchKey,
 } from '@/lib/data/contestWatch'
 import { liveErrorMessage } from '@/lib/data/liveExam'
 import type { ColorMapping, Ranking } from '@/lib/jutge_api_client'
-
-const POLL_MS = 10_000
 
 export function LiveWatchIndexPage() {
     return (
@@ -26,57 +30,131 @@ export function LiveWatchIndexPage() {
 }
 
 export function LiveWatchPage() {
+    const router = useRouter()
     const params = useParams<{ examKey: string }>()
-    const examKey = params.examKey
+    const rawExamKey = params.examKey
+    const examKey = rawExamKey ? normalizeContestWatchKey(rawExamKey) : undefined
     const [ranking, setRanking] = useState<Ranking | null>(null)
     const [colors, setColors] = useState<ColorMapping | null>(null)
     const [error, setError] = useState<string | null>(null)
+    const [loading, setLoading] = useState(false)
+    const [contestTitle, setContestTitle] = useState<string | null>(null)
+    const [notFound, setNotFound] = useState(false)
+
+    useEffect(() => {
+        if (!rawExamKey || !examKey || rawExamKey === examKey) return
+        router.replace(contestWatchPath(examKey))
+    }, [rawExamKey, examKey, router])
+
+    const loadRanking = useCallback(async () => {
+        if (!examKey) return
+        try {
+            const [nextRanking, nextColors] = await Promise.all([
+                fetchPublicContestRanking(examKey),
+                fetchPublicContestWatchColors(),
+            ])
+            setRanking(nextRanking)
+            setColors(nextColors)
+            setNotFound(false)
+            setError(null)
+        } catch (loadError) {
+            if (isContestWatchNotFoundError(loadError)) {
+                setNotFound(true)
+                setError(null)
+                setRanking(null)
+                setColors(null)
+                return
+            }
+            throw loadError
+        }
+    }, [examKey])
+
+    useEffect(() => {
+        if (!examKey) {
+            setContestTitle(null)
+            return
+        }
+        let cancelled = false
+        void fetchPublicContestTitle(examKey)
+            .then((title) => {
+                if (!cancelled) setContestTitle(title)
+            })
+            .catch(() => {
+                if (!cancelled) setContestTitle(null)
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [examKey])
 
     useEffect(() => {
         if (!examKey) return
         let cancelled = false
-        let timer = 0
         setRanking(null)
         setColors(null)
         setError(null)
-
-        async function load() {
-            try {
-                const [nextRanking, nextColors] = await Promise.all([
-                    fetchPublicContestRanking(examKey),
-                    fetchPublicContestWatchColors(),
-                ])
-                if (cancelled) return
-                setRanking(nextRanking)
-                setColors(nextColors)
-                setError(null)
-                timer = window.setTimeout(() => void load(), POLL_MS)
-            } catch (loadError) {
-                if (cancelled) return
-                setError(liveErrorMessage(loadError, 'Could not load the ranking.'))
-            }
-        }
-
-        void load()
+        setNotFound(false)
+        setLoading(true)
+        void loadRanking()
+            .catch((loadError: unknown) => {
+                if (!cancelled && !isContestWatchNotFoundError(loadError)) {
+                    setError(liveErrorMessage(loadError, 'Could not load the ranking.'))
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false)
+            })
         return () => {
             cancelled = true
-            window.clearTimeout(timer)
         }
-    }, [examKey])
+    }, [examKey, loadRanking])
 
     const examProblems = useMemo(
         () => (ranking ? examProblemsFromRanking(ranking) : []),
         [ranking],
     )
 
+    const canPoll = Boolean(examKey) && !notFound
+    const examTitle = contestTitle ?? examKey ?? ''
+
+    const breadcrumbs = useMemo(
+        () =>
+            examKey
+                ? [
+                      {
+                          title: notFound ? 'Page not found' : (contestTitle ?? examKey),
+                          url: contestWatchPath(examKey),
+                      },
+                  ]
+                : [],
+        [examKey, contestTitle, notFound],
+    )
+
+    if (notFound) {
+        return (
+            <>
+                {breadcrumbs.length > 0 ? <MainBreadcrumbs breadcrumbs={breadcrumbs} /> : null}
+                <LivePage>
+                    <NotFoundView />
+                </LivePage>
+            </>
+        )
+    }
+
     return (
-        <LivePage title="Ranking">
-            <p className="text-sm text-muted-foreground">Contest {examKey}</p>
-            {error ? <LiveNotice>{error}</LiveNotice> : null}
-            {!error && (ranking === null || colors === null) ? <LiveSpinner /> : null}
-            {ranking && colors ? (
-                <ExamRankingTable ranking={ranking} examProblems={examProblems} colors={colors} />
-            ) : null}
-        </LivePage>
+        <>
+            {breadcrumbs.length > 0 ? <MainBreadcrumbs breadcrumbs={breadcrumbs} /> : null}
+            <LiveRankingDisplay
+                examTitle={examTitle}
+                canPoll={canPoll}
+                loadRanking={loadRanking}
+                ranking={ranking}
+                colors={colors}
+                error={error}
+                onError={setError}
+                initialLoading={loading}
+                examProblems={examProblems}
+            />
+        </>
     )
 }

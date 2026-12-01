@@ -15,7 +15,7 @@ import {
     ComboboxList,
 } from '@/components/ui/combobox'
 import { Label } from '@/components/ui/label'
-import { contestExamKey, fetchArenaContests } from '@/lib/data/contestWatch'
+import { contestExamKey, contestWatchPath, fetchArenaContests } from '@/lib/data/contestWatch'
 import { liveErrorMessage } from '@/lib/data/liveExam'
 import type { ArenaContest } from '@/lib/jutge_api_client'
 import { cn } from '@/lib/utils'
@@ -73,7 +73,7 @@ export function ContestWatchForm({ className }: ContestWatchFormProps) {
             onSubmit={(event) => {
                 event.preventDefault()
                 if (!selected) return
-                router.push(`/watch/${encodeURIComponent(selected)}`)
+                router.push(contestWatchPath(selected))
             }}
         >
             {error ? <LiveNotice>{error}</LiveNotice> : null}
