@@ -164,6 +164,7 @@ function LiveLoginsRefreshToolbar({
 function LiveMultipleIpsEmptyCard() {
     return (
         <JutgeIllustratedEmptyState
+            imageSrc="/jutge/thumbs-up.png"
             title="No multi-IP sign-ins"
             description="Every participant has signed in from a single IP address so far. This list updates when someone uses more than one IP during the exam."
         />
@@ -173,6 +174,7 @@ function LiveMultipleIpsEmptyCard() {
 function LiveAllIpsEmptyCard() {
     return (
         <JutgeIllustratedEmptyState
+            imageSrc="/jutge/thumbs-up.png"
             title="No participants yet"
             description="The live roster is empty. Participant login and submission IPs will appear here once students join the exam."
         />

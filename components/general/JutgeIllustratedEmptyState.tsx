@@ -1,6 +1,14 @@
 import Image from 'next/image'
 
-export function JutgeIllustratedEmptyState({ title, description }: { title: string; description: string }) {
+export function JutgeIllustratedEmptyState({
+    title,
+    description,
+    imageSrc = '/jutge/not-found.png',
+}: {
+    title: string
+    description: string
+    imageSrc?: string
+}) {
     return (
         <div className="flex flex-col items-center justify-center gap-6 py-12 text-center sm:py-16">
             <Image
@@ -8,7 +16,7 @@ export function JutgeIllustratedEmptyState({ title, description }: { title: stri
                 className="h-auto w-72 max-w-full sm:w-96"
                 height={384}
                 priority
-                src="/jutge/not-found.png"
+                src={imageSrc}
                 width={384}
             />
             <div className="flex flex-col gap-2">
