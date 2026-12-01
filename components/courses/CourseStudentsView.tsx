@@ -108,10 +108,7 @@ function buildColumnDefs(courseKey: string) {
                     return <span className="text-sm">{name}</span>
                 }
                 return (
-                    <Link
-                        href={supervisionHref(courseKey, params.data.email)}
-                        className={referenceLinkClassName}
-                    >
+                    <Link href={supervisionHref(courseKey, params.data.email)} className={referenceLinkClassName}>
                         {name}
                     </Link>
                 )

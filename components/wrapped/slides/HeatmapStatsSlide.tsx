@@ -24,21 +24,15 @@ export function HeatmapStatsSlide({ insights }: HeatmapStatsSlideProps) {
         },
         {
             label: t('slides.heatmap.mostActiveDay'),
-            value: heatmap.peakDay
-                ? `${heatmap.peakDay.count} · ${heatmap.peakDay.date}`
-                : '—',
+            value: heatmap.peakDay ? `${heatmap.peakDay.count} · ${heatmap.peakDay.date}` : '—',
         },
         {
             label: t('slides.heatmap.busiestWeek'),
-            value: heatmap.peakWeek
-                ? `${heatmap.peakWeek.total} · ${heatmap.peakWeek.weekLabel}`
-                : '—',
+            value: heatmap.peakWeek ? `${heatmap.peakWeek.total} · ${heatmap.peakWeek.weekLabel}` : '—',
         },
         {
             label: t('slides.heatmap.busiestMonth'),
-            value: heatmap.peakMonth
-                ? `${heatmap.peakMonth.total} · ${heatmap.peakMonth.monthLabel}`
-                : '—',
+            value: heatmap.peakMonth ? `${heatmap.peakMonth.total} · ${heatmap.peakMonth.monthLabel}` : '—',
         },
     ]
 

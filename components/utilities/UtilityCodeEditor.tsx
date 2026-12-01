@@ -148,7 +148,8 @@ export function UtilityCodeEditor({ variant }: UtilityCodeEditorProps) {
             const documents = stored.documents.map((document) => ({
                 ...document,
                 name: document.name.trim() || 'Untitled',
-                proglang: available.length === 0 || available.includes(document.proglang) ? document.proglang : fallback,
+                proglang:
+                    available.length === 0 || available.includes(document.proglang) ? document.proglang : fallback,
             }))
             setCompilers(nextCompilers)
             setLanguages(available)
@@ -489,7 +490,11 @@ export function UtilityCodeEditor({ variant }: UtilityCodeEditorProps) {
                                         onValueChange={selectDocument}
                                     >
                                         {editorState?.documents.map((document) => (
-                                            <DropdownMenuRadioItem key={document.id} value={document.id} className="gap-2">
+                                            <DropdownMenuRadioItem
+                                                key={document.id}
+                                                value={document.id}
+                                                className="gap-2"
+                                            >
                                                 <DevIcon proglang={document.proglang} size={14} />
                                                 <span className="truncate">{document.name.trim() || 'Untitled'}</span>
                                             </DropdownMenuRadioItem>
@@ -564,14 +569,18 @@ export function UtilityCodeEditor({ variant }: UtilityCodeEditorProps) {
                             <ToolbarIconButton
                                 label="Decrease font size"
                                 disabled={fontScale <= MIN_FONT_SCALE}
-                                onClick={() => setFontScale((scale) => Math.max(MIN_FONT_SCALE, scale - FONT_SCALE_STEP))}
+                                onClick={() =>
+                                    setFontScale((scale) => Math.max(MIN_FONT_SCALE, scale - FONT_SCALE_STEP))
+                                }
                             >
                                 <AArrowDownIcon />
                             </ToolbarIconButton>
                             <ToolbarIconButton
                                 label="Increase font size"
                                 disabled={fontScale >= MAX_FONT_SCALE}
-                                onClick={() => setFontScale((scale) => Math.min(MAX_FONT_SCALE, scale + FONT_SCALE_STEP))}
+                                onClick={() =>
+                                    setFontScale((scale) => Math.min(MAX_FONT_SCALE, scale + FONT_SCALE_STEP))
+                                }
                             >
                                 <AArrowUpIcon />
                             </ToolbarIconButton>
@@ -588,7 +597,10 @@ export function UtilityCodeEditor({ variant }: UtilityCodeEditorProps) {
                                             aria-label="Programming language"
                                             disabled={languages.length === 0}
                                         >
-                                            <DevIcon proglang={activeDocument?.proglang ?? DEFAULT_PROGLANG} size={16} />
+                                            <DevIcon
+                                                proglang={activeDocument?.proglang ?? DEFAULT_PROGLANG}
+                                                size={16}
+                                            />
                                             <span className="truncate">
                                                 {formatProglangName(activeDocument?.proglang ?? DEFAULT_PROGLANG)}
                                             </span>

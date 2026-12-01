@@ -44,9 +44,7 @@ function LiveExamProblemCardIcons({
     return (
         <div className="flex shrink-0 items-center gap-2">
             {iconUrl ? <ProblemIconImage iconUrl={iconUrl} size="md" className="shrink-0" /> : null}
-            {examProblem?.icon ? (
-                <ExamProblemIconImage icon={examProblem.icon} examLabel={examLabel} />
-            ) : null}
+            {examProblem?.icon ? <ExamProblemIconImage icon={examProblem.icon} examLabel={examLabel} /> : null}
         </div>
     )
 }
@@ -58,12 +56,7 @@ type LiveExamProblemCardProps = {
     columnVisibility: ProblemsColumnVisibility
 }
 
-export function LiveExamProblemCard({
-    problem,
-    examProblem,
-    status,
-    columnVisibility,
-}: LiveExamProblemCardProps) {
+export function LiveExamProblemCard({ problem, examProblem, status, columnVisibility }: LiveExamProblemCardProps) {
     const examLabel = examProblem?.caption?.trim() || null
     const href = `/problems/${problem.problem_nm}`
     const statusVisible =
@@ -146,7 +139,11 @@ function CardMetaFooter({
             ) : null}
             {showAuthor ? (
                 <span className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-                    {showProblemNm ? <span aria-hidden className="shrink-0 text-border">·</span> : null}
+                    {showProblemNm ? (
+                        <span aria-hidden className="shrink-0 text-border">
+                            ·
+                        </span>
+                    ) : null}
                     <SignatureIcon className="size-3.5 shrink-0" aria-hidden />
                     <span className="truncate">{problem.author ?? '—'}</span>
                 </span>
@@ -158,10 +155,7 @@ function CardMetaFooter({
                             ·
                         </span>
                     ) : null}
-                    <ProblemTypeIcon
-                        type={problem.driver_id}
-                        className="size-4 shrink-0 text-muted-foreground"
-                    />
+                    <ProblemTypeIcon type={problem.driver_id} className="size-4 shrink-0 text-muted-foreground" />
                 </>
             ) : null}
         </footer>

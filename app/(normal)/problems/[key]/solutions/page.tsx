@@ -14,19 +14,13 @@ import { problemLoadedBreadcrumbs, problemTrailBreadcrumbs } from '@/lib/problem
 import { instructorResourceAccessState } from '@/lib/data/instructorSharedResources'
 import { fetchProblemSolutionProglangs } from '@/lib/data/problemSolutions'
 
-type SolutionsLoadState =
-    | { status: 'loading' }
-    | { status: 'not_shared' }
-    | { status: 'ready'; proglangs: string[] }
+type SolutionsLoadState = { status: 'loading' } | { status: 'not_shared' } | { status: 'ready'; proglangs: string[] }
 
 export default function ProblemSolutionsPage() {
     return (
         <AuthedGate>
             {(user) => (
-                <ProblemSolutionsPageContent
-                    isInstructor={user.instructor}
-                    isAdministrator={user.administrator}
-                />
+                <ProblemSolutionsPageContent isInstructor={user.instructor} isAdministrator={user.administrator} />
             )}
         </AuthedGate>
     )

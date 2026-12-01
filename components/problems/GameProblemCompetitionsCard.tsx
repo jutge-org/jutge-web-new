@@ -21,8 +21,8 @@ export function GameProblemCompetitionsCard() {
                 <div className="flex min-w-0 flex-1 flex-col gap-3 items-center">
                     <div className="flex flex-col gap-1">
                         <p className="text-sm leading-relaxed text-muted-foreground">
-                            This is a game problem. Submit players, perform combats and dispute competitions on the dedicated games
-                            platform.
+                            This is a game problem. Submit players, perform combats and dispute competitions on the
+                            dedicated games platform.
                         </p>
                     </div>
                     <SmoothButton asChild className="w-fit gap-2" color="blue" size="sm" variant="candy">

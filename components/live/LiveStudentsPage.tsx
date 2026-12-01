@@ -15,21 +15,11 @@ import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import AnimatedToggle, { XS_BLUE_CANDY_MORPH_TOGGLE } from '@/components/smoothui/animated-toggle'
 import SmoothButton from '@/components/smoothui/smooth-button'
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import {
-    fetchLiveRoster,
-    formatLiveDateTime,
-    liveErrorMessage,
-    type LiveRosterEntry,
-} from '@/lib/data/liveExam'
+import { fetchLiveRoster, formatLiveDateTime, liveErrorMessage, type LiveRosterEntry } from '@/lib/data/liveExam'
 import jutge from '@/lib/jutge'
 import { supervisionHref } from '@/lib/supervision'
 import { cn } from '@/lib/utils'
@@ -80,11 +70,7 @@ const LIVE_TIME_UNIT_MINUTES: Record<LiveTimeUnit, number> = {
     days: 24 * 60,
 }
 
-function liveSignedTimeMinutes(
-    amount: number,
-    unit: LiveTimeUnit,
-    direction: LiveTimeDirection,
-): number {
+function liveSignedTimeMinutes(amount: number, unit: LiveTimeUnit, direction: LiveTimeDirection): number {
     const magnitude = Math.abs(amount) * LIVE_TIME_UNIT_MINUTES[unit]
     if (magnitude === 0) return 0
     return direction === 'remove' ? -magnitude : magnitude
@@ -142,11 +128,7 @@ function LiveAddTimeField({
                 disabled={disabled}
                 onChange={(event) => onAmountChange(parseLiveTimeAmount(event))}
             />
-            <Select
-                value={unit}
-                disabled={disabled}
-                onValueChange={(value) => onUnitChange(value as LiveTimeUnit)}
-            >
+            <Select value={unit} disabled={disabled} onValueChange={(value) => onUnitChange(value as LiveTimeUnit)}>
                 <SelectTrigger className="w-[7.5rem]" aria-label="Time unit">
                     <SelectValue />
                 </SelectTrigger>
@@ -396,9 +378,7 @@ function LiveStudentManageDialog({
                                     disabled
                                     label="Entered"
                                 />
-                                <span className="text-sm text-muted-foreground">
-                                    {student.entered ? 'Yes' : 'No'}
-                                </span>
+                                <span className="text-sm text-muted-foreground">{student.entered ? 'Yes' : 'No'}</span>
                             </div>
                         </ProfileFormRow>
                         <ProfileFormRow label="Finished">
@@ -435,9 +415,7 @@ function LiveStudentManageDialog({
                                         label="Invited"
                                         onChange={setInvited}
                                     />
-                                    <span className="text-sm text-muted-foreground">
-                                        {invited ? 'Yes' : 'No'}
-                                    </span>
+                                    <span className="text-sm text-muted-foreground">{invited ? 'Yes' : 'No'}</span>
                                 </div>
                             </ProfileFormRow>
                         ) : null}
@@ -496,9 +474,7 @@ function LiveStudentsTable({ rows, contest, onRowOpen }: LiveStudentsTableProps)
                 field: 'email',
                 flex: 1.4,
                 minWidth: 160,
-                cellRenderer: (params: { data: LiveRosterEntry }) => (
-                    <EmailAddressText email={params.data.email} />
-                ),
+                cellRenderer: (params: { data: LiveRosterEntry }) => <EmailAddressText email={params.data.email} />,
             },
             {
                 field: 'end_time',
@@ -586,10 +562,9 @@ export function LiveStudentsPage() {
     useEffect(() => {
         if (session.loading || session.role !== 'tutor') return
         let cancelled = false
-        void reload()
-            .catch((loadError: unknown) => {
-                if (!cancelled) setError(liveErrorMessage(loadError, 'Could not load the roster.'))
-            })
+        void reload().catch((loadError: unknown) => {
+            if (!cancelled) setError(liveErrorMessage(loadError, 'Could not load the roster.'))
+        })
         return () => {
             cancelled = true
         }

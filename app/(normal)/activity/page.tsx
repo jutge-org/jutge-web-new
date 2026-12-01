@@ -31,7 +31,9 @@ function ActivityPageContent() {
             <MainBreadcrumbs breadcrumbs={[{ title: 'Activity', url: '/activity' }]} />
             <div className="flex flex-wrap items-center justify-end gap-2 mt-4">
                 <SmoothButton asChild color="blue" size="sm" variant="candy">
-                    <Link href="/activity/wrapped"><RssIcon className="h-4 w-4" /> Jutge Wrapped</Link>
+                    <Link href="/activity/wrapped">
+                        <RssIcon className="h-4 w-4" /> Jutge Wrapped
+                    </Link>
                 </SmoothButton>
             </div>
             <StatisticsDashboard data={data} />

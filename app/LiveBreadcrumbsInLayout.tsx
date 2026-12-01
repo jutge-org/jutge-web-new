@@ -202,9 +202,7 @@ function LiveNavSubmenu({
                     <DropdownMenuItem asChild>
                         <Link
                             href={indexHref}
-                            className={cn(
-                                navSubItemIsCurrent(pathname, indexHref, indexHref) && 'text-foreground',
-                            )}
+                            className={cn(navSubItemIsCurrent(pathname, indexHref, indexHref) && 'text-foreground')}
                         >
                             <LiveNavMenuItemIcon href={href} />
                             Index
@@ -225,7 +223,7 @@ function LiveNavSubmenu({
                                     href={item.href}
                                     className={cn(
                                         navSubItemIsCurrent(pathname, item.href, indexHref) &&
-                                        'font-semibold text-foreground',
+                                            'font-semibold text-foreground',
                                     )}
                                 >
                                     <SubItemIcon href={item.href} />
@@ -360,9 +358,7 @@ export function LiveBreadcrumbsInLayout() {
                                     <DropdownMenuItem asChild>
                                         <Link
                                             href={item.href}
-                                            className={cn(
-                                                linkIsCurrent(item) && 'font-semibold text-foreground',
-                                            )}
+                                            className={cn(linkIsCurrent(item) && 'font-semibold text-foreground')}
                                         >
                                             <LiveNavMenuItemIcon href={item.href} />
                                             {item.label}
@@ -374,10 +370,7 @@ export function LiveBreadcrumbsInLayout() {
                     </SmoothDropdownMenuContent>
                 </DropdownMenu>
             </div>
-            <Breadcrumb
-                ref={scrollRef}
-                className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin]"
-            >
+            <Breadcrumb ref={scrollRef} className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin]">
                 <BreadcrumbList className="flex-nowrap gap-2 text-base text-foreground sm:gap-2">
                     <BreadcrumbItem className="shrink-0">
                         <div className="flex items-center gap-1">

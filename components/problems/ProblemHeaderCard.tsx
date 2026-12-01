@@ -220,10 +220,7 @@ export function ProblemHeaderCard({
                             <ProblemHeaderNavButton href={`/problems/${pageKey}`} label="Show statement">
                                 <ScrollIcon className="size-8 stroke-[1.5] shrink-0" aria-hidden />
                             </ProblemHeaderNavButton>
-                            <ProblemHeaderNavButton
-                                href={`/problems/${pageKey}/submissions`}
-                                label="List submissions"
-                            >
+                            <ProblemHeaderNavButton href={`/problems/${pageKey}/submissions`} label="List submissions">
                                 <ListTodoIcon className="size-8 stroke-[1.5] shrink-0" aria-hidden />
                             </ProblemHeaderNavButton>
                             <ProblemHeaderAction>

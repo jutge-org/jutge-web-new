@@ -161,14 +161,32 @@ export function ListItemsView({ profile }: ListItemsViewProps) {
     return (
         <>
             <div className="mb-4 flex flex-row-reverse gap-2">
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={saveAction}>
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={saveAction}
+                >
                     <SaveIcon className={changes ? 'animate-pulse' : ''} />
                     Save
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={deleteAction}>
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={deleteAction}
+                >
                     <CircleMinusIcon /> Remove
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={() => setIsAddDialogOpen(true)}>
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={() => setIsAddDialogOpen(true)}
+                >
                     <PlusCircleIcon /> Add
                 </SmoothButton>
             </div>
@@ -227,11 +245,7 @@ function DialogToAddProblems({
             width: 120,
             filter: true,
             cellRenderer: (p: { data: ProblemItem }) => (
-                <ProblemNmLink
-                    problem_nm={p.data.problem_nm}
-                    iconUrl={p.data.iconUrl}
-                    openInNewTab
-                />
+                <ProblemNmLink problem_nm={p.data.problem_nm} iconUrl={p.data.iconUrl} openInNewTab />
             ),
         },
         { field: 'title', flex: 1, filter: true },
@@ -289,7 +303,13 @@ function DialogToAddProblems({
                                     onGridReady={onGridReady}
                                 />
                             </div>
-                            <SmoothButton color="blue" variant="candy" size="xs" onClick={addProblemsCallback} className="w-full mt-2">
+                            <SmoothButton
+                                color="blue"
+                                variant="candy"
+                                size="xs"
+                                onClick={addProblemsCallback}
+                                className="w-full mt-2"
+                            >
                                 <PlusCircleIcon />
                                 Add problems
                             </SmoothButton>
@@ -307,7 +327,13 @@ function DialogToAddProblems({
                                     />
                                 </div>
                             </div>
-                            <SmoothButton color="blue" variant="candy" size="xs" onClick={addSeparatorCallback} className="w-full mt-2">
+                            <SmoothButton
+                                color="blue"
+                                variant="candy"
+                                size="xs"
+                                onClick={addSeparatorCallback}
+                                className="w-full mt-2"
+                            >
                                 <PlusCircleIcon />
                                 Add separator
                             </SmoothButton>

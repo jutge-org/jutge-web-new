@@ -14,11 +14,7 @@ import { Input } from '@/components/ui/input'
 import { requestChangeEmailAction } from '@/lib/data/changeEmailActions'
 import { RECAPTCHA_CHANGE_EMAIL_ACTION } from '@/lib/recaptcha'
 
-const EMAIL_CHANGE_STEPS: StepItem[] = [
-    { label: 'Instructions' },
-    { label: 'Request' },
-    { label: 'Confirmation' },
-]
+const EMAIL_CHANGE_STEPS: StepItem[] = [{ label: 'Instructions' }, { label: 'Request' }, { label: 'Confirmation' }]
 
 type ChangeEmailFormFieldsProps = {
     recaptchaConfigured: boolean
@@ -150,9 +146,9 @@ export function ChangeEmailFormFields({ recaptchaConfigured, executeRecaptcha }:
                                     {isUpcEmail ? (
                                         <p>
                                             <span className="font-bold text-foreground">Warning:</span> If you change
-                                            your email and you are enrolled in UPC courses, you will likely have problems
-                                            with lab exams or assignment submissions because your instructors will no
-                                            longer be able to track you.
+                                            your email and you are enrolled in UPC courses, you will likely have
+                                            problems with lab exams or assignment submissions because your instructors
+                                            will no longer be able to track you.
                                         </p>
                                     ) : null}
                                 </div>

@@ -156,7 +156,9 @@ function AvailableCoursesTabPanel({
                     <SearchIcon aria-hidden />
                 </EmptyMedia>
                 <EmptyTitle>No matching courses</EmptyTitle>
-                <EmptyDescription>Try a different search term, adjust filters, or clear the search box.</EmptyDescription>
+                <EmptyDescription>
+                    Try a different search term, adjust filters, or clear the search box.
+                </EmptyDescription>
             </EmptyHeader>
         </Empty>
     )
@@ -191,10 +193,7 @@ function AvailableCoursesTabs({
         )
     }
 
-    const courseAccessTabClassName = cn(
-        candyActiveTabClassName,
-        'h-auto min-h-8 px-2 py-1.5 text-left sm:text-center',
-    )
+    const courseAccessTabClassName = cn(candyActiveTabClassName, 'h-auto min-h-8 px-2 py-1.5 text-left sm:text-center')
 
     return (
         <TabsRoot

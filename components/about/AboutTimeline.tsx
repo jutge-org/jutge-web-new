@@ -70,7 +70,16 @@ function aboutInfoCardTags(badge?: string | string[]): string[] {
     return Array.isArray(badge) ? badge : [badge]
 }
 
-export function AboutInfoCard({ icon: Icon, media, title, badge, href, description, children, hover }: AboutInfoCardProps) {
+export function AboutInfoCard({
+    icon: Icon,
+    media,
+    title,
+    badge,
+    href,
+    description,
+    children,
+    hover,
+}: AboutInfoCardProps) {
     const tags = aboutInfoCardTags(badge)
     const heading = href ? (
         <ExternalLink href={href} className="group/title inline-flex items-start gap-1.5">
@@ -113,7 +122,10 @@ export function AboutInfoCard({ icon: Icon, media, title, badge, href, descripti
                     <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Tags">
                         {tags.map((tag) => (
                             <li key={tag}>
-                                <Badge variant="secondary" className="font-normal text-muted-foreground rounded-sm px-1 text-xs">
+                                <Badge
+                                    variant="secondary"
+                                    className="font-normal text-muted-foreground rounded-sm px-1 text-xs"
+                                >
                                     {tag}
                                 </Badge>
                             </li>

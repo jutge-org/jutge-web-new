@@ -212,7 +212,7 @@ export function ProblemPasscodesView() {
                                         void removeRef.current(problemNm)
                                     }}
                                 >
-                                    <TrashIcon aria-hidden className='mt-4' />
+                                    <TrashIcon aria-hidden className="mt-4" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent>Remove passcode for {problemNm}</TooltipContent>

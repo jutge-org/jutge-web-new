@@ -17,7 +17,12 @@ function CountriesUnavailableMessage() {
     return <p className="text-muted-foreground">Could not load sign up form. Please try again later.</p>
 }
 
-function RegistrationFormBody({ countries, initialEmail, recaptchaConfigured, executeRecaptcha }: RegistrationFormProps & {
+function RegistrationFormBody({
+    countries,
+    initialEmail,
+    recaptchaConfigured,
+    executeRecaptcha,
+}: RegistrationFormProps & {
     recaptchaConfigured: boolean
     executeRecaptcha?: (action?: string) => Promise<string>
 }) {

@@ -144,14 +144,32 @@ export function CourseListsView({ profile }: CourseListsViewProps) {
     return (
         <>
             <div className="mb-4 flex flex-row-reverse gap-2">
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={saveAction}>
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={saveAction}
+                >
                     <SaveIcon className={changes ? 'animate-pulse' : ''} />
                     Save
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={deleteAction}>
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={deleteAction}
+                >
                     <CircleMinusIcon /> Remove
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={() => setIsAddDialogOpen(true)}>
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={() => setIsAddDialogOpen(true)}
+                >
                     <PlusCircleIcon /> Add
                 </SmoothButton>
             </div>
@@ -332,14 +350,23 @@ function DialogToShowList({
                     </div>
                     <DialogFooter className="flex flex-row gap-2">
                         <div className="w-full flex flex-col gap-2">
-                            <SmoothButton color="blue" variant="candy" size="xs"
+                            <SmoothButton
+                                color="blue"
+                                variant="candy"
+                                size="xs"
                                 onClick={() => redirect(`/instructor/lists/${listToShow}/items`)}
                                 className="w-full"
                             >
                                 <ArrowUpRightIcon />
                                 Go to list
                             </SmoothButton>
-                            <SmoothButton color="blue" variant="candy" size="xs" onClick={() => setIsOpen(false)} className="w-full">
+                            <SmoothButton
+                                color="blue"
+                                variant="candy"
+                                size="xs"
+                                onClick={() => setIsOpen(false)}
+                                className="w-full"
+                            >
                                 <XIcon />
                                 Close
                             </SmoothButton>

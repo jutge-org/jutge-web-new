@@ -36,12 +36,7 @@ import { documentationNavItems } from '@/lib/documentation'
 import { interpretersNavItems } from '@/lib/interpreters'
 import { utilitiesNavItems } from '@/lib/utilities'
 import { instructorIndexItems } from '@/lib/instructor'
-import {
-    coursesPageTitles,
-    coursesTabHref,
-    DEFAULT_COURSES_TAB,
-    type CoursesNavItem,
-} from '@/lib/courses'
+import { coursesPageTitles, coursesTabHref, DEFAULT_COURSES_TAB, type CoursesNavItem } from '@/lib/courses'
 import { getSiteNavLinks, homeLink, pathsHrefEqual, type SiteNavLink } from '@/lib/siteNavLinks'
 import { cn } from '@/lib/utils'
 import { useMainBreadcrumbs } from '@/store/MainBreadcrumbs'
@@ -120,10 +115,7 @@ function orderMainNavMenuLinks(links: readonly SiteNavLink[]): SiteNavLink[] {
     const about = withoutProfile.find((l) => l.href === '/about')
     const withoutMeta = withoutProfile.filter(
         (l) =>
-            l.href !== '/about' &&
-            l.href !== '/documentation' &&
-            l.href !== '/utilities' &&
-            l.href !== '/interpreters',
+            l.href !== '/about' && l.href !== '/documentation' && l.href !== '/utilities' && l.href !== '/interpreters',
     )
     const metaLinks = [interpreters, utilities, documentation, about].filter((l): l is SiteNavLink => l != null)
     return [homeLink, ...withoutMeta, ...metaLinks]
@@ -394,8 +386,7 @@ function MainNavRoleSubmenu({
                         <Link
                             href={indexHref}
                             className={cn(
-                                navSubItemIsCurrent(pathname, indexHref, indexHref, searchParams) &&
-                                'text-foreground',
+                                navSubItemIsCurrent(pathname, indexHref, indexHref, searchParams) && 'text-foreground',
                             )}
                         >
                             <MainNavMenuItemIcon href={href} />
@@ -417,7 +408,7 @@ function MainNavRoleSubmenu({
                                     href={item.href}
                                     className={cn(
                                         navSubItemIsCurrent(pathname, item.href, indexHref, searchParams) &&
-                                        'font-semibold text-foreground',
+                                            'font-semibold text-foreground',
                                     )}
                                 >
                                     <MainNavSubmenuItemIcon item={item} SubItemIcon={SubItemIcon} />
@@ -443,7 +434,7 @@ function MainNavRoleSubmenu({
                                             href={item.href}
                                             className={cn(
                                                 navSubItemIsCurrent(pathname, item.href, indexHref, searchParams) &&
-                                                'font-semibold text-foreground',
+                                                    'font-semibold text-foreground',
                                             )}
                                         >
                                             <MainNavSubmenuItemIcon item={item} SubItemIcon={SubItemIcon} />
@@ -546,9 +537,7 @@ export function MainBreadcrumbsInLayout() {
                         {mainMenuLinks.map(({ href, label }) => (
                             <Fragment key={href}>
                                 {href === metaStartHref ? <DropdownMenuSeparator /> : null}
-                                {href === '/supervision' || href === '/instructor' ? (
-                                    <DropdownMenuSeparator />
-                                ) : null}
+                                {href === '/supervision' || href === '/instructor' ? <DropdownMenuSeparator /> : null}
                                 {href === '/documentation' ? <DropdownMenuSeparator /> : null}
                                 {href === '/instructor' ? (
                                     <MainNavRoleSubmenu
@@ -628,8 +617,7 @@ export function MainBreadcrumbsInLayout() {
                                         <Link
                                             href={href}
                                             className={cn(
-                                                linkIsCurrentMainSection(href) &&
-                                                'font-semibold text-foreground',
+                                                linkIsCurrentMainSection(href) && 'font-semibold text-foreground',
                                             )}
                                         >
                                             <MainNavMenuItemIcon href={href} />
@@ -642,10 +630,7 @@ export function MainBreadcrumbsInLayout() {
                     </SmoothDropdownMenuContent>
                 </DropdownMenu>
             </div>
-            <Breadcrumb
-                ref={scrollRef}
-                className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin]"
-            >
+            <Breadcrumb ref={scrollRef} className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin]">
                 <BreadcrumbList className="flex-nowrap gap-2 text-base text-foreground sm:gap-2">
                     <BreadcrumbItem className="shrink-0">
                         <div className="flex items-center gap-1">
@@ -689,7 +674,9 @@ export function MainBreadcrumbsInLayout() {
                                 <BreadcrumbSeparator className="shrink-0" />
                                 <BreadcrumbItem className="min-w-0 max-w-48 shrink-0 sm:max-w-md">
                                     {isLast ? (
-                                        <BreadcrumbPage className="truncate font-semibold">{segment.title}</BreadcrumbPage>
+                                        <BreadcrumbPage className="truncate font-semibold">
+                                            {segment.title}
+                                        </BreadcrumbPage>
                                     ) : (
                                         <BreadcrumbLink asChild>
                                             <Link

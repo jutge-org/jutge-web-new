@@ -42,29 +42,29 @@ dayjs.extend(relativeTime)
 
 type SubmissionsListProps =
     | {
-        rows: SubmissionRow[]
-        variant?: 'default'
-        showHelp?: boolean
-        showAnnotationColumn?: boolean
-        showToolbar?: boolean
-        loading?: boolean
-        onRefreshPending?: () => Promise<SubmissionRow[]>
-        emptyMessage?: string
-        tutorLatestLimit?: {
-            limit: number
-            onLimitChange: (limit: number) => void
-        }
-        toolbarLeadingActions?: ReactNode
-    }
+          rows: SubmissionRow[]
+          variant?: 'default'
+          showHelp?: boolean
+          showAnnotationColumn?: boolean
+          showToolbar?: boolean
+          loading?: boolean
+          onRefreshPending?: () => Promise<SubmissionRow[]>
+          emptyMessage?: string
+          tutorLatestLimit?: {
+              limit: number
+              onLimitChange: (limit: number) => void
+          }
+          toolbarLeadingActions?: ReactNode
+      }
     | {
-        rows: ProblemSubmissionRow[]
-        variant: 'problem'
-        problemNm: string
-        showHelp?: boolean
-        loading?: boolean
-        onRefreshPending?: () => Promise<ProblemSubmissionRow[]>
-        emptyMessage?: string
-    }
+          rows: ProblemSubmissionRow[]
+          variant: 'problem'
+          problemNm: string
+          showHelp?: boolean
+          loading?: boolean
+          onRefreshPending?: () => Promise<ProblemSubmissionRow[]>
+          emptyMessage?: string
+      }
 
 export function SubmissionsList(props: SubmissionsListProps) {
     const {
@@ -75,8 +75,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
         onRefreshPending,
         emptyMessage,
     } = props
-    const showAnnotationColumn =
-        props.variant === 'problem' ? true : (props.showAnnotationColumn ?? true)
+    const showAnnotationColumn = props.variant === 'problem' ? true : (props.showAnnotationColumn ?? true)
     const showToolbar = props.variant === 'problem' ? true : (props.showToolbar ?? true)
     const tutorLatestLimit = props.variant === 'problem' ? undefined : props.tutorLatestLimit
     const toolbarLeadingActions = props.variant === 'problem' ? undefined : props.toolbarLeadingActions
@@ -118,8 +117,8 @@ export function SubmissionsList(props: SubmissionsListProps) {
             const nextRows = onRefreshPending
                 ? await onRefreshPending()
                 : problemNm !== undefined
-                    ? await fetchProblemSubmissionsRowsAction(problemNm)
-                    : await fetchSubmissionsRowsAction()
+                  ? await fetchProblemSubmissionsRowsAction(problemNm)
+                  : await fetchSubmissionsRowsAction()
 
             setRows(nextRows)
 
@@ -174,77 +173,77 @@ export function SubmissionsList(props: SubmissionsListProps) {
         () => [
             ...(showStudentEmail
                 ? [
-                    {
-                        field: 'studentEmail',
-                        headerName: 'Student',
-                        ...(evenControllerColumns ? { flex: 1, minWidth: 160 } : { width: 220 }),
-                        sortable: true,
-                        filter: showToolbar,
-                        cellRenderer: (params: { data: SubmissionRow }) =>
-                            params.data.studentEmail ? (
-                                <EmailAddressText email={params.data.studentEmail} className="text-sm" />
-                            ) : null,
-                        valueGetter: (params: { data: SubmissionRow }) => params.data.studentEmail ?? '',
-                    },
-                ]
+                      {
+                          field: 'studentEmail',
+                          headerName: 'Student',
+                          ...(evenControllerColumns ? { flex: 1, minWidth: 160 } : { width: 220 }),
+                          sortable: true,
+                          filter: showToolbar,
+                          cellRenderer: (params: { data: SubmissionRow }) =>
+                              params.data.studentEmail ? (
+                                  <EmailAddressText email={params.data.studentEmail} className="text-sm" />
+                              ) : null,
+                          valueGetter: (params: { data: SubmissionRow }) => params.data.studentEmail ?? '',
+                      },
+                  ]
                 : []),
             variant === 'problem'
                 ? {
-                    field: 'language_id',
-                    headerName: 'Language',
-                    width: 120,
-                    sortable: true,
-                    filter: showToolbar,
-                    hide: !columnVisibility.language_id,
-                    cellRenderer: (params: { data: ProblemSubmissionRow }) => (
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Link
-                                    href={params.data.languageHref}
-                                    className="text-sm hover:text-primary hover:underline"
-                                >
-                                    {params.data.language_id}
-                                </Link>
-                            </TooltipTrigger>
-                            <TooltipContent side="top">{params.data.languageTitle}</TooltipContent>
-                        </Tooltip>
-                    ),
-                    valueGetter: (params: { data: ProblemSubmissionRow }) => params.data.language_id,
-                }
+                      field: 'language_id',
+                      headerName: 'Language',
+                      width: 120,
+                      sortable: true,
+                      filter: showToolbar,
+                      hide: !columnVisibility.language_id,
+                      cellRenderer: (params: { data: ProblemSubmissionRow }) => (
+                          <Tooltip>
+                              <TooltipTrigger asChild>
+                                  <Link
+                                      href={params.data.languageHref}
+                                      className="text-sm hover:text-primary hover:underline"
+                                  >
+                                      {params.data.language_id}
+                                  </Link>
+                              </TooltipTrigger>
+                              <TooltipContent side="top">{params.data.languageTitle}</TooltipContent>
+                          </Tooltip>
+                      ),
+                      valueGetter: (params: { data: ProblemSubmissionRow }) => params.data.language_id,
+                  }
                 : {
-                    field: 'problem_id',
-                    headerName: 'Problem',
-                    ...(liveSingleStudentTable
-                        ? { flex: 1, minWidth: 100 }
-                        : narrowProblemColumn
-                          ? { width: 120 }
-                          : { width: 130 }),
-                    sortable: true,
-                    filter: showToolbar,
-                    hide: !columnVisibility.problem_id,
-                    cellStyle: { display: 'flex', alignItems: 'center' },
-                    cellRenderer: (params: { data: SubmissionRow }) => (
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Link
-                                    href={params.data.problemHref}
-                                    className="inline-flex min-w-0 items-center gap-1.5 text-sm hover:text-primary hover:underline"
-                                >
-                                    {params.data.iconUrl ? (
-                                        <ProblemIconImage
-                                            iconUrl={params.data.iconUrl}
-                                            size="2xs"
-                                            className="shrink-0"
-                                        />
-                                    ) : null}
-                                    <ProblemIdLabel problemId={params.data.problem_id} />
-                                </Link>
-                            </TooltipTrigger>
-                            <TooltipContent side="top">{params.data.problemTitle}</TooltipContent>
-                        </Tooltip>
-                    ),
-                    valueGetter: (params: { data: SubmissionRow }) => params.data.problem_id,
-                },
+                      field: 'problem_id',
+                      headerName: 'Problem',
+                      ...(liveSingleStudentTable
+                          ? { flex: 1, minWidth: 100 }
+                          : narrowProblemColumn
+                            ? { width: 120 }
+                            : { width: 130 }),
+                      sortable: true,
+                      filter: showToolbar,
+                      hide: !columnVisibility.problem_id,
+                      cellStyle: { display: 'flex', alignItems: 'center' },
+                      cellRenderer: (params: { data: SubmissionRow }) => (
+                          <Tooltip>
+                              <TooltipTrigger asChild>
+                                  <Link
+                                      href={params.data.problemHref}
+                                      className="inline-flex min-w-0 items-center gap-1.5 text-sm hover:text-primary hover:underline"
+                                  >
+                                      {params.data.iconUrl ? (
+                                          <ProblemIconImage
+                                              iconUrl={params.data.iconUrl}
+                                              size="2xs"
+                                              className="shrink-0"
+                                          />
+                                      ) : null}
+                                      <ProblemIdLabel problemId={params.data.problem_id} />
+                                  </Link>
+                              </TooltipTrigger>
+                              <TooltipContent side="top">{params.data.problemTitle}</TooltipContent>
+                          </Tooltip>
+                      ),
+                      valueGetter: (params: { data: SubmissionRow }) => params.data.problem_id,
+                  },
             {
                 field: 'submission_id',
                 headerName: evenControllerColumns || liveSingleStudentTable ? 'Sub' : 'Submission',
@@ -253,10 +252,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 filter: showToolbar,
                 hide: !columnVisibility.submission_id,
                 cellRenderer: (params: { data: SubmissionRow }) => (
-                    <Link
-                        href={params.data.submissionHref}
-                        className="text-sm hover:text-primary hover:underline"
-                    >
+                    <Link href={params.data.submissionHref} className="text-sm hover:text-primary hover:underline">
                         {params.data.submission_id}
                     </Link>
                 ),
@@ -279,9 +275,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                                     <span
                                         aria-hidden
                                         className={
-                                            params.data.verdict === 'Pending'
-                                                ? 'shrink-0 animate-pulse'
-                                                : 'shrink-0'
+                                            params.data.verdict === 'Pending' ? 'shrink-0 animate-pulse' : 'shrink-0'
                                         }
                                     >
                                         {params.data.verdictEmoji}
@@ -329,9 +323,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'time_inMs',
                 headerName: 'Time',
-                ...(evenControllerColumns || liveSingleStudentTable
-                    ? { flex: 1, minWidth: 132 }
-                    : { width: 180 }),
+                ...(evenControllerColumns || liveSingleStudentTable ? { flex: 1, minWidth: 132 } : { width: 180 }),
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.time_inMs,
@@ -348,20 +340,20 @@ export function SubmissionsList(props: SubmissionsListProps) {
             },
             ...(showAnnotationColumn
                 ? [
-                    {
-                        field: 'annotation',
-                        headerName: 'Annotation',
-                        flex: 1,
-                        sortable: true,
-                        filter: true,
-                        hide: !columnVisibility.annotation,
-                        cellRenderer: (params: { data: SubmissionRow }) =>
-                            params.data.annotation ? (
-                                <span className="text-muted-foreground">{params.data.annotation}</span>
-                            ) : null,
-                        valueGetter: (params: { data: SubmissionRow }) => params.data.annotation ?? '',
-                    },
-                ]
+                      {
+                          field: 'annotation',
+                          headerName: 'Annotation',
+                          flex: 1,
+                          sortable: true,
+                          filter: true,
+                          hide: !columnVisibility.annotation,
+                          cellRenderer: (params: { data: SubmissionRow }) =>
+                              params.data.annotation ? (
+                                  <span className="text-muted-foreground">{params.data.annotation}</span>
+                              ) : null,
+                          valueGetter: (params: { data: SubmissionRow }) => params.data.annotation ?? '',
+                      },
+                  ]
                 : []),
         ],
         [
@@ -409,9 +401,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
     if (rows.length === 0) {
         const description =
             emptyMessage ??
-            (variant === 'problem'
-                ? 'You have not submitted any solution to this problem yet.'
-                : 'No submissions yet.')
+            (variant === 'problem' ? 'You have not submitted any solution to this problem yet.' : 'No submissions yet.')
         if (!showToolbar) {
             return <p className="px-4 py-8 text-center text-sm text-muted-foreground">{description}</p>
         }
@@ -440,9 +430,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             }
             return <JutgeIllustratedEmptyState title="No submissions" description={description} />
         }
-        return (
-            <p className="w-full border p-12 text-sm text-muted-foreground text-center">{description}</p>
-        )
+        return <p className="w-full border p-12 text-sm text-muted-foreground text-center">{description}</p>
     }
 
     return (

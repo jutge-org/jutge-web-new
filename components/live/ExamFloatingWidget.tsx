@@ -165,9 +165,7 @@ function ExamFloatingWidgetRanking({ active }: { active: boolean }) {
                             <td className="w-8 shrink-0 py-1.5 pl-1 pr-1 text-right align-middle tabular-nums text-muted-foreground">
                                 {row.position ?? '⏺'}
                             </td>
-                            <td className="max-w-0 truncate py-1.5 pr-2 align-middle font-medium">
-                                {row.name}
-                            </td>
+                            <td className="max-w-0 truncate py-1.5 pr-2 align-middle font-medium">{row.name}</td>
                             <td className="shrink-0 py-1.5 pr-1 text-right align-middle tabular-nums whitespace-nowrap">
                                 <span className="inline-flex items-center justify-end gap-1">
                                     <span className="font-semibold">{row.score}</span>
@@ -236,7 +234,11 @@ function ExamFloatingWidgetSubmissions({
                                         <TooltipTrigger asChild>
                                             <span className="flex min-w-0 items-center gap-1.5">
                                                 {row.iconUrl ? (
-                                                    <ProblemIconImage iconUrl={row.iconUrl} size="xs" className="shrink-0" />
+                                                    <ProblemIconImage
+                                                        iconUrl={row.iconUrl}
+                                                        size="xs"
+                                                        className="shrink-0"
+                                                    />
                                                 ) : (
                                                     <span className="inline-block size-4 shrink-0" aria-hidden />
                                                 )}
@@ -655,12 +657,7 @@ export function ExamFloatingWidget({ className }: { className?: string }) {
     } else if (tab === 'documents') {
         panel = <ExamFloatingWidgetDocuments documents={session.exam.documents} />
     } else if (tab === 'submissions') {
-        panel = (
-            <ExamFloatingWidgetSubmissions
-                submissions={session.submissions}
-                examProblems={session.exam.problems}
-            />
-        )
+        panel = <ExamFloatingWidgetSubmissions submissions={session.submissions} examProblems={session.exam.problems} />
     } else {
         panel = (
             <ExamTimerCard

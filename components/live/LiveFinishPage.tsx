@@ -40,12 +40,10 @@ export function LiveFinishPage() {
                     if (!confirmed) return
                     setPending(true)
                     setError(null)
-                    void session
-                        .finishExamAndSignOut()
-                        .catch((finishError: unknown) => {
-                            setError(liveErrorMessage(finishError, 'Could not finish the exam.'))
-                            setPending(false)
-                        })
+                    void session.finishExamAndSignOut().catch((finishError: unknown) => {
+                        setError(liveErrorMessage(finishError, 'Could not finish the exam.'))
+                        setPending(false)
+                    })
                 }}
             >
                 <label className="flex items-center gap-2 text-sm">

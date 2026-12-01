@@ -37,7 +37,7 @@ const relatedSites = [
     },
     {
         title: 'Games',
-        description: "🆕 Battles of brains and code",
+        description: '🆕 Battles of brains and code',
         href: 'https://games.jutge.org',
         imageSrc: '/news/games.webp',
     },

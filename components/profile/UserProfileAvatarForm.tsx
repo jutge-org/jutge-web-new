@@ -211,6 +211,6 @@ export function UserProfileAvatarForm({ avatarDataUrl }: UserProfileAvatarFormPr
                     </dl>
                 </form>
             </section>
-        </div >
+        </div>
     )
 }

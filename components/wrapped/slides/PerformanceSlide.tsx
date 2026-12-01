@@ -88,9 +88,7 @@ export function PerformanceSlide({ insights }: PerformanceSlideProps) {
                         <p className="mt-2 text-lg font-semibold leading-snug">
                             {heroHeadline(personalized.heroMoment)}
                         </p>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            {personalized.heroMoment.detail}
-                        </p>
+                        <p className="mt-2 text-sm text-muted-foreground">{personalized.heroMoment.detail}</p>
                         <Link
                             href={`/problems/${personalized.heroMoment.problemId}`}
                             className="mt-3 inline-block text-sm text-primary hover:underline"

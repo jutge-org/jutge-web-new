@@ -61,12 +61,7 @@ export function SupervisionProblemNav({
             return { showSolutionsTab: false, showTestcasesTab: false }
         }
 
-        return computeProblemInstructorNavTabs(
-            isAdministrator,
-            isInstructorOwner,
-            shared_solutions,
-            shared_testcases,
-        )
+        return computeProblemInstructorNavTabs(isAdministrator, isInstructorOwner, shared_solutions, shared_testcases)
     }, [driverId, isAdministrator, isInstructorOwner, problem_nm, shared_solutions, shared_testcases])
 
     const items = useMemo((): readonly SubNavItem[] => {

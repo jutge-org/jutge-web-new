@@ -6,10 +6,7 @@ import {
     fetchInstructorExamStatistics,
     fetchMiscHexColors,
 } from '@/lib/instructor/client'
-import {
-    fetchLiveExamStatisticsViewData,
-    type LiveExamStatisticsViewSource,
-} from '@/lib/data/liveExamStatisticsView'
+import { fetchLiveExamStatisticsViewData, type LiveExamStatisticsViewSource } from '@/lib/data/liveExamStatisticsView'
 import SimpleSpinner from '@/components/administrator/SimpleSpinner'
 import { Warning } from '@/components/instructor/Warning'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'

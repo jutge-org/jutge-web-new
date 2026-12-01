@@ -49,9 +49,7 @@ export function HomeRecentCollectibleCards() {
 
     return (
         <>
-            <Card
-                className={cn('rounded-2xl', dashboardHomeWidgetShellClass('border-t-rose-500', cardAccentsEnabled))}
-            >
+            <Card className={cn('rounded-2xl', dashboardHomeWidgetShellClass('border-t-rose-500', cardAccentsEnabled))}>
                 <CardHeader className="p-0">
                     <Link
                         href="/collectible-cards"

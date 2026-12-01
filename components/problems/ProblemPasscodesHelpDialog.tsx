@@ -54,16 +54,15 @@ export function ProblemPasscodesHelpDialog() {
                     <HelpSection title="What are problem passcodes?">
                         <p>
                             Some problems are protected by a passcode. Without one, the problem is visible to everyone.
-                            With one, it is visible only to users who have the correct passcode stored on their
-                            account.
+                            With one, it is visible only to users who have the correct passcode stored on their account.
                         </p>
                     </HelpSection>
 
                     <HelpSection title="What can you do here?">
                         <ul className="list-disc space-y-1.5 pl-5">
                             <li>
-                                <strong className="font-medium text-foreground">Add</strong> a passcode with the
-                                problem id you were given, such as{' '}
+                                <strong className="font-medium text-foreground">Add</strong> a passcode with the problem
+                                id you were given, such as{' '}
                                 <strong className="font-medium text-foreground">P12345</strong>. The passcode is checked
                                 against the problem and stored only if it matches.
                             </li>
@@ -76,7 +75,8 @@ export function ProblemPasscodesHelpDialog() {
                                 can add it again later if you still have it.
                             </li>
                             <li>
-                                <strong className="font-medium text-foreground">Search</strong> by problem id, title, or author.
+                                <strong className="font-medium text-foreground">Search</strong> by problem id, title, or
+                                author.
                             </li>
                         </ul>
                     </HelpSection>

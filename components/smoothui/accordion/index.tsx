@@ -90,7 +90,11 @@ const AccordionItem = ({ className, ...props }: AccordionItemProps) => (
 )
 
 const AccordionHeader = ({ className, ...props }: AccordionHeaderProps) => (
-    <AccordionPrimitive.Header className={cn('m-0 flex w-full min-w-0', className)} data-slot="accordion-header" {...props} />
+    <AccordionPrimitive.Header
+        className={cn('m-0 flex w-full min-w-0', className)}
+        data-slot="accordion-header"
+        {...props}
+    />
 )
 
 const AccordionTrigger = ({ className, children, hideChevron = false, ...props }: AccordionTriggerProps) => {

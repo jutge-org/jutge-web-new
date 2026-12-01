@@ -27,10 +27,7 @@ import {
     supervisionSolutionViewHref,
 } from '@/lib/supervision'
 
-type SolutionsLoadState =
-    | { status: 'loading' }
-    | { status: 'not_shared' }
-    | { status: 'ready'; proglangs: string[] }
+type SolutionsLoadState = { status: 'loading' } | { status: 'not_shared' } | { status: 'ready'; proglangs: string[] }
 
 export default function SupervisionProblemSolutionsPage() {
     return (
@@ -177,7 +174,14 @@ function SupervisionProblemSolutionsPageContent() {
                     </div>
                 </ProblemDetail>
             ) : shellLoading ? (
-                <ProblemDetail loading pageKey={key} showNav={false} showStatement={false} showTestcases={false} overlapHeader={false}>
+                <ProblemDetail
+                    loading
+                    pageKey={key}
+                    showNav={false}
+                    showStatement={false}
+                    showTestcases={false}
+                    overlapHeader={false}
+                >
                     <div className="flex flex-col gap-6">
                         <SupervisionProblemNav {...navProps} />
                         <ProblemSolutions loading />

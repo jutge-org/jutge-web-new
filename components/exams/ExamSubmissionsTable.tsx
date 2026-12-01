@@ -76,11 +76,7 @@ export function ExamSubmissionsTable({ submissions, showAnnotationColumn = true 
                                 className="inline-flex min-w-0 items-center gap-1.5 text-sm hover:text-primary hover:underline"
                             >
                                 {params.data.iconUrl ? (
-                                    <ProblemIconImage
-                                        iconUrl={params.data.iconUrl}
-                                        size="2xs"
-                                        className="shrink-0"
-                                    />
+                                    <ProblemIconImage iconUrl={params.data.iconUrl} size="2xs" className="shrink-0" />
                                 ) : null}
                                 <ProblemIdLabel problemId={params.data.problem_id} />
                             </Link>

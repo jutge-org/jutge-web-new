@@ -20,11 +20,7 @@ function DialogMotionShell({ children }: { children: ReactNode }) {
     )
 }
 
-export function SmoothDialogContent({
-    children,
-    className,
-    ...props
-}: ComponentProps<typeof DialogContent>) {
+export function SmoothDialogContent({ children, className, ...props }: ComponentProps<typeof DialogContent>) {
     return (
         <DialogContent className={cn('origin-top', className)} {...props}>
             <DialogMotionShell>{children}</DialogMotionShell>

@@ -30,10 +30,7 @@ export type WrappedLoadResult =
  * Load all raw wrapped data for a period and derive insights.
  * Uses the live Jutge API via the shared browser client.
  */
-export async function fetchWrappedData(
-    client: JutgeApiClient,
-    period: WrappedPeriod,
-): Promise<WrappedLoadResult> {
+export async function fetchWrappedData(client: JutgeApiClient, period: WrappedPeriod): Promise<WrappedLoadResult> {
     if (!isAllTimePeriod(period) && !isValidBoundedPeriod(period)) {
         return {
             status: 'error',
@@ -43,25 +40,17 @@ export async function fetchWrappedData(
     }
 
     try {
-        const [
-            profile,
-            avatarUrl,
-            tables,
-            hexColors,
-            homepageStats,
-            level,
-            absoluteRanking,
-            briefAwards,
-        ] = await Promise.all([
-            client.student.profile.get(),
-            fetchStudentAvatarDataUrl(client),
-            client.tables.get(),
-            client.misc.getHexColors(),
-            client.misc.getHomepageStats(),
-            client.student.dashboard.getLevel(),
-            client.student.dashboard.getAbsoluteRanking(),
-            client.student.awards.getAll(),
-        ])
+        const [profile, avatarUrl, tables, hexColors, homepageStats, level, absoluteRanking, briefAwards] =
+            await Promise.all([
+                client.student.profile.get(),
+                fetchStudentAvatarDataUrl(client),
+                client.tables.get(),
+                client.misc.getHexColors(),
+                client.misc.getHomepageStats(),
+                client.student.dashboard.getLevel(),
+                client.student.dashboard.getAbsoluteRanking(),
+                client.student.awards.getAll(),
+            ])
 
         const awards = await fetchFullAwards(client, briefAwards)
 
@@ -80,10 +69,7 @@ export async function fetchWrappedData(
             if (filtered.length === 0) {
                 return {
                     status: 'error',
-                    message:
-                        allSubmissions.length === 0
-                            ? liveLoadFailureMessage(0)
-                            : emptyRangeMessage(period),
+                    message: allSubmissions.length === 0 ? liveLoadFailureMessage(0) : emptyRangeMessage(period),
                     kind: allSubmissions.length === 0 ? 'unknown' : 'empty_range',
                 }
             }

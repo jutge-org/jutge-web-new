@@ -61,9 +61,7 @@ function highlightCopy(item: RankingHighlight): { label: string; headline: strin
 export function RankingSlide({ insights }: RankingSlideProps) {
     const { rank, personalized, rankingHighlights, courseArc, weekday, verdicts } = insights
 
-    const highlightItems = rankingHighlights.items.filter(
-        (item) => item.kind !== 'first_attempt',
-    )
+    const highlightItems = rankingHighlights.items.filter((item) => item.kind !== 'first_attempt')
 
     return (
         <StoryLayout
@@ -95,9 +93,7 @@ export function RankingSlide({ insights }: RankingSlideProps) {
                         </div>
                         <div>
                             <dt className="text-xs text-muted-foreground">{t('slides.ranking.platformSubs')}</dt>
-                            <dd className="font-semibold tabular-nums">
-                                {rank.platformUserCount.toLocaleString()}
-                            </dd>
+                            <dd className="font-semibold tabular-nums">{rank.platformUserCount.toLocaleString()}</dd>
                         </div>
                     </dl>
                 </PanelCard>

@@ -50,24 +50,24 @@ export function CompactClock({ size = 160, className }: CompactClockProps) {
             {!now ? (
                 <PageSpinner />
             ) : (
-            <ReactClock
-                className="analog-clock"
-                value={now}
-                size={size}
-                renderSecondHand
-                hourHandLength={60}
-                hourHandOppositeLength={20}
-                hourHandWidth={8}
-                hourMarksLength={20}
-                hourMarksWidth={8}
-                minuteHandLength={90}
-                minuteHandOppositeLength={20}
-                minuteHandWidth={6}
-                minuteMarksWidth={3}
-                secondHandLength={88}
-                secondHandOppositeLength={25}
-                secondHandWidth={4}
-            />
+                <ReactClock
+                    className="analog-clock"
+                    value={now}
+                    size={size}
+                    renderSecondHand
+                    hourHandLength={60}
+                    hourHandOppositeLength={20}
+                    hourHandWidth={8}
+                    hourMarksLength={20}
+                    hourMarksWidth={8}
+                    minuteHandLength={90}
+                    minuteHandOppositeLength={20}
+                    minuteHandWidth={6}
+                    minuteMarksWidth={3}
+                    secondHandLength={88}
+                    secondHandOppositeLength={25}
+                    secondHandWidth={4}
+                />
             )}
         </div>
     )

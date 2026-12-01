@@ -86,10 +86,7 @@ export function LiveRankingToolbar({
                             disabled={refreshing}
                             aria-label="Refresh ranking"
                         >
-                            <RefreshCwIcon
-                                className={cn('size-4', refreshing && 'animate-spin')}
-                                aria-hidden
-                            />
+                            <RefreshCwIcon className={cn('size-4', refreshing && 'animate-spin')} aria-hidden />
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="top">Refresh ranking</TooltipContent>

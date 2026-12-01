@@ -33,9 +33,7 @@
     --second-hand-ring-size: 21px;
     --second-hand-ring-stroke: 5px;
     /* Mask only the hollow center; stem stays continuous under the ring stroke. */
-    --second-hand-ring-gap: calc(
-        (var(--second-hand-ring-size) - 2 * var(--second-hand-ring-stroke)) / 2 + 0.5px
-    );
+    --second-hand-ring-gap: calc((var(--second-hand-ring-size) - 2 * var(--second-hand-ring-stroke)) / 2 + 0.5px);
 }
 
 .analog-clock .react-clock__second-hand__body {

@@ -3,11 +3,7 @@ import Link from 'next/link'
 import { VerdictLink } from '@/components/documentation/ReferenceLink'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import {
-    buildSubmissionTestcaseHref,
-    getSubmissionTestcaseType,
-    sortSubmissionAnalysisRows,
-} from '@/lib/submissions'
+import { buildSubmissionTestcaseHref, getSubmissionTestcaseType, sortSubmissionAnalysisRows } from '@/lib/submissions'
 import type { SubmissionAnalysisRow } from '@/lib/data/submissions'
 
 type SubmissionAnalysisCardProps = {

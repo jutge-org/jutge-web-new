@@ -162,13 +162,7 @@ function RoleButtons({ user }: { user: SessionUser | null }) {
 
 function RoleButton({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
     return (
-        <SmoothButton
-            asChild
-            color="blue"
-            variant="candy"
-            size="xs"
-            className="w-32 font-semibold"
-        >
+        <SmoothButton asChild color="blue" variant="candy" size="xs" className="w-32 font-semibold">
             <Link href={href}>
                 {children}
                 {label}

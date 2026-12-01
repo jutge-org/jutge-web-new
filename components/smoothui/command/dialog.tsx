@@ -1,12 +1,7 @@
 'use client'
 
 import { SmoothDialogContent } from '@/components/smoothui/dialog/animated-content'
-import {
-    Dialog,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import type { ComponentProps } from 'react'
 

@@ -106,10 +106,7 @@ export function LiveRankingDisplay({
 
             const deltaMs = time - lastTime
             lastTime = time
-            el.scrollTop = Math.min(
-                maxScroll,
-                el.scrollTop + (LIVE_RANKING_AUTOSCROLL_PX_PER_SECOND * deltaMs) / 1000,
-            )
+            el.scrollTop = Math.min(maxScroll, el.scrollTop + (LIVE_RANKING_AUTOSCROLL_PX_PER_SECOND * deltaMs) / 1000)
 
             if (el.scrollTop >= maxScroll - 1) {
                 pausingAtEnd = true
@@ -221,11 +218,7 @@ export function LiveRankingDisplay({
                                         aria-label="Home"
                                     >
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
-                                            src="/logos/jutge.svg"
-                                            alt=""
-                                            className="h-6 w-auto dark:invert"
-                                        />
+                                        <img src="/logos/jutge.svg" alt="" className="h-6 w-auto dark:invert" />
                                     </Link>
                                 </TooltipTrigger>
                                 <TooltipContent>Home</TooltipContent>

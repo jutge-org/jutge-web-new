@@ -700,7 +700,10 @@ html[data-reduced-motion='reduce'] *::after {
 }
 
 /* Dropdown items (dark only): SmoothButton `variant="candy" color="blue"` on keyboard/mouse highlight. */
-.dark [data-slot='dropdown-menu-item']:is(:focus, [data-highlighted]):not([data-disabled]):not([data-variant='destructive']),
+.dark
+    [data-slot='dropdown-menu-item']:is(:focus, [data-highlighted]):not([data-disabled]):not(
+        [data-variant='destructive']
+    ),
 .dark [data-slot='dropdown-menu-checkbox-item']:is(:focus, [data-highlighted]):not([data-disabled]),
 .dark [data-slot='dropdown-menu-radio-item']:is(:focus, [data-highlighted]):not([data-disabled]),
 .dark [data-slot='dropdown-menu-sub-trigger']:is(:focus, [data-highlighted], [data-state='open']):not([data-disabled]) {
@@ -716,7 +719,9 @@ html[data-reduced-motion='reduce'] *::after {
 }
 
 .dark
-    [data-slot='dropdown-menu-item']:is(:focus, [data-highlighted]):not([data-disabled]):not([data-variant='destructive'])
+    [data-slot='dropdown-menu-item']:is(:focus, [data-highlighted]):not([data-disabled]):not(
+        [data-variant='destructive']
+    )
     :is(svg, [data-slot='dropdown-menu-shortcut']),
 .dark
     [data-slot='dropdown-menu-checkbox-item']:is(:focus, [data-highlighted]):not([data-disabled])
@@ -731,14 +736,12 @@ html[data-reduced-motion='reduce'] *::after {
 }
 
 .dark
-    [data-slot='dropdown-menu-item']:is(:focus, [data-highlighted]):not([data-disabled]):not([data-variant='destructive'])
+    [data-slot='dropdown-menu-item']:is(:focus, [data-highlighted]):not([data-disabled]):not(
+        [data-variant='destructive']
+    )
     svg,
-.dark
-    [data-slot='dropdown-menu-checkbox-item']:is(:focus, [data-highlighted]):not([data-disabled])
-    svg,
-.dark
-    [data-slot='dropdown-menu-radio-item']:is(:focus, [data-highlighted]):not([data-disabled])
-    svg,
+.dark [data-slot='dropdown-menu-checkbox-item']:is(:focus, [data-highlighted]):not([data-disabled]) svg,
+.dark [data-slot='dropdown-menu-radio-item']:is(:focus, [data-highlighted]):not([data-disabled]) svg,
 .dark
     [data-slot='dropdown-menu-sub-trigger']:is(:focus, [data-highlighted], [data-state='open']):not([data-disabled])
     svg {
@@ -746,7 +749,9 @@ html[data-reduced-motion='reduce'] *::after {
 }
 
 .dark
-    [data-slot='dropdown-menu-item']:is(:focus, [data-highlighted]):not([data-disabled]):not([data-variant='destructive'])
+    [data-slot='dropdown-menu-item']:is(:focus, [data-highlighted]):not([data-disabled]):not(
+        [data-variant='destructive']
+    )
     [data-slot='dropdown-menu-shortcut'],
 .dark
     [data-slot='dropdown-menu-checkbox-item']:is(:focus, [data-highlighted]):not([data-disabled])

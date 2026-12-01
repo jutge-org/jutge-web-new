@@ -100,8 +100,7 @@ export function ExamProblemsView({ profile }: ExamProblemsViewProps) {
                 sortable: false,
                 rowDrag: true,
                 cellRenderer: (p: { data: InstructorExamProblem }) => {
-                    const abstractProblems =
-                        allAbstractProblems !== null ? allAbstractProblems : usedAbstractProblems!
+                    const abstractProblems = allAbstractProblems !== null ? allAbstractProblems : usedAbstractProblems!
                     return (
                         <ProblemNmLink
                             problem_nm={p.data.problem_nm}
@@ -312,23 +311,54 @@ export function ExamProblemsView({ profile }: ExamProblemsViewProps) {
                     <ClipboardPasteIcon /> Paste problems
                 </Button>
                 <div className="grow" />
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={add} title="Add a problem">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={add}
+                    title="Add a problem"
+                >
                     <PlusCircleIcon /> Add
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={edit} title="Edit selected problem">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={edit}
+                    title="Edit selected problem"
+                >
                     <EditIcon /> Edit
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={remove} title="Remove all selected problems">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={remove}
+                    title="Remove all selected problems"
+                >
                     <CircleMinusIcon /> Remove
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs"
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
                     className="w-28 justify-start"
                     onClick={decorate}
                     title="Add captions, wieghts and icons to all problems"
                 >
                     <PaintbrushIcon /> Decorate
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={save} title="Save problems of the exam">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={save}
+                    title="Save problems of the exam"
+                >
                     <SaveIcon className={changes ? 'animate-pulse' : ''} />
                     Save
                 </SmoothButton>

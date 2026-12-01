@@ -16,9 +16,7 @@ export function HomeAdmin() {
     const cardAccentsEnabled = useDashboardCardAccentsEnabled()
 
     return (
-        <Card
-            className={cn('rounded-2xl', dashboardHomeWidgetShellClass('border-t-amber-500', cardAccentsEnabled))}
-        >
+        <Card className={cn('rounded-2xl', dashboardHomeWidgetShellClass('border-t-amber-500', cardAccentsEnabled))}>
             <CardHeader className="p-0">
                 <Link
                     href="/administrator"

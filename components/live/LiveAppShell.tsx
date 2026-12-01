@@ -41,10 +41,7 @@ function LiveAppShellInner({ children }: { children: ReactNode }) {
         <RootShell
             header={
                 <header
-                    className={cn(
-                        'sticky top-0 z-50 border-b border-border',
-                        supervisionChrome ?? 'bg-background',
-                    )}
+                    className={cn('sticky top-0 z-50 border-b border-border', supervisionChrome ?? 'bg-background')}
                 >
                     <LayoutWidthContainer className="flex h-11 items-center justify-between gap-4 px-4 sm:px-6">
                         <LiveBreadcrumbsInLayout />
@@ -73,11 +70,11 @@ function LiveAppShellInner({ children }: { children: ReactNode }) {
                     </LayoutWidthContainer>
                     <SubNavInLayout />
                 </header>
-                }
-                footer={<AppFooter className={supervisionChrome} />}
-            >
-                {children}
-            </RootShell>
+            }
+            footer={<AppFooter className={supervisionChrome} />}
+        >
+            {children}
+        </RootShell>
     )
 }
 

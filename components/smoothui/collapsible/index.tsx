@@ -1,21 +1,11 @@
 'use client'
 
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-} from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { SPRING_DEFAULT } from '@/components/smoothui/lib/animation'
 import { cn } from '@/lib/utils'
 import { ChevronDownIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import {
-    createContext,
-    useContext,
-    useState,
-    type ComponentProps,
-    type ReactNode,
-} from 'react'
+import { createContext, useContext, useState, type ComponentProps, type ReactNode } from 'react'
 
 type SmoothCollapsibleContextValue = {
     open: boolean
@@ -74,11 +64,7 @@ export function SmoothCollapsibleTrigger({
     )
 }
 
-export function SmoothCollapsibleContent({
-    children,
-    className,
-    ...props
-}: ComponentProps<typeof CollapsibleContent>) {
+export function SmoothCollapsibleContent({ children, className, ...props }: ComponentProps<typeof CollapsibleContent>) {
     const ctx = useContext(SmoothCollapsibleContext)
     const shouldReduceMotion = useReducedMotion()
     const open = ctx?.open ?? false

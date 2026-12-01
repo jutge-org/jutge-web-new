@@ -12,19 +12,12 @@ type LiveExamDocumentsGridProps = {
     cardLayout?: Extract<LiveExamListLayout, 'cards' | 'rows'>
 }
 
-export function LiveExamDocumentsGrid({
-    documents,
-    onError,
-    cardLayout = 'cards',
-}: LiveExamDocumentsGridProps) {
+export function LiveExamDocumentsGrid({ documents, onError, cardLayout = 'cards' }: LiveExamDocumentsGridProps) {
     const rows = cardLayout === 'rows'
 
     return (
         <ul
-            className={cn(
-                'grid list-none grid-cols-1 gap-4 p-0',
-                !rows && 'sm:grid-cols-2 lg:grid-cols-3',
-            )}
+            className={cn('grid list-none grid-cols-1 gap-4 p-0', !rows && 'sm:grid-cols-2 lg:grid-cols-3')}
             aria-label="Exam documents"
         >
             {documents.map((document) => (

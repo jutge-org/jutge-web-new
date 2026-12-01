@@ -67,13 +67,11 @@ export function UserProfilePasswordForm() {
                     <div className="grid gap-3 px-6 pt-8 sm:grid-cols-[10rem_1fr] sm:gap-4">
                         <div className="hidden sm:block" />
                         <div className="min-w-0 space-y-3 text-sm text-muted-foreground">
+                            <p>Enter your current password and choose a new one for your Jutge.org account.</p>
                             <p>
-                                Enter your current password and choose a new one for your Jutge.org account.
-                            </p>
-                            <p>
-                                <span className="font-bold text-foreground">Important:</span> Password must be at
-                                least 12 characters long and contain at least one uppercase letter, one lowercase
-                                letter, one digit, and one special character.
+                                <span className="font-bold text-foreground">Important:</span> Password must be at least
+                                12 characters long and contain at least one uppercase letter, one lowercase letter, one
+                                digit, and one special character.
                             </p>
                             <p>
                                 For your own security, choose a strong password and do not use the same password on

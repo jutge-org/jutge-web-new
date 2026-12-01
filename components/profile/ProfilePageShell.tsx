@@ -37,10 +37,7 @@ export function ProfilePageShell({
             <PageTitle
                 section={titleSection}
                 authenticated
-                description={
-                    titleDescription ??
-                    (liveBasic ? 'Your account details for this session.' : undefined)
-                }
+                description={titleDescription ?? (liveBasic ? 'Your account details for this session.' : undefined)}
                 hidden={titleHidden}
             />
             {liveBasic ? null : <ProfileNav activeTab={activeTab} />}

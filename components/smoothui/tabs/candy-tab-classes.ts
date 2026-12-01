@@ -1,8 +1,7 @@
 /** Border + ring from SmoothButton `variant="candy" color="blue"`. */
 export const candyBlueBorderClassName = 'border-[0.5px] border-blue-fg/25'
 
-export const candyBlueRingClassName =
-    'ring-1 ring-[color-mix(in_oklab,var(--color-foreground)_15%,var(--color-blue))]'
+export const candyBlueRingClassName = 'ring-1 ring-[color-mix(in_oklab,var(--color-foreground)_15%,var(--color-blue))]'
 
 /** Neutral surface: candy edge on hover (transparent ring at rest avoids layout shift). */
 export const candyEdgeHoverClassName =

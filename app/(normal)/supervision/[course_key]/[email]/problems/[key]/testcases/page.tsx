@@ -27,9 +27,7 @@ import {
 } from '@/lib/supervision'
 
 type TestcasesLoadState =
-    | { status: 'loading' }
-    | { status: 'not_shared' }
-    | { status: 'ready'; testcaseNames: string[] }
+    { status: 'loading' } | { status: 'not_shared' } | { status: 'ready'; testcaseNames: string[] }
 
 export default function SupervisionProblemTestcasesPage() {
     return (
@@ -169,7 +167,14 @@ function SupervisionProblemTestcasesPageContent() {
                     </div>
                 </ProblemDetail>
             ) : shellLoading ? (
-                <ProblemDetail loading pageKey={key} showNav={false} showStatement={false} showTestcases={false} overlapHeader={false}>
+                <ProblemDetail
+                    loading
+                    pageKey={key}
+                    showNav={false}
+                    showStatement={false}
+                    showTestcases={false}
+                    overlapHeader={false}
+                >
                     <div className="flex flex-col gap-6">
                         <SupervisionProblemNav {...navProps} />
                         <ProblemTestcases loading />

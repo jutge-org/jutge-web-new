@@ -35,8 +35,7 @@ const NAME_HELPER =
 const PARENT_EMAIL_HELPER =
     'If you are a minor under your jurisdiction, you need to provide the email of a parent or guardian.'
 
-const REGISTRATION_HELPER_FILLER =
-    'Please fill out the form to sign up for Jutge.org.'
+const REGISTRATION_HELPER_FILLER = 'Please fill out the form to sign up for Jutge.org.'
 
 const EMAIL_HELPER =
     'Use an email address you check regularly. We will send a confirmation message there and you will use it to sign in to Jutge.org.'
@@ -49,19 +48,10 @@ const COUNTRY_HELPER = 'Select the country where you live or study.'
 const POLICIES_HELPER =
     'You must read and accept the Terms of Service and the Honor Code before you can complete registration.'
 
-const CONFIRM_PASSWORD_HELPER =
-    'Enter the same password again. It must match the password field exactly.'
+const CONFIRM_PASSWORD_HELPER = 'Enter the same password again. It must match the password field exactly.'
 
 type RegistrationFieldHelper =
-    | 'email'
-    | 'name'
-    | 'birthYear'
-    | 'country'
-    | 'policies'
-    | 'parentEmail'
-    | 'password'
-    | 'confirmPassword'
-    | 'none'
+    'email' | 'name' | 'birthYear' | 'country' | 'policies' | 'parentEmail' | 'password' | 'confirmPassword' | 'none'
 
 function registrationHelperText(helper: RegistrationFieldHelper): string {
     switch (helper) {
@@ -235,9 +225,7 @@ export function RegistrationFormFields({
             }
 
             setErrorMessage(null)
-            toast.success(
-                `A confirmation email has been sent to ${result.email}. Welcome, ${loginResult.userName}.`,
-            )
+            toast.success(`A confirmation email has been sent to ${result.email}. Welcome, ${loginResult.userName}.`)
             router.push('/')
         } finally {
             setPending(false)
@@ -259,10 +247,7 @@ export function RegistrationFormFields({
                             <div className="hidden sm:block" aria-hidden />
                             <div className="flex flex-col gap-2">
                                 <h1 className="text-xl font-bold">Sign up</h1>
-                                <p
-                                    className="min-h-24 text-sm leading-snug text-muted-foreground"
-                                    aria-live="polite"
-                                >
+                                <p className="min-h-24 text-sm leading-snug text-muted-foreground" aria-live="polite">
                                     {registrationHelperText(activeHelper)}
                                 </p>
                             </div>
@@ -282,10 +267,7 @@ export function RegistrationFormFields({
                             />
                         </ProfileFormRow>
 
-                        <ProfileFormRow
-                            label="Full name"
-                            htmlFor="registration-name"
-                        >
+                        <ProfileFormRow label="Full name" htmlFor="registration-name">
                             <Input
                                 id="registration-name"
                                 name="name"
@@ -362,11 +344,7 @@ export function RegistrationFormFields({
                             </div>
                         </ProfileFormRow>
 
-
-                        <ProfileFormRow
-                            label="Guardian email"
-                            htmlFor="registration-parent-email"
-                        >
+                        <ProfileFormRow label="Guardian email" htmlFor="registration-parent-email">
                             <Input
                                 id="registration-parent-email"
                                 name="parent-email"

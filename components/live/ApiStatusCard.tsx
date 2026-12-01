@@ -37,9 +37,7 @@ async function probeApiConnection(apiBaseUrl: string, signal: AbortSignal): Prom
 
 export function ApiStatusCard({ className }: { className?: string }) {
     const [statusByName, setStatusByName] = useState<Record<string, ConnectionStatus>>(() =>
-        Object.fromEntries(
-            JUTGE_API_ENDPOINTS.map(({ baseUrl }) => [apiEndpointHostname(baseUrl), 'pending']),
-        ),
+        Object.fromEntries(JUTGE_API_ENDPOINTS.map(({ baseUrl }) => [apiEndpointHostname(baseUrl), 'pending'])),
     )
 
     useEffect(() => {
@@ -68,8 +66,7 @@ export function ApiStatusCard({ className }: { className?: string }) {
                         {JUTGE_API_ENDPOINTS.map(({ baseUrl }) => {
                             const name = apiEndpointHostname(baseUrl)
                             const status = statusByName[name] ?? 'pending'
-                            const indicator =
-                                status === 'ok' ? '🟢' : status === 'error' ? '🔴' : '⚪'
+                            const indicator = status === 'ok' ? '🟢' : status === 'error' ? '🔴' : '⚪'
                             const statusLabel =
                                 status === 'ok'
                                     ? 'Connection granted'

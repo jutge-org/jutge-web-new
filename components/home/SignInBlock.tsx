@@ -236,7 +236,6 @@ function SignUpPanel({ focusEmailKey }: { focusEmailKey: number }) {
     )
 }
 
-
 type SignInBlockProps = {
     activeTab: AccountTabId
     onActiveTabChange: (tab: AccountTabId) => void

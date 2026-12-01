@@ -17,9 +17,7 @@ function settingsStep(): StepItem {
     }
 }
 
-export function buildWrappedTimelineSteps(
-    slideIds: readonly SlideId[] = SLIDE_IDS,
-): StepItem[] {
+export function buildWrappedTimelineSteps(slideIds: readonly SlideId[] = SLIDE_IDS): StepItem[] {
     return [
         settingsStep(),
         ...slideIds.map((id, i) => ({

@@ -11,10 +11,7 @@ import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import { SubmissionsList } from '@/components/submissions/SubmissionsList'
-import {
-    fetchTutorExamLatestSubmissions,
-    TUTOR_EXAM_LATEST_SUBMISSIONS_DEFAULT_LIMIT,
-} from '@/lib/data/liveExam'
+import { fetchTutorExamLatestSubmissions, TUTOR_EXAM_LATEST_SUBMISSIONS_DEFAULT_LIMIT } from '@/lib/data/liveExam'
 import { fetchSubmissionsData } from '@/lib/data/submissions'
 import jutge from '@/lib/jutge'
 import { isLiveKind } from '@/lib/siteMode'
@@ -100,9 +97,7 @@ function LiveSubmissionsPageContent() {
             onRefreshPending={loadRows}
             emptyMessage={isTutor ? 'No exam submissions yet.' : undefined}
             showHelp={!isTutor}
-            tutorLatestLimit={
-                isTutor ? { limit: latestLimit, onLimitChange: setLatestLimit } : undefined
-            }
+            tutorLatestLimit={isTutor ? { limit: latestLimit, onLimitChange: setLatestLimit } : undefined}
             showAnnotationColumn={!isTutor}
             toolbarLeadingActions={toolbarLeadingActions}
         />

@@ -115,7 +115,9 @@ export function EmailsDialogDemo() {
 
     return (
         <>
-            <SmoothButton color="blue" variant="candy" size="xs" onClick={() => click()}>Click me!</SmoothButton>
+            <SmoothButton color="blue" variant="candy" size="xs" onClick={() => click()}>
+                Click me!
+            </SmoothButton>
             <EmailsDialogComponent />
         </>
     )

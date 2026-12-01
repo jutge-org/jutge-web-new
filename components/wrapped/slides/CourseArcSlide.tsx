@@ -27,18 +27,11 @@ export function CourseArcSlide({ insights }: CourseArcSlideProps) {
     )
 
     return (
-        <StoryLayout
-            eyebrow={t('slides.courseArc.eyebrow')}
-            title={courseArc.title}
-            subtitle={courseArc.subtitle}
-        >
+        <StoryLayout eyebrow={t('slides.courseArc.eyebrow')} title={courseArc.title} subtitle={courseArc.subtitle}>
             <AnimatedGroup preset="blur-slide" className="grid gap-4 lg:grid-cols-2">
                 <PanelCard title={t('slides.ranking.topLanguage')}>
                     {languageSlices.length > 0 ? (
-                        <ChartContainer
-                            config={languageConfig}
-                            className="mx-auto aspect-square max-h-72 w-full"
-                        >
+                        <ChartContainer config={languageConfig} className="mx-auto aspect-square max-h-72 w-full">
                             <PieChart>
                                 <ChartTooltip content={<ChartTooltipContent hideLabel />} />
                                 <Pie
@@ -62,10 +55,7 @@ export function CourseArcSlide({ insights }: CourseArcSlideProps) {
 
                 <PanelCard title="Compilers">
                     {compilerSlices.length > 0 ? (
-                        <ChartContainer
-                            config={compilerConfig}
-                            className="mx-auto aspect-square max-h-72 w-full"
-                        >
+                        <ChartContainer config={compilerConfig} className="mx-auto aspect-square max-h-72 w-full">
                             <PieChart>
                                 <ChartTooltip content={<ChartTooltipContent hideLabel />} />
                                 <Pie
@@ -87,8 +77,7 @@ export function CourseArcSlide({ insights }: CourseArcSlideProps) {
                     )}
                     {courseArc.courseCompilerShare > 0 ? (
                         <p className="mt-3 text-sm text-muted-foreground">
-                            Course compilers (P1++, PRO2, MakePRO2): {courseArc.courseCompilerShare}% of
-                            submissions
+                            Course compilers (P1++, PRO2, MakePRO2): {courseArc.courseCompilerShare}% of submissions
                         </p>
                     ) : null}
                 </PanelCard>

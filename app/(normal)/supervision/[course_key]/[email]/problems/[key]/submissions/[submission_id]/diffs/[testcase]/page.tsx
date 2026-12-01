@@ -9,7 +9,10 @@ import { ProblemWidgetCard } from '@/components/problems/ProblemWidgetCard'
 import { SubmissionSourceCodeCard } from '@/components/submissions/SubmissionSourceCodeCard'
 import { SubmissionTestcaseAnalysisCard } from '@/components/submissions/SubmissionTestcaseAnalysisCard'
 import { SupervisionPageShell } from '@/components/supervision/SupervisionPageShell'
-import { SupervisionProblemNav, supervisionProblemNavPropsFromDetail } from '@/components/supervision/SupervisionProblemNav'
+import {
+    SupervisionProblemNav,
+    supervisionProblemNavPropsFromDetail,
+} from '@/components/supervision/SupervisionProblemNav'
 import { useSupervisionPageMeta, supervisionContextWithMeta } from '@/hooks/use-supervision-page-meta'
 import { useSupervisionProblemShell } from '@/hooks/use-supervision-problem-shell'
 import { useSupervisionParams } from '@/hooks/use-supervision-params'

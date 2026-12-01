@@ -8,10 +8,7 @@ export function uniqueProblemIds(submissions: { problem_id: string }[]): string[
 }
 
 /** Returns a trimmed title when known and meaningfully different from the problem id. */
-export function resolveProblemTitle(
-    problemId: string,
-    titles: ProblemTitleMap | undefined,
-): string | null {
+export function resolveProblemTitle(problemId: string, titles: ProblemTitleMap | undefined): string | null {
     const title = titles?.[problemId]?.trim()
     if (!title || title === problemId) return null
     return title
@@ -21,10 +18,7 @@ export function resolveProblemTitle(
  * Batch-fetch human-readable titles for problem ids via abstract problems.
  * Falls back gracefully when a problem is missing.
  */
-export async function fetchProblemTitles(
-    client: JutgeApiClient,
-    problemIds: string[],
-): Promise<ProblemTitleMap> {
+export async function fetchProblemTitles(client: JutgeApiClient, problemIds: string[]): Promise<ProblemTitleMap> {
     const unique = uniqueProblemIds(problemIds.map((problem_id) => ({ problem_id })))
     if (unique.length === 0) return {}
 
@@ -32,9 +26,7 @@ export async function fetchProblemTitles(
         ...new Set(
             unique.map((problemId) => {
                 const parsed = parseProblemKey(problemId)
-                return parsed.kind === 'problem_id' || parsed.kind === 'problem_nm'
-                    ? parsed.problem_nm
-                    : problemId
+                return parsed.kind === 'problem_id' || parsed.kind === 'problem_nm' ? parsed.problem_nm : problemId
             }),
         ),
     ]
@@ -49,17 +41,12 @@ export async function fetchProblemTitles(
             const abstracts = await client.problems.getAbstractProblems(chunk.join(','))
             for (const problemId of unique) {
                 const parsed = parseProblemKey(problemId)
-                const nm =
-                    parsed.kind === 'problem_id' || parsed.kind === 'problem_nm'
-                        ? parsed.problem_nm
-                        : problemId
+                const nm = parsed.kind === 'problem_id' || parsed.kind === 'problem_nm' ? parsed.problem_nm : problemId
                 const abstract = abstracts[nm]
                 if (!abstract) continue
 
                 const preferred =
-                    (parsed.kind === 'problem_id'
-                        ? abstract.problems[problemId]
-                        : undefined) ??
+                    (parsed.kind === 'problem_id' ? abstract.problems[problemId] : undefined) ??
                     Object.values(abstract.problems).find((p) => p.problem_id === problemId) ??
                     Object.values(abstract.problems)[0]
 

@@ -27,10 +27,7 @@ export function VerdictSlide({ insights }: VerdictSlideProps) {
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
                 <PanelCard>
                     {verdicts.items.length > 0 ? (
-                        <ChartContainer
-                            config={chartConfig}
-                            className="mx-auto aspect-square max-h-80 w-full"
-                        >
+                        <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-80 w-full">
                             <PieChart>
                                 <ChartTooltip content={<ChartTooltipContent hideLabel />} />
                                 <Pie
@@ -53,13 +50,9 @@ export function VerdictSlide({ insights }: VerdictSlideProps) {
                 </PanelCard>
 
                 <PanelCard>
-                    <p className="text-4xl font-semibold tracking-tight tabular-nums">
-                        {verdicts.acRate}%
-                    </p>
+                    <p className="text-4xl font-semibold tracking-tight tabular-nums">{verdicts.acRate}%</p>
                     <p className="mt-1 text-sm text-muted-foreground">{t('slides.intro.acRate')}</p>
-                    <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-                        {verdicts.narrative}
-                    </p>
+                    <p className="mt-6 text-sm leading-relaxed text-muted-foreground">{verdicts.narrative}</p>
                     <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
                         <div>
                             <dt className="text-muted-foreground">{t('slides.ranking.acRuns')}</dt>

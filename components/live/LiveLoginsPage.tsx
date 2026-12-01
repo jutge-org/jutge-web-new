@@ -108,14 +108,12 @@ function LiveLoginsIpViewBar({
                     <SelectContent>
                         <SelectItem value="300">
                             <div className="flex flex-row items-center gap-2">
-                                <Clock3Icon className="h-4 w-4" aria-hidden />
-                                5 minutes
+                                <Clock3Icon className="h-4 w-4" aria-hidden />5 minutes
                             </div>
                         </SelectItem>
                         <SelectItem value="60">
                             <div className="flex flex-row items-center gap-2">
-                                <RabbitIcon className="h-4 w-4" aria-hidden />
-                                1 minute
+                                <RabbitIcon className="h-4 w-4" aria-hidden />1 minute
                             </div>
                         </SelectItem>
                         <SelectItem value="0">
@@ -138,10 +136,7 @@ function LiveLoginsIpViewBar({
                                 disabled={refreshing}
                                 aria-label="Refresh IPs"
                             >
-                                <RefreshCwIcon
-                                    className={cn('size-4', refreshing && 'animate-spin')}
-                                    aria-hidden
-                                />
+                                <RefreshCwIcon className={cn('size-4', refreshing && 'animate-spin')} aria-hidden />
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top">Refresh IPs</TooltipContent>
@@ -225,9 +220,7 @@ function LiveAllIpsStudentCard({ roster }: { roster: LiveRosterEntry }) {
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div className="flex min-w-0 flex-col gap-1.5">
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                            Login IPs
-                        </p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Login IPs</p>
                         <LiveParticipantIpList ips={roster.login_ips} />
                     </div>
                     <div className="flex min-w-0 flex-col gap-1.5">
@@ -259,10 +252,7 @@ export function LiveLoginsPage() {
         [multipleIpByEmail],
     )
 
-    const rosterWithIps = useMemo(
-        () => (roster ? roster.filter(liveRosterEntryHasIps) : null),
-        [roster],
-    )
+    const rosterWithIps = useMemo(() => (roster ? roster.filter(liveRosterEntryHasIps) : null), [roster])
 
     const multipleIpSummary = useMemo(() => {
         if (multipleIpRows === null || multipleIpRows.length === 0) return null

@@ -38,13 +38,7 @@ export type ExamRingLayout = {
 export function createExamRingLayout(size: number, stroke: number): ExamRingLayout {
     const radius = (size - stroke) / 2
     const center = size / 2
-    const trackPath = ringArcPath(
-        EXAM_RING_START_CLOCK_DEG,
-        EXAM_RING_END_CLOCK_DEG,
-        center,
-        center,
-        radius,
-    )
+    const trackPath = ringArcPath(EXAM_RING_START_CLOCK_DEG, EXAM_RING_END_CLOCK_DEG, center, center, radius)
     return { size, stroke, radius, center, trackPath }
 }
 

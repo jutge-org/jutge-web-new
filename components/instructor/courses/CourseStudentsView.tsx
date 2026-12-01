@@ -292,16 +292,44 @@ function CourseStudentsForm(props: CourseStudentProps) {
     return (
         <>
             <div className="mb-4 flex flex-row-reverse gap-2 items-center">
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={save} title="Save changes">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={save}
+                    title="Save changes"
+                >
                     <SaveIcon className={changes ? 'animate-pulse' : ''} /> Save
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={invite} title="Send invite to pending students">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={invite}
+                    title="Send invite to pending students"
+                >
                     <SendHorizonalIcon /> Invite
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={remove} title="Remove students">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={remove}
+                    title="Remove students"
+                >
                     <CircleMinusIcon /> Remove
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-28 justify-start" onClick={() => add()} title="Add students">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-28 justify-start"
+                    onClick={() => add()}
+                    title="Add students"
+                >
                     <PlusCircleIcon /> Add
                 </SmoothButton>
                 <div className="flex-grow" />

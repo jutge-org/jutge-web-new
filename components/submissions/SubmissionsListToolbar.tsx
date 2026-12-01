@@ -99,8 +99,7 @@ export function SubmissionsListToolbar({
         tutorLatestLimit?.limit === TUTOR_EXAM_LATEST_SUBMISSIONS_ALL_LIMIT
             ? 'All'
             : String(tutorLatestLimit?.limit ?? '')
-    const toggleableColumns =
-        variant === 'problem' ? PROBLEM_TOGGLEABLE_COLUMNS : DEFAULT_TOGGLEABLE_COLUMNS
+    const toggleableColumns = variant === 'problem' ? PROBLEM_TOGGLEABLE_COLUMNS : DEFAULT_TOGGLEABLE_COLUMNS
     const columns = showAnnotationColumn
         ? toggleableColumns
         : toggleableColumns.filter((field) => field !== 'annotation')

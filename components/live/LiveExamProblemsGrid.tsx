@@ -44,10 +44,7 @@ export function LiveExamProblemsGrid({
             <div
                 aria-busy="true"
                 aria-label="Loading problems"
-                className={cn(
-                    'grid min-h-64 grid-cols-1 gap-4',
-                    !rows && 'sm:grid-cols-2',
-                )}
+                className={cn('grid min-h-64 grid-cols-1 gap-4', !rows && 'sm:grid-cols-2')}
             >
                 {Array.from({ length: 4 }, (_, index) => (
                     <div key={index} className="h-44 animate-pulse rounded-2xl border border-border bg-muted/30" />
@@ -59,10 +56,7 @@ export function LiveExamProblemsGrid({
     return (
         <TooltipProvider>
             <ul
-                className={cn(
-                    'grid list-none grid-cols-1 gap-4 p-0',
-                    !rows && 'sm:grid-cols-2',
-                )}
+                className={cn('grid list-none grid-cols-1 gap-4 p-0', !rows && 'sm:grid-cols-2')}
                 aria-label="Exam problems"
             >
                 {problems.map((problem) => (

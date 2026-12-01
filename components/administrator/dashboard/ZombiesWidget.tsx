@@ -188,26 +188,14 @@ export default function ZombiesWidget({ variant = 'table' }: ZombiesWidgetProps)
 }
 
 /** Large count for the home Admin module. A non-zero value is tinted so it stands out. */
-function ZombieFigure({
-    label,
-    value,
-    alert,
-}: {
-    label: string
-    value: number | undefined
-    alert: 'rose' | 'amber'
-}) {
+function ZombieFigure({ label, value, alert }: { label: string; value: number | undefined; alert: 'rose' | 'amber' }) {
     const active = value !== undefined && value > 0
 
     return (
         <div
             className={cn(
                 'flex flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-2',
-                active
-                    ? alert === 'rose'
-                        ? 'bg-rose-500/10'
-                        : 'bg-amber-500/15'
-                    : 'bg-muted/40',
+                active ? (alert === 'rose' ? 'bg-rose-500/10' : 'bg-amber-500/15') : 'bg-muted/40',
             )}
         >
             <p

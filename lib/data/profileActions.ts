@@ -1,6 +1,11 @@
 import { getCurrentClient } from '@/lib/data/auth'
 import type { NewPassword, NewProfile } from '@/lib/jutge_api_client'
-import { deleteProfileAvatar, updateProfile, updateProfileAvatar, updateProfilePassword } from '@/lib/data/usersMutations'
+import {
+    deleteProfileAvatar,
+    updateProfile,
+    updateProfileAvatar,
+    updateProfilePassword,
+} from '@/lib/data/usersMutations'
 
 type ProfileActionResult = { ok: true } | { ok: false; error: string }
 

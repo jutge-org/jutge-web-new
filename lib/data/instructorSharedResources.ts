@@ -2,9 +2,7 @@ import { tryGetCurrentUser } from '@/lib/data/auth'
 import { problemInstructorNavTabs, type ProblemInstructorNavTabs } from '@/lib/problemNav'
 
 export type InstructorSharedFetchResult<T> =
-    | { status: 'ok'; data: T }
-    | { status: 'not_shared' }
-    | { status: 'forbidden' }
+    { status: 'ok'; data: T } | { status: 'not_shared' } | { status: 'forbidden' }
 
 export const INSTRUCTOR_TESTCASES_NOT_SHARED_MESSAGE = 'You cannot access the test cases of this problem.'
 
@@ -23,22 +21,14 @@ export function instructorCanAccessProblemSolutions(
     access: InstructorProblemResourceAccess,
     shared_solutions: number,
 ): boolean {
-    return (
-        access.isAdministrator ||
-        access.isInstructorOwner ||
-        abstractSharingFlagEnabled(shared_solutions)
-    )
+    return access.isAdministrator || access.isInstructorOwner || abstractSharingFlagEnabled(shared_solutions)
 }
 
 export function instructorCanAccessProblemTestcases(
     access: InstructorProblemResourceAccess,
     shared_testcases: number,
 ): boolean {
-    return (
-        access.isAdministrator ||
-        access.isInstructorOwner ||
-        abstractSharingFlagEnabled(shared_testcases)
-    )
+    return access.isAdministrator || access.isInstructorOwner || abstractSharingFlagEnabled(shared_testcases)
 }
 
 export function computeProblemInstructorNavTabs(

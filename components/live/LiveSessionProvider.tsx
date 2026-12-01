@@ -1,16 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    type ReactNode,
-} from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { AuthContext } from '@/components/authContext'
 import { useSiteMode } from '@/components/SiteModeProvider'
@@ -42,8 +33,7 @@ export type LiveRole = 'student' | 'tutor'
 type SignInResult = { ok: true } | { ok: false; error: string }
 
 type ContinueSignInResult =
-    | { ok: true; exams: ReadyExam[]; username: string | null; administrator: boolean }
-    | { ok: false; error: string }
+    { ok: true; exams: ReadyExam[]; username: string | null; administrator: boolean } | { ok: false; error: string }
 
 export type LiveSessionValue = {
     loading: boolean
@@ -226,10 +216,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
     }, [applyProbe, clearLiveRoleState])
 
     const continueSignIn = useCallback(
-        async (
-            credentials: { email: string; password: string },
-            contest: boolean,
-        ): Promise<ContinueSignInResult> => {
+        async (credentials: { email: string; password: string }, contest: boolean): Promise<ContinueSignInResult> => {
             const trimmedEmail = credentials.email.trim()
             try {
                 const {
@@ -245,9 +232,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
                 if (filtered.length === 0) {
                     return {
                         ok: false,
-                        error: contest
-                            ? 'No contest is ready for this account.'
-                            : 'No exam is ready for this account.',
+                        error: contest ? 'No contest is ready for this account.' : 'No exam is ready for this account.',
                     }
                 }
                 preExamCredentialsRef.current = { email: trimmedEmail, password: credentials.password }

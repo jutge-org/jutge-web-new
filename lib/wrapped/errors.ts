@@ -1,10 +1,6 @@
 import { UnauthorizedError } from '@/lib/jutge_api_client'
 import { t } from './strings'
-import {
-    formatIsoDateForDisplay,
-    formatPeriodLabel,
-    type WrappedPeriod,
-} from './period'
+import { formatIsoDateForDisplay, formatPeriodLabel, type WrappedPeriod } from './period'
 
 export type MappedApiError = {
     kind: 'unauthorized' | 'network' | 'protocol' | 'unknown'

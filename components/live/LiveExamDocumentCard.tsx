@@ -59,10 +59,7 @@ export function LiveExamDocumentCard({ document, onError, showDescription = fals
                 )}
             >
                 {downloading ? (
-                    <Loader2Icon
-                        className="size-5 shrink-0 animate-spin text-muted-foreground"
-                        aria-hidden
-                    />
+                    <Loader2Icon className="size-5 shrink-0 animate-spin text-muted-foreground" aria-hidden />
                 ) : (
                     <FileIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                 )}

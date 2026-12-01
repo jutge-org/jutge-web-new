@@ -70,7 +70,9 @@ export function TradingCardDialog({
                                 className="max-h-[80vh] w-full max-w-sm rounded-2xl object-contain"
                             />
                         </a>
-                        <p className="text-center text-lg font-semibold text-foreground text-sm">{tradingCardDisplayName(card)}</p>
+                        <p className="text-center text-lg font-semibold text-foreground text-sm">
+                            {tradingCardDisplayName(card)}
+                        </p>
                         <div className="flex w-full flex-col gap-2">
                             <Button
                                 type="button"

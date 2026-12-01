@@ -132,10 +132,7 @@ export function CourseListItemsTable({
                               const submission = lastSubmissions[params.data.problem_nm]
                               if (!submission) return ''
                               return (
-                                  <Link
-                                      href={submission.submissionHref}
-                                      className={referenceLinkClassName}
-                                  >
+                                  <Link href={submission.submissionHref} className={referenceLinkClassName}>
                                       {submission.submission_id}
                                   </Link>
                               )

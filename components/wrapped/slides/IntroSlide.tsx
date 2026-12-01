@@ -46,11 +46,7 @@ export function IntroSlide({ raw, insights }: IntroSlideProps) {
     const { journey, personalized, level, displayName } = insights
 
     return (
-        <StoryLayout
-            eyebrow={t('slides.intro.eyebrow')}
-            title={displayName}
-            subtitle={personalized.introSubtitle}
-        >
+        <StoryLayout eyebrow={t('slides.intro.eyebrow')} title={displayName} subtitle={personalized.introSubtitle}>
             <AnimatedGroup preset="blur-slide" className="flex flex-col gap-5">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
                     <PanelCard className="lg:w-72 lg:shrink-0">
@@ -81,10 +77,7 @@ export function IntroSlide({ raw, insights }: IntroSlideProps) {
                         </div>
                     </PanelCard>
 
-                    <section
-                        aria-label="Summary"
-                        className="grid flex-1 gap-4 sm:grid-cols-3"
-                    >
+                    <section aria-label="Summary" className="grid flex-1 gap-4 sm:grid-cols-3">
                         {METRICS.map(({ key, labelKey, value, icon: Icon, borderAccent, iconAccent }) => (
                             <div
                                 key={key}
@@ -95,9 +88,7 @@ export function IntroSlide({ raw, insights }: IntroSlideProps) {
                             >
                                 <div className="flex flex-1 items-center justify-between gap-3 px-5 py-5">
                                     <div className="flex min-w-0 flex-col gap-1">
-                                        <span className="text-sm font-medium text-muted-foreground">
-                                            {t(labelKey)}
-                                        </span>
+                                        <span className="text-sm font-medium text-muted-foreground">{t(labelKey)}</span>
                                         <span className="text-3xl font-semibold tracking-tight tabular-nums">
                                             {value(journey).toLocaleString()}
                                         </span>
@@ -128,10 +119,7 @@ export function IntroSlide({ raw, insights }: IntroSlideProps) {
                                     >
                                         {item.problemLabel}
                                         {item.problemTitle ? (
-                                            <span className="text-muted-foreground">
-                                                {' '}
-                                                · {item.problemTitle}
-                                            </span>
+                                            <span className="text-muted-foreground"> · {item.problemTitle}</span>
                                         ) : null}
                                     </Link>
                                 </li>

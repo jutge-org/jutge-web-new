@@ -162,11 +162,7 @@ function ContestHome() {
     return (
         <LivePage className="min-h-0 flex-1">
             <LiveArenaHeroImage contest motionReduced={motionReduced} />
-            <TabsRoot
-                value={tab}
-                onValueChange={(value) => setTab(value as ContestTabId)}
-                className="w-full gap-4"
-            >
+            <TabsRoot value={tab} onValueChange={(value) => setTab(value as ContestTabId)} className="w-full gap-4">
                 <TabsList variant="segment" className={candySegmentTabsListClassName}>
                     <TabsTab value="arena" className={contestHomeTabClassName}>
                         <SwordsIcon aria-hidden />
@@ -196,21 +192,12 @@ function ContestHome() {
     )
 }
 
-function LiveArenaHeroImage({
-    contest,
-    motionReduced = false,
-}: {
-    contest: boolean
-    motionReduced?: boolean
-}) {
+function LiveArenaHeroImage({ contest, motionReduced = false }: { contest: boolean; motionReduced?: boolean }) {
     return (
         <div className="flex justify-center">
             <Image
                 alt={contest ? 'Contest on Jutge.org' : 'Exam on Jutge.org'}
-                className={cn(
-                    'h-auto w-96 max-w-full',
-                    contest && !motionReduced && 'hover:animate-pulse',
-                )}
+                className={cn('h-auto w-96 max-w-full', contest && !motionReduced && 'hover:animate-pulse')}
                 height={384}
                 priority
                 src={contest ? '/jutge/contest.png' : '/jutge/exam.png'}
@@ -315,10 +302,7 @@ function LiveSignIn({
         })
     }, [visibleReadyExams])
 
-    const readyExamItems = useMemo(
-        () => visibleReadyExams.map(toReadyExamItem),
-        [visibleReadyExams],
-    )
+    const readyExamItems = useMemo(() => visibleReadyExams.map(toReadyExamItem), [visibleReadyExams])
     const selectedReadyExamItem = useMemo(
         () => readyExamItems.find((item) => item.value === examKey) ?? null,
         [readyExamItems, examKey],
@@ -326,11 +310,8 @@ function LiveSignIn({
     const selectedReadyExam = selectedReadyExamItem?.exam ?? null
     const selectedExamSearchLabel = selectedReadyExam?.title ?? ''
     const examPickerIsFiltering =
-        examPickerSearch !== null &&
-        examPickerSearch !== '' &&
-        examPickerSearch !== selectedExamSearchLabel
-    const showExamPickerSummary =
-        selectedReadyExamItem != null && (examPickerOpen ? !examPickerIsFiltering : true)
+        examPickerSearch !== null && examPickerSearch !== '' && examPickerSearch !== selectedExamSearchLabel
+    const showExamPickerSummary = selectedReadyExamItem != null && (examPickerOpen ? !examPickerIsFiltering : true)
     const controllerEntry = selectedReadyExam?.role === 'controller'
     const participantEntry = selectedReadyExam?.role === 'participant'
 
@@ -348,14 +329,7 @@ function LiveSignIn({
             setError(result.error)
             return
         }
-        setExamKey(
-            firstReadyExamKeyForAdminScope(
-                result.exams,
-                result.administrator,
-                'default',
-                result.username,
-            ),
-        )
+        setExamKey(firstReadyExamKeyForAdminScope(result.exams, result.administrator, 'default', result.username))
         setAdminExamScope('default')
         setPassword('')
     }
@@ -386,12 +360,7 @@ function LiveSignIn({
             return
         }
         setExamKey(
-            firstReadyExamKeyForAdminScope(
-                result.exams,
-                session.administrator,
-                adminExamScope,
-                session.username,
-            ),
+            firstReadyExamKeyForAdminScope(result.exams, session.administrator, adminExamScope, session.username),
         )
     }
 
@@ -485,16 +454,10 @@ function LiveSignIn({
                                     >
                                         <DropdownMenuRadioGroup
                                             value={adminExamScope}
-                                            onValueChange={(value) =>
-                                                setAdminExamScope(value as AdminExamScope)
-                                            }
+                                            onValueChange={(value) => setAdminExamScope(value as AdminExamScope)}
                                         >
-                                            <DropdownMenuRadioItem value="default">
-                                                Default
-                                            </DropdownMenuRadioItem>
-                                            <DropdownMenuRadioItem value="recent">
-                                                Recent
-                                            </DropdownMenuRadioItem>
+                                            <DropdownMenuRadioItem value="default">Default</DropdownMenuRadioItem>
+                                            <DropdownMenuRadioItem value="recent">Recent</DropdownMenuRadioItem>
                                             <DropdownMenuRadioItem value="all">All</DropdownMenuRadioItem>
                                         </DropdownMenuRadioGroup>
                                     </SmoothDropdownMenuContent>
@@ -503,9 +466,7 @@ function LiveSignIn({
                         ) : null}
                         <div className="mt-2 flex flex-col gap-2">
                             <div className="relative pr-8">
-                                <Label htmlFor="live-exam">
-                                    {contest ? 'Contest' : 'Exam'}
-                                </Label>
+                                <Label htmlFor="live-exam">{contest ? 'Contest' : 'Exam'}</Label>
                                 <div className="absolute top-1/2 right-0 -translate-y-1/2">
                                     <ReloadReadyExamsButton
                                         contest={contest}
@@ -543,15 +504,11 @@ function LiveSignIn({
                                     ) : null}
                                 </ComboboxInput>
                                 <ComboboxContent className="p-0">
-                                    <ComboboxEmpty>
-                                        No {contest ? 'contests' : 'exams'} found.
-                                    </ComboboxEmpty>
+                                    <ComboboxEmpty>No {contest ? 'contests' : 'exams'} found.</ComboboxEmpty>
                                     <ComboboxList className="p-0">
                                         {(item: ReadyExamItem, index: number) => (
                                             <Fragment key={item.value}>
-                                                {index > 0 ? (
-                                                    <ComboboxSeparator className="mx-0 my-0" />
-                                                ) : null}
+                                                {index > 0 ? <ComboboxSeparator className="mx-0 my-0" /> : null}
                                                 <ComboboxItem
                                                     className="items-start rounded-none py-3 pr-8 pl-2.5"
                                                     value={item}
@@ -575,11 +532,7 @@ function LiveSignIn({
                                 id="live-exam-password"
                                 type="text"
                                 autoComplete="off"
-                                placeholder={
-                                    controllerEntry
-                                        ? 'Not required for controllers'
-                                        : 'Exam password'
-                                }
+                                placeholder={controllerEntry ? 'Not required for controllers' : 'Exam password'}
                                 value={examPassword}
                                 onChange={(event) => setExamPassword(event.target.value)}
                                 disabled={pending || controllerEntry}
@@ -712,23 +665,13 @@ function ReadyExamSelectOption({ exam }: { exam: ReadyExam }) {
             </span>
             <span className="min-w-0 truncate text-xs leading-snug text-muted-foreground">
                 {formatLiveDateTime(exam.exp_time_start)}
-                {exam.course_name ? (
-                    <span className="text-muted-foreground ml-2">
-                        {exam.course_name}
-                    </span>
-                ) : null}
+                {exam.course_name ? <span className="text-muted-foreground ml-2">{exam.course_name}</span> : null}
             </span>
         </div>
     )
 }
 
-function LiveAccountRoleIcons({
-    instructor,
-    administrator,
-}: {
-    instructor: boolean
-    administrator: boolean
-}) {
+function LiveAccountRoleIcons({ instructor, administrator }: { instructor: boolean; administrator: boolean }) {
     if (!instructor && !administrator) return null
 
     return (

@@ -107,16 +107,11 @@ function TimerStatusPill({ phase, urgent }: { phase: TimerPhase; urgent: boolean
         <p
             className={cn(
                 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
-                urgent
-                    ? 'bg-destructive/15 text-destructive dark:text-destructive'
-                    : 'bg-blue/15 text-blue-ink',
+                urgent ? 'bg-destructive/15 text-destructive dark:text-destructive' : 'bg-blue/15 text-blue-ink',
             )}
         >
             <span
-                className={cn(
-                    'size-1.5 shrink-0 animate-pulse rounded-full',
-                    urgent ? 'bg-destructive' : 'bg-blue',
-                )}
+                className={cn('size-1.5 shrink-0 animate-pulse rounded-full', urgent ? 'bg-destructive' : 'bg-blue')}
                 aria-hidden
             />
             in progress
@@ -172,17 +167,9 @@ function TimerRing({
                         const elapsedClock = fractionToRingClockDeg(elapsed)
                         const thresholdClock = fractionToRingClockDeg(threshold)
                         const blueEndClock = fractionToRingClockDeg(Math.min(elapsed, threshold))
-                        const bluePath = ringArcPath(
-                            EXAM_RING_START_CLOCK_DEG,
-                            blueEndClock,
-                            center,
-                            center,
-                            radius,
-                        )
+                        const bluePath = ringArcPath(EXAM_RING_START_CLOCK_DEG, blueEndClock, center, center, radius)
                         const redPath =
-                            elapsed > threshold
-                                ? ringArcPath(thresholdClock, elapsedClock, center, center, radius)
-                                : ''
+                            elapsed > threshold ? ringArcPath(thresholdClock, elapsedClock, center, center, radius) : ''
                         const nearComplete = elapsed > 0.985
                         return (
                             <>
@@ -392,9 +379,7 @@ export function ExamTimerCard({
                             value={runningDisplay}
                             spoken={runningSpoken}
                             caption={urgent ? 'hurry up' : 'remaining'}
-                            captionClassName={
-                                urgent ? 'text-destructive' : 'text-muted-foreground'
-                            }
+                            captionClassName={urgent ? 'text-destructive' : 'text-muted-foreground'}
                             valueClassName={showHumanRemaining ? 'max-w-[7.5rem] text-lg' : undefined}
                         />
                     </TimerFace>
@@ -427,7 +412,10 @@ export function ExamTimerCard({
                 )}
             >
                 {phase === 'waiting' ? (
-                    <div className="flex w-full justify-center" aria-label={`Expected start time ${expectedStartLabel}`}>
+                    <div
+                        className="flex w-full justify-center"
+                        aria-label={`Expected start time ${expectedStartLabel}`}
+                    >
                         <FooterTimeMark
                             label="Expected start time"
                             showsDate={expectedStartShowsDate}
@@ -441,7 +429,11 @@ export function ExamTimerCard({
                         role="group"
                         aria-label={`Start time ${runningStartLabel}, end time ${runningEndLabel}`}
                     >
-                        <FooterTimeMark label="Start time" showsDate={runningStartShowsDate} value={runningStartLabel} />
+                        <FooterTimeMark
+                            label="Start time"
+                            showsDate={runningStartShowsDate}
+                            value={runningStartLabel}
+                        />
                         <FooterTimeMark label="End time" showsDate={runningEndShowsDate} value={runningEndLabel} />
                     </div>
                 ) : null}

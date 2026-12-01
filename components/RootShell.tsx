@@ -44,10 +44,7 @@ export function RootShell({ children, header, footer }: RootShellProps) {
             <LayoutWidthContainer
                 as="main"
                 id="main-content"
-                className={cn(
-                    'flex flex-1 flex-col',
-                    hideChrome ? 'p-0' : 'px-4 pt-4 pb-8 sm:px-6',
-                )}
+                className={cn('flex flex-1 flex-col', hideChrome ? 'p-0' : 'px-4 pt-4 pb-8 sm:px-6')}
             >
                 {children}
             </LayoutWidthContainer>

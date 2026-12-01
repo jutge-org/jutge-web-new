@@ -153,7 +153,10 @@ export function ReferencesView() {
                                                 href={link.href}
                                                 className="group/link flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:border-primary/25 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                             >
-                                                <FormatIcon className="size-4 shrink-0 text-foreground mr-2" aria-hidden />
+                                                <FormatIcon
+                                                    className="size-4 shrink-0 text-foreground mr-2"
+                                                    aria-hidden
+                                                />
                                                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                                                     <span className="font-medium text-foreground">{link.label}</span>
                                                     <span className="text-sm text-muted-foreground">

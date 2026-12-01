@@ -36,9 +36,7 @@ export function staggerContainer(reduceMotion: boolean | null): Variants {
     return {
         hidden: {},
         visible: {
-            transition: reduceMotion
-                ? { staggerChildren: 0 }
-                : { staggerChildren: 0.07, delayChildren: 0.08 },
+            transition: reduceMotion ? { staggerChildren: 0 } : { staggerChildren: 0.07, delayChildren: 0.08 },
         },
     }
 }

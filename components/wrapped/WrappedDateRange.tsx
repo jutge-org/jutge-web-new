@@ -8,11 +8,7 @@ import { Radio, RadioGroup } from '@/components/smoothui/radio-group'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import {
-    formatIsoDateRangeForDisplay,
-    getCurrentAcademicYearRange,
-    type WrappedPeriod,
-} from '@/lib/wrapped/period'
+import { formatIsoDateRangeForDisplay, getCurrentAcademicYearRange, type WrappedPeriod } from '@/lib/wrapped/period'
 import { t } from '@/lib/wrapped/strings'
 
 const CUSTOM_OPTION = 'custom'
@@ -166,11 +162,7 @@ export function WrappedDateRange({ onSelect }: WrappedDateRangeProps) {
                                     aria-label={t('dateRange.intro')}
                                 >
                                     {presetOptions.map((preset) => (
-                                        <Radio
-                                            key={preset.id}
-                                            value={preset.id}
-                                            id={`wrapped-period-${preset.id}`}
-                                        >
+                                        <Radio key={preset.id} value={preset.id} id={`wrapped-period-${preset.id}`}>
                                             {preset.label}
                                         </Radio>
                                     ))}
@@ -181,10 +173,7 @@ export function WrappedDateRange({ onSelect }: WrappedDateRangeProps) {
 
                                     <div className="-mt-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <Radio
-                                                value={CUSTOM_OPTION}
-                                                id="wrapped-period-custom"
-                                            >
+                                            <Radio value={CUSTOM_OPTION} id="wrapped-period-custom">
                                                 {t('dateRange.customRange')}
                                             </Radio>
                                             <div className="ml-2 flex min-w-0 flex-1 items-center gap-1.5">

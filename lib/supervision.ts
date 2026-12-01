@@ -248,8 +248,7 @@ export function buildSupervisionLastSubmissionsByProblemNm(
             })
             .sort((a, b) => parseSubmissionTime(b.time_in).getTime() - parseSubmissionTime(a.time_in).getTime())
 
-        const latestSubmission =
-            matching.find((s) => s.submission_id === info.submission_id) ?? matching[0]
+        const latestSubmission = matching.find((s) => s.submission_id === info.submission_id) ?? matching[0]
         if (!latestSubmission) {
             continue
         }

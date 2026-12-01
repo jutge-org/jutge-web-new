@@ -50,10 +50,7 @@ export function shouldSyncLiveExamListLayoutUrl(scope: LiveExamListLayoutScope, 
     return pathname === base || pathname.startsWith(`${base}/`)
 }
 
-export function liveExamListLayoutSearchParams(
-    current: URLSearchParams,
-    layout: LiveExamListLayout,
-): URLSearchParams {
+export function liveExamListLayoutSearchParams(current: URLSearchParams, layout: LiveExamListLayout): URLSearchParams {
     const next = new URLSearchParams(current.toString())
     if (layout === 'cards') {
         next.delete(LIVE_EXAM_LIST_LAYOUT_PARAM)

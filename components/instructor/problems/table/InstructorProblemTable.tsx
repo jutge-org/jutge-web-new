@@ -104,11 +104,7 @@ export default function InstructorProblemTable({ rows }: { rows: ProblemRow[] })
                         <SquarePlusIcon /> New problem
                     </Link>
                 </SmoothButton>
-                <Link
-                    href="https://github.com/jutge-org/jutge-toolkit"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
+                <Link href="https://github.com/jutge-org/jutge-toolkit" target="_blank" rel="noopener noreferrer">
                     <Button variant="outline" className="w-36 justify-start" title="Open Jutge Toolkit website">
                         <WrenchIcon /> Jutge Toolkit
                     </Button>

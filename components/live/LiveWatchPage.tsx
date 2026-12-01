@@ -109,10 +109,7 @@ export function LiveWatchPage() {
         }
     }, [examKey, loadRanking])
 
-    const examProblems = useMemo(
-        () => (ranking ? examProblemsFromRanking(ranking) : []),
-        [ranking],
-    )
+    const examProblems = useMemo(() => (ranking ? examProblemsFromRanking(ranking) : []), [ranking])
 
     const canPoll = Boolean(examKey) && !notFound
     const examTitle = contestTitle ?? examKey ?? ''

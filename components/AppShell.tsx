@@ -79,11 +79,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
                         <SubNavInLayout />
                     </header>
                 }
-                footer={
-                    <AppFooter
-                        className={contextualChromeBackgroundClassName(pathname, gradientsEnabled)}
-                    />
-                }
+                footer={<AppFooter className={contextualChromeBackgroundClassName(pathname, gradientsEnabled)} />}
             >
                 {children}
             </RootShell>

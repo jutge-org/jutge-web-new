@@ -9,13 +9,7 @@ import { getSiteNavLinkDescription, getSiteNavLinks, homeLink, type SiteNavLinks
 import { includesForSearch } from '@/lib/utils'
 
 export type CommandPaletteSectionArea =
-    | 'app'
-    | 'command'
-    | 'profile'
-    | 'interpreters'
-    | 'utilities'
-    | 'documentation'
-    | 'about'
+    'app' | 'command' | 'profile' | 'interpreters' | 'utilities' | 'documentation' | 'about'
 
 export type CommandPaletteSectionAction = 'login' | 'logout' | 'open-settings' | 'toggle-theme' | 'set-layout-width'
 

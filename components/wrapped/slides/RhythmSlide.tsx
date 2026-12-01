@@ -40,11 +40,7 @@ export function RhythmSlide({ insights }: RhythmSlideProps) {
         : chrono.narrative
 
     return (
-        <StoryLayout
-            eyebrow={personalized.chronoEyebrow}
-            title={rhythmTitle}
-            subtitle={subtitle}
-        >
+        <StoryLayout eyebrow={personalized.chronoEyebrow} title={rhythmTitle} subtitle={subtitle}>
             <AnimatedGroup preset="blur-slide" className="grid gap-4 lg:grid-cols-2">
                 <PanelCard title={t('slides.weekday.chartHeading')}>
                     <ChartContainer

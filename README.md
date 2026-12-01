@@ -8,14 +8,14 @@ Students solve programming problems, submit code, take exams, and follow courses
 
 ## Features
 
-| Area               | What it covers                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------- |
-| **Students**       | Problems, submissions, diffs, exams, courses, activity, awards, profile                                 |
-| **Instructors**    | Courses, lists, exams, documents, problem authoring, semantic search, JutgeAI                           |
-| **Supervisors**    | A student's problems, submissions, and solutions inside a course                                        |
-| **Administrators** | Users, statistics, heatmaps, queue, rankings                                                            |
-| **Live sites**     | Exam and contest hosts: sign-in, problems, submissions, ranking, documents, contest watch               |
-| **Platform**       | Auth, command palette, interpreters, utilities, accessibility, theming, Monaco editor, xterm            |
+| Area               | What it covers                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| **Students**       | Problems, submissions, diffs, exams, courses, activity, awards, profile                      |
+| **Instructors**    | Courses, lists, exams, documents, problem authoring, semantic search, JutgeAI                |
+| **Supervisors**    | A student's problems, submissions, and solutions inside a course                             |
+| **Administrators** | Users, statistics, heatmaps, queue, rankings                                                 |
+| **Live sites**     | Exam and contest hosts: sign-in, problems, submissions, ranking, documents, contest watch    |
+| **Platform**       | Auth, command palette, interpreters, utilities, accessibility, theming, Monaco editor, xterm |
 
 Interpreters run Python (Pyodide and PyWeb) and C++ (JSCPP) in the browser. Utilities include a translator, code editor, whiteboard, clock, and black screen.
 
@@ -23,11 +23,11 @@ Interpreters run Python (Pyodide and PyWeb) and C++ (JSCPP) in the browser. Util
 
 One deployment serves three sites. The hostname selects the mode (`lib/siteMode.ts`); `proxy.ts` applies it on each request.
 
-| Mode        | Typical hosts                                              | API                                              |
-| ----------- | ---------------------------------------------------------- | ------------------------------------------------ |
-| **Normal**  | `jutge.org`, `new.jutge.org`, `localhost`                  | `https://api.jutge.org/api`                      |
-| **Exam**    | `exam.jutge.org`, `exam.jutge.net`, `exambach.jutge.net`   | `https://exam.api.jutge.org/api`                 |
-| **Contest** | `contest.jutge.org`, `contest.jutge.net`, `contestbach.jutge.net` | `https://contest.api.jutge.org/api`       |
+| Mode        | Typical hosts                                                     | API                                 |
+| ----------- | ----------------------------------------------------------------- | ----------------------------------- |
+| **Normal**  | `jutge.org`, `new.jutge.org`, `localhost`                         | `https://api.jutge.org/api`         |
+| **Exam**    | `exam.jutge.org`, `exam.jutge.net`, `exambach.jutge.net`          | `https://exam.api.jutge.org/api`    |
+| **Contest** | `contest.jutge.org`, `contest.jutge.net`, `contestbach.jutge.net` | `https://contest.api.jutge.org/api` |
 
 Normal mode is the full app under `app/(normal)/`. Exam and contest hosts keep public URLs such as `/` and `/problems`, and the proxy rewrites them internally to `app/(exam)/exam-site/`. That prefix never appears in the browser. Contest hosts also expose `/watch`; exam hosts do not.
 
@@ -83,16 +83,16 @@ The generated client is already in the repository, so this step is only required
 
 Copy [.env.sample](.env.sample) to `.env` in the project root. Every variable there is optional for local development against the public API. Restart the dev server after changing them; `NEXT_PUBLIC_*` values are picked up at build time in production.
 
-| Variable | Purpose |
-| -------- | ------- |
-| `NEXT_PUBLIC_JUTGE_API_URL` | Normal-mode API (default `https://api.jutge.org/api`). |
-| `NEXT_PUBLIC_JUTGE_EXAM_API_URL` | Exam API (default `https://exam.api.jutge.org/api`). |
-| `NEXT_PUBLIC_JUTGE_CONTEST_API_URL` | Contest API (default `https://contest.api.jutge.org/api`). |
-| `JUTGE_DOMAIN` | Optional `x-forwarded-host` on normal-mode API requests. Exam and contest clients do not send it. |
-| `NEXT_PUBLIC_SITE_MODE_HOSTS` | JSON map of hostname to `"normal"`, `"exam"`, or `"contest"`. Unknown hosts stay normal. |
-| `JUTGE_DEV_HOST` | Set to `exam` or `contest` so `http://localhost:3000` uses that live site. Restart the dev server after changing it. |
-| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for registration, password reset, email change, and unregistration. Those flows skip the check when it is unset. |
-| `ALLOWED_DEV_ORIGINS` | Comma-separated extra dev origins for Next.js. |
+| Variable                            | Purpose                                                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_JUTGE_API_URL`         | Normal-mode API (default `https://api.jutge.org/api`).                                                                                 |
+| `NEXT_PUBLIC_JUTGE_EXAM_API_URL`    | Exam API (default `https://exam.api.jutge.org/api`).                                                                                   |
+| `NEXT_PUBLIC_JUTGE_CONTEST_API_URL` | Contest API (default `https://contest.api.jutge.org/api`).                                                                             |
+| `JUTGE_DOMAIN`                      | Optional `x-forwarded-host` on normal-mode API requests. Exam and contest clients do not send it.                                      |
+| `NEXT_PUBLIC_SITE_MODE_HOSTS`       | JSON map of hostname to `"normal"`, `"exam"`, or `"contest"`. Unknown hosts stay normal.                                               |
+| `JUTGE_DEV_HOST`                    | Set to `exam` or `contest` so `http://localhost:3000` uses that live site. Restart the dev server after changing it.                   |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`    | reCAPTCHA v3 site key for registration, password reset, email change, and unregistration. Those flows skip the check when it is unset. |
+| `ALLOWED_DEV_ORIGINS`               | Comma-separated extra dev origins for Next.js.                                                                                         |
 
 `JUTGE_API_URL` is the server-side default inside the generated client. The browser uses the `NEXT_PUBLIC_*` URLs above, and live modes override the client URL at runtime.
 

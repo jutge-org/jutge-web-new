@@ -29,12 +29,7 @@ const VALUE_CLASS = 'min-w-0 text-left align-baseline text-sm font-medium text-f
 
 type DataRowSpec = { label: string; value: string; live?: boolean }
 
-function buildExamInfoRows(
-    exam: RunningExam,
-    status: LiveExamStatus,
-    now: number,
-    finishMs: number,
-): DataRowSpec[] {
+function buildExamInfoRows(exam: RunningExam, status: LiveExamStatus, now: number, finishMs: number): DataRowSpec[] {
     const clockLive = now > 0
     const rows: DataRowSpec[] = [
         {
@@ -67,9 +62,7 @@ function buildExamInfoRows(
     } else {
         rows.push({
             label: 'Remaining time',
-            value: clockLive
-                ? formatRemainingHumanExact(Math.max(0, finishMs - now))
-                : LIVE_WALL_CLOCK_PLACEHOLDER,
+            value: clockLive ? formatRemainingHumanExact(Math.max(0, finishMs - now)) : LIVE_WALL_CLOCK_PLACEHOLDER,
             live: clockLive,
         })
     }
@@ -144,7 +137,9 @@ export function LiveExamInfoCard({
     const instructorName = runningExamInstructorName(exam)
 
     return (
-        <Card className={cn('w-full overflow-hidden rounded-2xl border border-border py-0 shadow-sm ring-0', className)}>
+        <Card
+            className={cn('w-full overflow-hidden rounded-2xl border border-border py-0 shadow-sm ring-0', className)}
+        >
             <CardContent className="px-4 py-3 sm:px-5 sm:py-4">
                 <table className="w-full border-collapse [&_td]:py-0.5 [&_th]:py-0.5">
                     <caption className="sr-only">Exam details</caption>
@@ -152,10 +147,7 @@ export function LiveExamInfoCard({
                         <tr>
                             <th scope="row" className={LABEL_CLASS} aria-hidden />
                             <td className={VALUE_CLASS}>
-                                <h2
-                                    id={headingId}
-                                    className="text-lg font-semibold tracking-tight text-foreground"
-                                >
+                                <h2 id={headingId} className="text-lg font-semibold tracking-tight text-foreground">
                                     {exam.title}
                                 </h2>
                                 {courseTitle || instructorName ? (

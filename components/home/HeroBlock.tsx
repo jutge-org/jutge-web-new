@@ -174,8 +174,7 @@ function HeroLogo() {
 
 const HERO_TAGLINE = 'The Virtual Learning Environment for Computer Programming'
 
-const taglineClassName =
-    'mx-auto max-w-3xl text-muted-foreground lg:text-2xl dark:font-thin'
+const taglineClassName = 'mx-auto max-w-3xl text-muted-foreground lg:text-2xl dark:font-thin'
 
 export function HeroBlock() {
     const { reducedMotion } = useAppearancePreferences()

@@ -204,14 +204,35 @@ export function ExamStudentsView() {
     return (
         <>
             <div className="mb-4 flex flex-row-reverse gap-2 items-center">
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-36 justify-start" onClick={saveHandle} title="Save changes">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-36 justify-start"
+                    onClick={saveHandle}
+                    title="Save changes"
+                >
                     <SaveIcon className={changes ? 'animate-pulse' : ''} />
                     Save
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-36 justify-start" onClick={removeHandle} title="Remove students">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-36 justify-start"
+                    onClick={removeHandle}
+                    title="Remove students"
+                >
                     <CircleMinusIcon /> Remove
                 </SmoothButton>
-                <SmoothButton color="blue" variant="candy" size="xs" className="w-36 justify-start" onClick={addHandle} title="Add students">
+                <SmoothButton
+                    color="blue"
+                    variant="candy"
+                    size="xs"
+                    className="w-36 justify-start"
+                    onClick={addHandle}
+                    title="Add students"
+                >
                     <PlusCircleIcon /> Add
                 </SmoothButton>
                 <div className="flex-grow" />

@@ -1,9 +1,5 @@
 import { liveRankingExamProblems } from '@/lib/data/contestWatch'
-import {
-    fetchExamStatistics,
-    fetchTutorRanking,
-    type LiveTutorStatus,
-} from '@/lib/data/liveExam'
+import { fetchExamStatistics, fetchTutorRanking, type LiveTutorStatus } from '@/lib/data/liveExam'
 import { fetchInstructorExam } from '@/lib/instructor/client'
 import jutge from '@/lib/jutge'
 import type {
@@ -80,17 +76,14 @@ export type LiveExamStatisticsViewSource = {
     tutorExam: RunningExam | null
 }
 
-export async function fetchLiveExamStatisticsViewData(
-    input: LiveExamStatisticsViewSource,
-): Promise<{
+export async function fetchLiveExamStatisticsViewData(input: LiveExamStatisticsViewSource): Promise<{
     exam: InstructorExam
     statistics: ExamStatistics
     abstractProblems: Record<string, AbstractProblem>
     colors: ColorMapping
 }> {
     const exam_nm = liveExamNmFromKey(input.examKey)
-    const exp_time_start =
-        input.tutorExam?.exp_time_start ?? input.tutorStatus?.time_start ?? new Date(0).toISOString()
+    const exp_time_start = input.tutorExam?.exp_time_start ?? input.tutorStatus?.time_start ?? new Date(0).toISOString()
 
     const [statistics, colors] = await Promise.all([fetchExamStatistics(), jutge.misc.getHexColors()])
 

@@ -47,18 +47,15 @@ import { isLiveKind } from '@/lib/siteMode'
 import { cn } from '@/lib/utils'
 
 const CONTROLLER_INFO_ROOT_CLASS = '[--controller-label-w:7rem]'
-const DATA_ROW_GRID_CLASS =
-    'grid grid-cols-[var(--controller-label-w)_minmax(0,1fr)] items-baseline gap-x-3 py-0.5'
-const LABEL_CLASS =
-    'min-w-0 text-right text-sm font-medium text-muted-foreground'
+const DATA_ROW_GRID_CLASS = 'grid grid-cols-[var(--controller-label-w)_minmax(0,1fr)] items-baseline gap-x-3 py-0.5'
+const LABEL_CLASS = 'min-w-0 text-right text-sm font-medium text-muted-foreground'
 const VALUE_CLASS = 'min-w-0 text-left text-sm font-medium text-foreground sm:text-base'
 
 const PARTICIPANT_COUNT_FORMAT = new Intl.NumberFormat()
 
 type DataRowSpec = { label: string; value: ReactNode; live?: boolean }
 
-const CONTROLLER_CARD_CLASS =
-    'w-full overflow-hidden rounded-2xl border border-border py-0 shadow-sm ring-0'
+const CONTROLLER_CARD_CLASS = 'w-full overflow-hidden rounded-2xl border border-border py-0 shadow-sm ring-0'
 
 type TitleBadgeItem = { key: string; label: string }
 
@@ -66,11 +63,7 @@ function TitleBadges({ items }: { items: TitleBadgeItem[] }) {
     return (
         <span className="inline-flex max-w-full flex-wrap gap-1.5">
             {items.map((item) => (
-                <Badge
-                    key={item.key}
-                    variant="secondary"
-                    className="h-auto max-w-full font-normal"
-                >
+                <Badge key={item.key} variant="secondary" className="h-auto max-w-full font-normal">
                     <span className="truncate">{item.label}</span>
                 </Badge>
             ))}
@@ -107,10 +100,7 @@ function ProblemLinkBadges({ problems }: { problems: RunningExam['problems'] }) 
 }
 
 function DocumentDownloadBadges({ documents }: { documents: RunningExamDocument[] }) {
-    const sortedDocuments = useMemo(
-        () => [...documents].sort((a, b) => a.title.localeCompare(b.title)),
-        [documents],
-    )
+    const sortedDocuments = useMemo(() => [...documents].sort((a, b) => a.title.localeCompare(b.title)), [documents])
     const [downloadingNm, setDownloadingNm] = useState<string | null>(null)
     const [error, setError] = useState<string | null>(null)
 
@@ -137,10 +127,7 @@ function DocumentDownloadBadges({ documents }: { documents: RunningExamDocument[
                     const downloading = downloadingNm === document.document_nm
                     const typeLabel = documentTypeLabel(document)
                     const FileIcon = getDocumentFileIcon(document.type)
-                    const actionLabel =
-                        typeLabel === 'PDF'
-                            ? `Open ${document.title}`
-                            : `Download ${document.title}`
+                    const actionLabel = typeLabel === 'PDF' ? `Open ${document.title}` : `Download ${document.title}`
 
                     return (
                         <Badge
@@ -179,10 +166,7 @@ function DocumentDownloadBadges({ documents }: { documents: RunningExamDocument[
     )
 }
 
-function sortedCompilerBadges(
-    compilerIds: string[],
-    compilerNameById: Record<string, string>,
-): TitleBadgeItem[] {
+function sortedCompilerBadges(compilerIds: string[], compilerNameById: Record<string, string>): TitleBadgeItem[] {
     return [...compilerIds]
         .sort((a, b) =>
             (compilerNameById[a] ?? a).localeCompare(compilerNameById[b] ?? b, undefined, {
@@ -259,14 +243,14 @@ function ParticipantStatsValue({
         label: string
         valueClassName?: string
     }[] = [
-            { key: 'entered', label: 'Entered' },
-            { key: 'finished', label: 'Finished' },
-            {
-                key: 'banned',
-                label: 'Banned',
-                valueClassName: stats.banned > 0 ? 'text-destructive' : undefined,
-            },
-        ]
+        { key: 'entered', label: 'Entered' },
+        { key: 'finished', label: 'Finished' },
+        {
+            key: 'banned',
+            label: 'Banned',
+            valueClassName: stats.banned > 0 ? 'text-destructive' : undefined,
+        },
+    ]
     if (contest) {
         items.push({ key: 'invited', label: 'Invited' })
     }
@@ -337,11 +321,7 @@ export function ControllerStartExamButton({
         }
     }
 
-    const actionLabel = pending
-        ? 'Starting…'
-        : confirmed
-            ? `Yes, start ${noun}`
-            : `Start ${noun}`
+    const actionLabel = pending ? 'Starting…' : confirmed ? `Yes, start ${noun}` : `Start ${noun}`
 
     return (
         <div className="flex w-full max-w-sm flex-col items-center justify-center gap-1.5">
@@ -383,10 +363,7 @@ function ControllerExamIdentityCard({
     return (
         <Card className={CONTROLLER_CARD_CLASS}>
             <CardContent className="px-4 py-3 sm:px-5 sm:py-4">
-                <h2
-                    id={headingId}
-                    className="min-w-0 text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
-                >
+                <h2 id={headingId} className="min-w-0 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                     {exam.title}
                 </h2>
                 <div className="mt-1.5 flex flex-col gap-1">
@@ -410,10 +387,7 @@ type ControllerExamParticipantsCardProps = {
     className?: string
 }
 
-export function ControllerExamParticipantsCard({
-    exam,
-    className,
-}: ControllerExamParticipantsCardProps) {
+export function ControllerExamParticipantsCard({ exam, className }: ControllerExamParticipantsCardProps) {
     const [participantStats, setParticipantStats] = useState<LiveRosterParticipantStats | null>(null)
     const [participantsLoading, setParticipantsLoading] = useState(true)
 
@@ -507,11 +481,7 @@ function ControllerExamPasswordResetDialog({
         }
     }
 
-    const actionLabel = pending
-        ? 'Resetting…'
-        : confirmed
-          ? 'Yes, set new password'
-          : 'Set new random password'
+    const actionLabel = pending ? 'Resetting…' : confirmed ? 'Yes, set new password' : 'Set new random password'
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -643,28 +613,15 @@ export function ControllerExamPasswordCard({
     )
 }
 
-function buildControllerResourceRows(
-    exam: RunningExam,
-    compilerNameById: Record<string, string>,
-): DataRowSpec[] {
+function buildControllerResourceRows(exam: RunningExam, compilerNameById: Record<string, string>): DataRowSpec[] {
     return [
         {
             label: 'Problems',
-            value:
-                exam.problems.length > 0 ? (
-                    <ProblemLinkBadges problems={exam.problems} />
-                ) : (
-                    '—'
-                ),
+            value: exam.problems.length > 0 ? <ProblemLinkBadges problems={exam.problems} /> : '—',
         },
         {
             label: 'Documents',
-            value:
-                exam.documents.length > 0 ? (
-                    <DocumentDownloadBadges documents={exam.documents} />
-                ) : (
-                    '—'
-                ),
+            value: exam.documents.length > 0 ? <DocumentDownloadBadges documents={exam.documents} /> : '—',
         },
         {
             label: 'Compilers',
@@ -707,12 +664,7 @@ type LiveControllerExamCardProps = {
     className?: string
 }
 
-export function LiveControllerExamCard({
-    exam,
-    examKey,
-    headingId,
-    className,
-}: LiveControllerExamCardProps) {
+export function LiveControllerExamCard({ exam, examKey, headingId, className }: LiveControllerExamCardProps) {
     const courseTitle = useLiveExamCourseTitle(exam, examKey)
     const place = useLiveExamPlace(exam, examKey)
     const instructorName = runningExamInstructorName(exam)
@@ -784,8 +736,7 @@ export function ControllerExamStatusBadge({
         <Badge
             className={cn(
                 'h-auto shrink-0 gap-1.5 border-transparent py-1 font-semibold',
-                status === 'waiting' &&
-                'bg-amber-500/15 text-amber-950 dark:bg-amber-500/20 dark:text-amber-100',
+                status === 'waiting' && 'bg-amber-500/15 text-amber-950 dark:bg-amber-500/20 dark:text-amber-100',
                 status === 'running' && 'bg-blue/15 text-blue-ink',
                 status === 'finished' && 'bg-destructive/15 text-destructive-ink',
             )}
@@ -794,10 +745,7 @@ export function ControllerExamStatusBadge({
                 <ClockIcon className={cn(waitingClockPulse && 'animate-pulse')} aria-hidden />
             ) : null}
             {status === 'running' ? (
-                <span
-                    className="size-1.5 shrink-0 animate-pulse rounded-full bg-blue"
-                    aria-hidden
-                />
+                <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-blue" aria-hidden />
             ) : null}
             {status === 'finished' ? <CheckIcon aria-hidden /> : null}
             {label}
@@ -847,10 +795,7 @@ export function ControllerExamMarkdownCard({
             )}
         >
             <CardContent className="flex min-h-0 flex-1 flex-col px-4 py-3 sm:px-5 sm:py-4">
-                <h3
-                    id={headingId}
-                    className="shrink-0 text-sm font-semibold tracking-tight text-foreground"
-                >
+                <h3 id={headingId} className="shrink-0 text-sm font-semibold tracking-tight text-foreground">
                     {title}
                 </h3>
                 <div className="mt-2 min-h-0 max-h-72 overflow-y-auto overscroll-contain sm:max-h-80">

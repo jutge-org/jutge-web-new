@@ -30,10 +30,7 @@ function LiveDocumentsPageAuthenticated() {
             ) : null}
             {error ? <LiveNotice>{error}</LiveNotice> : null}
             {documents.length === 0 ? (
-                <JutgeIllustratedEmptyState
-                    title="No documents"
-                    description="There are no documents for this exam."
-                />
+                <JutgeIllustratedEmptyState title="No documents" description="There are no documents for this exam." />
             ) : (
                 <LiveExamDocumentsList documents={documents} layout={layout} onError={onError} />
             )}

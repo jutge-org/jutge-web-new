@@ -11,7 +11,15 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { useClockFullscreen } from '@/store/clockFullscreen'
-import { BinaryIcon, ClockIcon, Maximize2Icon, Minimize2Icon, RefreshCwIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
+import {
+    BinaryIcon,
+    ClockIcon,
+    Maximize2Icon,
+    Minimize2Icon,
+    RefreshCwIcon,
+    SlidersHorizontalIcon,
+    XIcon,
+} from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import ReactClock from 'react-clock'
 import 'react-clock/dist/Clock.css'
@@ -306,7 +314,13 @@ type ClockToolbarProps = {
     onFullscreenChange: () => void
 }
 
-function ClockToolbar({ propertiesOpen, fullscreen, elevated, onPropertiesOpen, onFullscreenChange }: ClockToolbarProps) {
+function ClockToolbar({
+    propertiesOpen,
+    fullscreen,
+    elevated,
+    onPropertiesOpen,
+    onFullscreenChange,
+}: ClockToolbarProps) {
     const fullscreenLabel = fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
 
     return (
@@ -543,7 +557,8 @@ export function ClockView() {
                                 suppressHydrationWarning
                                 className={cn(
                                     'flex max-h-full max-w-full items-baseline justify-center gap-[0.12em] px-2 text-center text-[clamp(4rem,14cqw,11rem)] leading-none font-medium tracking-tight text-foreground tabular-nums',
-                                    backgroundUrl && 'rounded-[1.5rem] bg-background/80 px-[0.28em] py-[0.08em] shadow-lg backdrop-blur-md',
+                                    backgroundUrl &&
+                                        'rounded-[1.5rem] bg-background/80 px-[0.28em] py-[0.08em] shadow-lg backdrop-blur-md',
                                 )}
                             >
                                 {pieces.map((piece, index) =>

@@ -732,11 +732,7 @@ function JSwitchComponent(props: JSwitchComponentProps) {
                 {...XS_BLUE_CANDY_MORPH_TOGGLE}
                 checked={props.field.value}
                 disabled={props.field.disabled}
-                label={
-                    typeof props.field.label === 'string'
-                        ? props.field.label
-                        : 'Toggle field'
-                }
+                label={typeof props.field.label === 'string' ? props.field.label : 'Toggle field'}
                 onChange={(value) => change(value)}
             />
             <span className="text-sm">{props.field.value ? 'Yes' : 'No'}</span>
@@ -965,7 +961,13 @@ function JButtonComponent(props: JButtonComponentProps) {
     }
 
     const content = (
-        <SmoothButton color="blue" variant="candy" size="xs" className="w-40 justify-start" onClick={() => pressAction()}>
+        <SmoothButton
+            color="blue"
+            variant="candy"
+            size="xs"
+            className="w-40 justify-start"
+            onClick={() => pressAction()}
+        >
             {props.field.icon}
             {props.field.text}
         </SmoothButton>

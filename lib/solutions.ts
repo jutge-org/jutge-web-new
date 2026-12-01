@@ -34,10 +34,7 @@ const SUPERVISION_PROBLEM_SOLUTION_CODE_VIEW_PATH =
     /^\/supervision\/(?:[^/]+\/)?[^/]+\/problems\/[^/]+\/solutions\/[^/]+\/view$/
 
 export function isFullscreenSolutionEditorPath(pathname: string): boolean {
-    return (
-        PROBLEM_SOLUTION_CODE_VIEW_PATH.test(pathname) ||
-        SUPERVISION_PROBLEM_SOLUTION_CODE_VIEW_PATH.test(pathname)
-    )
+    return PROBLEM_SOLUTION_CODE_VIEW_PATH.test(pathname) || SUPERVISION_PROBLEM_SOLUTION_CODE_VIEW_PATH.test(pathname)
 }
 
 export function solutionDownloadHref(pageKey: string, proglang: string): string {

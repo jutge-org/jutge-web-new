@@ -14,10 +14,7 @@ export default function ProblemStatisticsPage() {
     return (
         <AuthedGate>
             {(user) => (
-                <ProblemStatisticsPageContent
-                    isInstructor={user.instructor}
-                    isAdministrator={user.administrator}
-                />
+                <ProblemStatisticsPageContent isInstructor={user.instructor} isAdministrator={user.administrator} />
             )}
         </AuthedGate>
     )
@@ -59,8 +56,7 @@ function ProblemStatisticsPageContent({
               ])
             : problemTrailBreadcrumbs(key, [{ title: 'Statistics', url: `/problems/${key}/statistics` }])
 
-    const statisticsContent =
-        shell.detail && problem_nm ? <ProblemStatisticsView problem_nm={problem_nm} /> : null
+    const statisticsContent = shell.detail && problem_nm ? <ProblemStatisticsView problem_nm={problem_nm} /> : null
 
     return (
         <div className="flex flex-col gap-6">

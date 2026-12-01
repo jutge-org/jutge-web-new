@@ -463,10 +463,7 @@ export function AppearanceSettings({ className, onNavigateAway }: AppearanceSett
                             Customize dashboard
                         </Button>
                     </SettingSection>
-                    <SettingSection
-                        title="GitHub corner"
-                        description="Show the GitHub ribbon on your home page."
-                    >
+                    <SettingSection title="GitHub corner" description="Show the GitHub ribbon on your home page.">
                         <GitHubCornerToggle />
                     </SettingSection>
                     <SettingSection

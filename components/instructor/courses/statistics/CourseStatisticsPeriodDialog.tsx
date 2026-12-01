@@ -172,7 +172,9 @@ export function CourseStatisticsPeriodDialog({
         <FloatingToolbar>
             <Dialog open={open} onOpenChange={onOpenChange}>
                 <DialogTrigger asChild>
-                    <SmoothButton color="blue" variant="candy"
+                    <SmoothButton
+                        color="blue"
+                        variant="candy"
                         size="icon"
                         className="h-14 w-14 rounded-full"
                         aria-label="Open statistics period settings"
@@ -182,7 +184,9 @@ export function CourseStatisticsPeriodDialog({
                 </DialogTrigger>
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2"><FunnelIcon className="h-4 w-4" /> Statistics period</DialogTitle>
+                        <DialogTitle className="flex items-center gap-2">
+                            <FunnelIcon className="h-4 w-4" /> Statistics period
+                        </DialogTitle>
                     </DialogHeader>
                     <div className="flex flex-wrap items-end gap-2 py-2">
                         <DatePickerField

@@ -207,7 +207,9 @@ export function FaqView() {
                                             return (
                                                 <motion.div
                                                     animate={
-                                                        shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }
+                                                        shouldReduceMotion
+                                                            ? { opacity: 1 }
+                                                            : { opacity: 1, scale: 1, y: 0 }
                                                     }
                                                     exit={
                                                         shouldReduceMotion
@@ -260,10 +262,10 @@ export function FaqView() {
                                                                 exit={
                                                                     shouldReduceMotion
                                                                         ? {
-                                                                            height: 0,
-                                                                            opacity: 0,
-                                                                            transition: { duration: 0 },
-                                                                        }
+                                                                              height: 0,
+                                                                              opacity: 0,
+                                                                              transition: { duration: 0 },
+                                                                          }
                                                                         : { height: 0, opacity: 0 }
                                                                 }
                                                                 id={panelId}

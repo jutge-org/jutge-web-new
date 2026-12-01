@@ -71,8 +71,9 @@ export function PyodideHelpDialog() {
                             <li>
                                 <strong className="font-medium text-foreground">Enter</strong> runs the current line.{' '}
                                 <strong className="font-medium text-foreground">Shift+Enter</strong> inserts a newline.
-                                An unfinished block keeps the <strong className="font-medium text-foreground">...</strong>{' '}
-                                prompt until the block is complete.
+                                An unfinished block keeps the{' '}
+                                <strong className="font-medium text-foreground">...</strong> prompt until the block is
+                                complete.
                             </li>
                             <li>
                                 <strong className="font-medium text-foreground">Tab</strong> completes the name at the

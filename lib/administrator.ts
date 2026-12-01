@@ -1,13 +1,5 @@
 export type AdministratorTab =
-    | 'dashboard'
-    | 'queue'
-    | 'exams'
-    | 'users'
-    | 'instructors'
-    | 'courses'
-    | 'statistics'
-    | 'heatmaps'
-    | 'ranking'
+    'dashboard' | 'queue' | 'exams' | 'users' | 'instructors' | 'courses' | 'statistics' | 'heatmaps' | 'ranking'
 
 export type AdministratorNavItem = {
     tab: AdministratorTab

@@ -37,8 +37,7 @@ export function UserProfileBasicView() {
         return <PageSpinner />
     }
 
-    const birthYear =
-        profile.birth_year != null && profile.birth_year > 0 ? String(profile.birth_year) : '—'
+    const birthYear = profile.birth_year != null && profile.birth_year > 0 ? String(profile.birth_year) : '—'
 
     return (
         <div className="flex flex-1 flex-col">
@@ -66,13 +65,7 @@ export function UserProfileBasicView() {
                     </ProfileFormRow>
 
                     <ProfileFormRow label="Birth year" htmlFor="profile-birth-year">
-                        <Input
-                            id="profile-birth-year"
-                            value={birthYear}
-                            readOnly
-                            tabIndex={-1}
-                            className="w-full"
-                        />
+                        <Input id="profile-birth-year" value={birthYear} readOnly tabIndex={-1} className="w-full" />
                     </ProfileFormRow>
 
                     <ProfileFormRow label="Country" htmlFor="profile-country">

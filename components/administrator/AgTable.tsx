@@ -129,12 +129,7 @@ export function AgTableAutoHeight({ wrapperBorder = true, themeParams, rowData, 
     const theme = useAgTheme(wrapperBorder, resolvedThemeParams)
 
     return (
-        <div
-            className={cn(
-                AG_TABLE_CLASS,
-                hasRows && '[&_.ag-grid-scrolling-rows]:min-h-0!',
-            )}
-        >
+        <div className={cn(AG_TABLE_CLASS, hasRows && '[&_.ag-grid-scrolling-rows]:min-h-0!')}>
             <AgGridReact
                 {...props}
                 rowData={rowData}

@@ -24,7 +24,10 @@ function interpolate(template: string, params?: Record<string, string | number |
  * Lightweight English string lookup (replaces i18next for the wrapped feature).
  * Supports nested keys, `{{param}}` interpolation, and `_one` / `_other` plurals.
  */
-export function t(key: string, params?: Record<string, string | number | undefined> & { defaultValue?: string }): string {
+export function t(
+    key: string,
+    params?: Record<string, string | number | undefined> & { defaultValue?: string },
+): string {
     const count = params?.count
     if (typeof count === 'number') {
         const pluralKey = count === 1 ? `${key}_one` : `${key}_other`

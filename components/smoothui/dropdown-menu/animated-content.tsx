@@ -1,9 +1,6 @@
 'use client'
 
-import {
-    DropdownMenuContent,
-    DropdownMenuSubContent,
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenuContent, DropdownMenuSubContent } from '@/components/ui/dropdown-menu'
 import { SPRING_DEFAULT } from '@/components/smoothui/lib/animation'
 import { cn } from '@/lib/utils'
 import { motion, useReducedMotion } from 'motion/react'

@@ -17,11 +17,7 @@ import { RankingSlide } from '@/components/wrapped/slides/RankingSlide'
 import { RecapSlide } from '@/components/wrapped/slides/RecapSlide'
 import { RhythmSlide } from '@/components/wrapped/slides/RhythmSlide'
 import { VerdictSlide } from '@/components/wrapped/slides/VerdictSlide'
-import {
-    buildWrappedTimelineSteps,
-    WrappedTimeline,
-    WRAPPED_SETTINGS_STEP,
-} from '@/components/wrapped/WrappedTimeline'
+import { buildWrappedTimelineSteps, WrappedTimeline, WRAPPED_SETTINGS_STEP } from '@/components/wrapped/WrappedTimeline'
 import { Card, CardContent } from '@/components/ui/card'
 import jutge from '@/lib/jutge'
 import { fetchWrappedData, type WrappedLoadResult } from '@/lib/wrapped/fetchWrappedData'
@@ -179,12 +175,7 @@ export function WrappedDeck({ period, onChangeDates }: WrappedDeckProps) {
                 <Card className="rounded-2xl border border-border shadow-sm">
                     <CardContent className="flex min-h-72 flex-col items-start justify-center gap-4 py-10">
                         <p className="text-sm text-destructive">{result.message}</p>
-                        <SmoothButton
-                            type="button"
-                            variant="outline"
-                            onClick={onChangeDates}
-                            prefix={<CalendarIcon />}
-                        >
+                        <SmoothButton type="button" variant="outline" onClick={onChangeDates} prefix={<CalendarIcon />}>
                             {t('deck.changeDates')}
                         </SmoothButton>
                     </CardContent>
@@ -211,11 +202,6 @@ export function WrappedDeck({ period, onChangeDates }: WrappedDeckProps) {
     ]
 
     return (
-        <WrappedTimeline
-            allowClickNavigation
-            currentStep={index + 1}
-            onStepChange={handleTimelineStep}
-            steps={steps}
-        />
+        <WrappedTimeline allowClickNavigation currentStep={index + 1} onStepChange={handleTimelineStep} steps={steps} />
     )
 }

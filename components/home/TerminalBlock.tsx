@@ -53,11 +53,19 @@ export function TerminalBlock() {
                         delay={180}
                         triggerOnView
                     >
-                        Use the web interface for everyday tasks, and the terminal for heavy lifting.
-                        Install the Jutge CLI to call the API, and the Jutge Toolkit to author and upload problems.
+                        Use the web interface for everyday tasks, and the terminal for heavy lifting. Install the Jutge
+                        CLI to call the API, and the Jutge Toolkit to author and upload problems.
                     </MaskRevealUp>
                     <div className="mt-8 text-left">
-                        <MacTerminal lines={LINES} loop loopPause={5000} prompt="~ %" rows={12} theme={theme} title="Terminal" />
+                        <MacTerminal
+                            lines={LINES}
+                            loop
+                            loopPause={5000}
+                            prompt="~ %"
+                            rows={12}
+                            theme={theme}
+                            title="Terminal"
+                        />
                     </div>
                 </motion.div>
             </div>

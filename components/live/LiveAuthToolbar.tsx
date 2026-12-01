@@ -132,11 +132,7 @@ export function LiveAuthToolbar() {
                 </SmoothDropdownMenuContent>
             </DropdownMenu>
             {isStudent ? (
-                <LiveSignOutDialog
-                    open={dialogOpen}
-                    onOpenChange={setDialogOpen}
-                    intent={dialogIntent}
-                />
+                <LiveSignOutDialog open={dialogOpen} onOpenChange={setDialogOpen} intent={dialogIntent} />
             ) : null}
         </>
     )

@@ -173,9 +173,7 @@ export default function MacTerminal({
     const styles = THEME_STYLES[resolvedTheme]
     const resolvedMaxHeight = typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight
     const logStyle =
-        rows != null && rows > 0
-            ? { height: `calc(${rows} * 1.625em + 1.5rem)` }
-            : { maxHeight: resolvedMaxHeight }
+        rows != null && rows > 0 ? { height: `calc(${rows} * 1.625em + 1.5rem)` } : { maxHeight: resolvedMaxHeight }
     const hasLightHandlers = Boolean(onClose || onMinimize)
 
     useEffect(() => {

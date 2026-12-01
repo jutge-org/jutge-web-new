@@ -32,10 +32,7 @@ export function writeLiveControllerEntry(controller: boolean): void {
 export type AuthReadyExamsOut = GetReadyExamsOut
 
 /** Step B — credentials only, no session token (`auth.getReadyExams`). */
-export async function fetchReadyExamsUnauthenticated(
-    email: string,
-    password: string,
-): Promise<AuthReadyExamsOut> {
+export async function fetchReadyExamsUnauthenticated(email: string, password: string): Promise<AuthReadyExamsOut> {
     jutge.meta = null
     return jutge.auth.getReadyExams({ email, password })
 }

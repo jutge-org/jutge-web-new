@@ -64,16 +64,13 @@ export function LiveHeaderClock() {
         displayMode === 'icon'
             ? 'Clock hidden'
             : now
-                ? formatWallTime(now, displayMode)
-                : placeholderWallTime(displayMode)
+              ? formatWallTime(now, displayMode)
+              : placeholderWallTime(displayMode)
 
     const phosphor = CLOCK_PHOSPHOR[color]
     const arcadePalette = ['transparent', phosphor] as const
 
-    const tooltip =
-        displayMode === 'icon'
-            ? 'Clock hidden — open settings'
-            : `${timeLabel} — open clock settings`
+    const tooltip = displayMode === 'icon' ? 'Clock hidden — open settings' : `${timeLabel} — open clock settings`
 
     return (
         <DropdownMenu>
@@ -96,10 +93,7 @@ export function LiveHeaderClock() {
                                     type="button"
                                     variant="outline"
                                     size="sm"
-                                    className={cn(
-                                        headerToolbarOutlineButtonClassName,
-                                        'h-8 px-1.5 py-0',
-                                    )}
+                                    className={cn(headerToolbarOutlineButtonClassName, 'h-8 px-1.5 py-0')}
                                     aria-label={`Current time ${timeLabel}. Open clock settings.`}
                                 >
                                     <ArcadePixel
@@ -133,10 +127,7 @@ export function LiveHeaderClock() {
                 </DropdownMenuRadioGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel>Color</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                    value={color}
-                    onValueChange={(value) => setColor(value as ClockColor)}
-                >
+                <DropdownMenuRadioGroup value={color} onValueChange={(value) => setColor(value as ClockColor)}>
                     <DropdownMenuRadioItem value="blue">Blue</DropdownMenuRadioItem>
                     <DropdownMenuRadioItem value="green">Green</DropdownMenuRadioItem>
                     <DropdownMenuRadioItem value="red">Red</DropdownMenuRadioItem>

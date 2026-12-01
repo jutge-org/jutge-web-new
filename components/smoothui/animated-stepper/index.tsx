@@ -85,9 +85,7 @@ export default function AnimatedStepper({
     const id = useId()
 
     const [internalStep, setInternalStep] = useState(defaultStep)
-    const prevStepRef = useRef(
-        controlledStep !== undefined ? controlledStep : defaultStep,
-    )
+    const prevStepRef = useRef(controlledStep !== undefined ? controlledStep : defaultStep)
     const directionRef = useRef<1 | -1>(1)
 
     const isControlled = controlledStep !== undefined
@@ -135,11 +133,7 @@ export default function AnimatedStepper({
         [canNavigate, variant, activeStep, steps.length, handleStepChange],
     )
 
-    const progress = disabled
-        ? 0
-        : steps.length > 1
-          ? activeStep / (steps.length - 1)
-          : 0
+    const progress = disabled ? 0 : steps.length > 1 ? activeStep / (steps.length - 1) : 0
     const isHorizontal = variant === 'horizontal'
     const circleSize = compact ? 'h-8 w-8 text-xs' : 'h-10 w-10 text-sm'
     const checkSize = compact ? 'h-4 w-4' : 'h-5 w-5'
@@ -160,9 +154,7 @@ export default function AnimatedStepper({
                 aria-label="Progress steps"
                 className={cn(
                     'relative flex w-full',
-                    isHorizontal
-                        ? 'flex-row items-start justify-between'
-                        : 'flex-col items-start gap-2',
+                    isHorizontal ? 'flex-row items-start justify-between' : 'flex-col items-start gap-2',
                     isHorizontal && showLabels && 'pb-6',
                 )}
                 role="group"
@@ -192,9 +184,7 @@ export default function AnimatedStepper({
                         <div
                             className={cn(
                                 'relative z-10 flex',
-                                isHorizontal
-                                    ? 'flex-col items-center'
-                                    : 'items-center gap-3',
+                                isHorizontal ? 'flex-col items-center' : 'items-center gap-3',
                             )}
                             key={`${id}-step-${step.label}`}
                         >
@@ -206,10 +196,8 @@ export default function AnimatedStepper({
                                     'relative flex shrink-0 items-center justify-center rounded-full border-2 font-medium',
                                     circleSize,
                                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                                    isActive &&
-                                        'border-primary bg-primary text-primary-foreground',
-                                    isCompleted &&
-                                        'border-primary bg-primary text-primary-foreground',
+                                    isActive && 'border-primary bg-primary text-primary-foreground',
+                                    isCompleted && 'border-primary bg-primary text-primary-foreground',
                                     !(isActive || isCompleted) &&
                                         'border-muted-foreground/30 bg-background text-muted-foreground',
                                     canNavigate ? 'cursor-pointer' : 'cursor-default',
@@ -222,11 +210,7 @@ export default function AnimatedStepper({
                                 tabIndex={disabled ? -1 : isActive ? 0 : -1}
                                 transition={shouldReduceMotion ? { duration: 0 } : SPRING}
                                 type="button"
-                                whileTap={
-                                    canNavigate && !shouldReduceMotion
-                                        ? { scale: 0.9 }
-                                        : undefined
-                                }
+                                whileTap={canNavigate && !shouldReduceMotion ? { scale: 0.9 } : undefined}
                             >
                                 {isActive && !shouldReduceMotion && (
                                     <motion.span
@@ -243,79 +227,31 @@ export default function AnimatedStepper({
                                 <AnimatePresence initial={false} mode="wait">
                                     {isCompleted ? (
                                         <motion.span
-                                            animate={
-                                                shouldReduceMotion
-                                                    ? { opacity: 1 }
-                                                    : { opacity: 1, scale: 1 }
-                                            }
-                                            exit={
-                                                shouldReduceMotion
-                                                    ? { opacity: 0 }
-                                                    : { opacity: 0, scale: 0.5 }
-                                            }
-                                            initial={
-                                                shouldReduceMotion
-                                                    ? { opacity: 0 }
-                                                    : { opacity: 0, scale: 0.5 }
-                                            }
+                                            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.5 }}
+                                            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.5 }}
                                             key="check"
-                                            transition={
-                                                shouldReduceMotion
-                                                    ? { duration: 0 }
-                                                    : SPRING_BOUNCY
-                                            }
+                                            transition={shouldReduceMotion ? { duration: 0 } : SPRING_BOUNCY}
                                         >
                                             {step.icon ?? <CheckIcon className={checkSize} />}
                                         </motion.span>
                                     ) : step.icon ? (
                                         <motion.span
-                                            animate={
-                                                shouldReduceMotion
-                                                    ? { opacity: 1 }
-                                                    : { opacity: 1, scale: 1 }
-                                            }
-                                            exit={
-                                                shouldReduceMotion
-                                                    ? { opacity: 0 }
-                                                    : { opacity: 0, scale: 0.8 }
-                                            }
-                                            initial={
-                                                shouldReduceMotion
-                                                    ? { opacity: 0 }
-                                                    : { opacity: 0, scale: 0.8 }
-                                            }
+                                            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+                                            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
                                             key="icon"
-                                            transition={
-                                                shouldReduceMotion
-                                                    ? { duration: 0 }
-                                                    : SPRING
-                                            }
+                                            transition={shouldReduceMotion ? { duration: 0 } : SPRING}
                                         >
                                             {step.icon}
                                         </motion.span>
                                     ) : (
                                         <motion.span
-                                            animate={
-                                                shouldReduceMotion
-                                                    ? { opacity: 1 }
-                                                    : { opacity: 1, scale: 1 }
-                                            }
-                                            exit={
-                                                shouldReduceMotion
-                                                    ? { opacity: 0 }
-                                                    : { opacity: 0, scale: 0.8 }
-                                            }
-                                            initial={
-                                                shouldReduceMotion
-                                                    ? { opacity: 0 }
-                                                    : { opacity: 0, scale: 0.8 }
-                                            }
+                                            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+                                            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
                                             key="number"
-                                            transition={
-                                                shouldReduceMotion
-                                                    ? { duration: 0 }
-                                                    : SPRING
-                                            }
+                                            transition={shouldReduceMotion ? { duration: 0 } : SPRING}
                                         >
                                             {step.stepNumber ?? index + 1}
                                         </motion.span>
@@ -339,17 +275,13 @@ export default function AnimatedStepper({
                                             isHorizontal && compact
                                                 ? 'truncate text-[10px] leading-tight'
                                                 : 'whitespace-nowrap text-sm',
-                                            isActive
-                                                ? 'text-foreground'
-                                                : 'text-muted-foreground',
+                                            isActive ? 'text-foreground' : 'text-muted-foreground',
                                         )}
                                     >
                                         {step.label}
                                     </p>
                                     {step.description && !(isHorizontal && compact) ? (
-                                        <p className="text-xs text-muted-foreground">
-                                            {step.description}
-                                        </p>
+                                        <p className="text-xs text-muted-foreground">{step.description}</p>
                                     ) : null}
                                 </div>
                             )}

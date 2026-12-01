@@ -67,9 +67,7 @@ export async function fetchProblemTestcase(
     }
 }
 
-export type ProblemTestcaseActionResult =
-    | { ok: true; testcase: DecodedTestcase }
-    | { ok: false; error: string }
+export type ProblemTestcaseActionResult = { ok: true; testcase: DecodedTestcase } | { ok: false; error: string }
 
 export async function fetchProblemTestcaseAction(
     client: JutgeApiClient,

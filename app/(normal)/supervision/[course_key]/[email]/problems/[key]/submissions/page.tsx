@@ -4,7 +4,10 @@ import { SupervisorGate } from '@/components/ClientGates'
 import { ProblemDetail } from '@/components/problems/ProblemDetail'
 import { SubmissionsList } from '@/components/submissions/SubmissionsList'
 import { SupervisionPageShell } from '@/components/supervision/SupervisionPageShell'
-import { SupervisionProblemNav, supervisionProblemNavPropsFromDetail } from '@/components/supervision/SupervisionProblemNav'
+import {
+    SupervisionProblemNav,
+    supervisionProblemNavPropsFromDetail,
+} from '@/components/supervision/SupervisionProblemNav'
 import { supervisionContextWithMeta, useSupervisionPageMeta } from '@/hooks/use-supervision-page-meta'
 import { useSupervisionParams } from '@/hooks/use-supervision-params'
 import { useSupervisionProblemShell } from '@/hooks/use-supervision-problem-shell'

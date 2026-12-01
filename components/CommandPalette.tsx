@@ -635,8 +635,8 @@ export function CommandPalette() {
                             </CommandGroup>
                         ) : null}
                         {!loading &&
-                            (hasCommands || hasProblems || hasCourses || hasExams || hasRecents) &&
-                            hasSections ? (
+                        (hasCommands || hasProblems || hasCourses || hasExams || hasRecents) &&
+                        hasSections ? (
                             <CommandSeparator />
                         ) : null}
                         {!loading && filteredSections.app.length > 0 ? (
@@ -661,8 +661,8 @@ export function CommandPalette() {
                             </CommandGroup>
                         ) : null}
                         {!loading &&
-                            (hasCommands || hasProblems || hasCourses || hasExams || hasRecents || hasSections) &&
-                            hasProfile ? (
+                        (hasCommands || hasProblems || hasCourses || hasExams || hasRecents || hasSections) &&
+                        hasProfile ? (
                             <CommandSeparator />
                         ) : null}
                         {!loading && filteredSections.profile.length > 0 ? (
@@ -687,14 +687,14 @@ export function CommandPalette() {
                             </CommandGroup>
                         ) : null}
                         {!loading &&
-                            (hasCommands ||
-                                hasProblems ||
-                                hasCourses ||
-                                hasExams ||
-                                hasRecents ||
-                                hasSections ||
-                                hasProfile) &&
-                            hasInterpreters ? (
+                        (hasCommands ||
+                            hasProblems ||
+                            hasCourses ||
+                            hasExams ||
+                            hasRecents ||
+                            hasSections ||
+                            hasProfile) &&
+                        hasInterpreters ? (
                             <CommandSeparator />
                         ) : null}
                         {!loading && filteredSections.interpreters.length > 0 ? (
@@ -719,15 +719,15 @@ export function CommandPalette() {
                             </CommandGroup>
                         ) : null}
                         {!loading &&
-                            (hasCommands ||
-                                hasProblems ||
-                                hasCourses ||
-                                hasExams ||
-                                hasRecents ||
-                                hasSections ||
-                                hasProfile ||
-                                hasInterpreters) &&
-                            hasUtilities ? (
+                        (hasCommands ||
+                            hasProblems ||
+                            hasCourses ||
+                            hasExams ||
+                            hasRecents ||
+                            hasSections ||
+                            hasProfile ||
+                            hasInterpreters) &&
+                        hasUtilities ? (
                             <CommandSeparator />
                         ) : null}
                         {!loading && filteredSections.utilities.length > 0 ? (
@@ -752,16 +752,16 @@ export function CommandPalette() {
                             </CommandGroup>
                         ) : null}
                         {!loading &&
-                            (hasCommands ||
-                                hasProblems ||
-                                hasCourses ||
-                                hasExams ||
-                                hasRecents ||
-                                hasSections ||
-                                hasProfile ||
-                                hasInterpreters ||
-                                hasUtilities) &&
-                            hasDocumentation ? (
+                        (hasCommands ||
+                            hasProblems ||
+                            hasCourses ||
+                            hasExams ||
+                            hasRecents ||
+                            hasSections ||
+                            hasProfile ||
+                            hasInterpreters ||
+                            hasUtilities) &&
+                        hasDocumentation ? (
                             <CommandSeparator />
                         ) : null}
                         {!loading && filteredSections.documentation.length > 0 ? (
@@ -786,17 +786,17 @@ export function CommandPalette() {
                             </CommandGroup>
                         ) : null}
                         {!loading &&
-                            (hasCommands ||
-                                hasProblems ||
-                                hasCourses ||
-                                hasExams ||
-                                hasRecents ||
-                                hasSections ||
-                                hasProfile ||
-                                hasInterpreters ||
-                                hasUtilities ||
-                                hasDocumentation) &&
-                            hasAbout ? (
+                        (hasCommands ||
+                            hasProblems ||
+                            hasCourses ||
+                            hasExams ||
+                            hasRecents ||
+                            hasSections ||
+                            hasProfile ||
+                            hasInterpreters ||
+                            hasUtilities ||
+                            hasDocumentation) &&
+                        hasAbout ? (
                             <CommandSeparator />
                         ) : null}
                         {!loading && filteredSections.about.length > 0 ? (

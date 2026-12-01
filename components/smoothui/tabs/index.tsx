@@ -68,10 +68,8 @@ const indicatorStyles = (variant: TabsVariant, reduceMotion: boolean) =>
             ? 'transition-none'
             : 'transition-[transform,width,height] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
         variant === 'underline' && 'bg-brand',
-        variant === 'pill' &&
-            'rounded-full border border-foreground/15 bg-background shadow-sm dark:bg-foreground/15',
-        variant === 'segment' &&
-            'rounded-md border border-foreground/15 bg-background shadow-sm dark:bg-foreground/15',
+        variant === 'pill' && 'rounded-full border border-foreground/15 bg-background shadow-sm dark:bg-foreground/15',
+        variant === 'segment' && 'rounded-md border border-foreground/15 bg-background shadow-sm dark:bg-foreground/15',
     )
 
 /**
@@ -111,13 +109,7 @@ const TabsList = ({ className, variant = 'underline', children, ...props }: Tabs
 
 const TabsTab = ({ className, ...props }: TabsTabProps) => {
     const variant = useContext(TabsVariantContext)
-    return (
-        <TabsPrimitive.Tab
-            className={cn(tabStyles(variant), className)}
-            data-slot="tabs-tab"
-            {...props}
-        />
-    )
+    return <TabsPrimitive.Tab className={cn(tabStyles(variant), className)} data-slot="tabs-tab" {...props} />
 }
 
 const TabsPanel = ({ className, animated = false, ...props }: TabsPanelProps) => {

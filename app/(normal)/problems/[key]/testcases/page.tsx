@@ -15,18 +15,13 @@ import { instructorResourceAccessState } from '@/lib/data/instructorSharedResour
 import { fetchProblemTestcaseNames } from '@/lib/data/problemTestcases'
 
 type TestcasesLoadState =
-    | { status: 'loading' }
-    | { status: 'not_shared' }
-    | { status: 'ready'; testcaseNames: string[] }
+    { status: 'loading' } | { status: 'not_shared' } | { status: 'ready'; testcaseNames: string[] }
 
 export default function ProblemTestcasesPage() {
     return (
         <AuthedGate>
             {(user) => (
-                <ProblemTestcasesPageContent
-                    isInstructor={user.instructor}
-                    isAdministrator={user.administrator}
-                />
+                <ProblemTestcasesPageContent isInstructor={user.instructor} isAdministrator={user.administrator} />
             )}
         </AuthedGate>
     )

@@ -137,9 +137,8 @@ async function resolveSupervisionSubmission(
 
             const submissions = await getSupervisedSubmissionsForProblems(client, ctx, parsed.problem_nm)
             return (
-                submissions.find(
-                    (submission) => supervisionSubmissionRouteId(ctx, submission) === submission_id,
-                ) ?? null
+                submissions.find((submission) => supervisionSubmissionRouteId(ctx, submission) === submission_id) ??
+                null
             )
         }
     })

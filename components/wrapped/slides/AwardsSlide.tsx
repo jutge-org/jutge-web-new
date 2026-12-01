@@ -50,9 +50,7 @@ export function AwardsSlide({ insights }: AwardsSlideProps) {
                                 >
                                     {award.title}
                                 </Link>
-                                <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">
-                                    {award.info}
-                                </p>
+                                <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{award.info}</p>
                                 <p className="mt-2 text-xs text-muted-foreground">{award.timeLabel}</p>
                                 {award.problemId ? (
                                     <Link

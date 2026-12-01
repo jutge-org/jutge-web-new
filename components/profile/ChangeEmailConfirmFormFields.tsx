@@ -115,8 +115,8 @@ export function ChangeEmailConfirmFormFields({
                         code to <span className="font-medium text-foreground">{newEmail}</span>.
                     </p>
                     <p>
-                        Enter both codes and your current password.
-                        After the change, you session will end and you will need to sign in with your new email.
+                        Enter both codes and your current password. After the change, you session will end and you will
+                        need to sign in with your new email.
                     </p>
                     <p>If you don&apos;t receive the emails, wait a few minutes and check your spam folder.</p>
                 </div>

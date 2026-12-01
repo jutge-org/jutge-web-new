@@ -12,10 +12,7 @@ import {
     ringPointFromClockDeg,
     ringTickSegment,
 } from '@/components/live/examRingGeometry'
-import {
-    ControllerExamStatusBadge,
-    ControllerStartExamButton,
-} from '@/components/live/LiveControllerExamCard'
+import { ControllerExamStatusBadge, ControllerStartExamButton } from '@/components/live/LiveControllerExamCard'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
@@ -39,8 +36,7 @@ import { cn } from '@/lib/utils'
 
 const CONTROLLER_RING = createExamRingLayout(260, 34)
 /** Matches `bg-destructive/15` on the Finished status badge. */
-const CONTROLLER_FINISHED_RING_STROKE =
-    'color-mix(in oklab, var(--color-destructive) 20%, var(--color-background))'
+const CONTROLLER_FINISHED_RING_STROKE = 'color-mix(in oklab, var(--color-destructive) 20%, var(--color-background))'
 const INSTANT_MARK_NEAR_NOW_MS = 5 * 60 * 1000
 const END_MARK_DOT_R = 4.5
 /** Radial extent of the blue “now” tick on each side of the ring track centerline. */
@@ -115,9 +111,7 @@ function controllerRingWindow(
     tutorStatus: LiveTutorStatus,
 ): { startMs: number; endMaxMs: number; spanMs: number } {
     const startMs =
-        parseIsoMs(tutorStatus.time_start) ??
-        parseIsoMs(exam.time_start) ??
-        new Date(exam.exp_time_start).getTime()
+        parseIsoMs(tutorStatus.time_start) ?? parseIsoMs(exam.time_start) ?? new Date(exam.exp_time_start).getTime()
     const endMaxMs = parseIsoMs(tutorStatus.time_end_max) ?? finishTimeMs(exam, null)
     const spanMs = Math.max(endMaxMs - startMs, 60_000)
     return { startMs, endMaxMs, spanMs }
@@ -199,29 +193,14 @@ function ControllerRingFace({
             ? ringArcPath(EXAM_RING_START_CLOCK_DEG, fractionToRingClockDeg(elapsed), center, center, radius)
             : ''
     const showNowTick =
-        nowTickFraction != null &&
-        Number.isFinite(nowTickFraction) &&
-        nowTickFraction >= 0 &&
-        nowTickFraction <= 1
+        nowTickFraction != null && Number.isFinite(nowTickFraction) && nowTickFraction >= 0 && nowTickFraction <= 1
     const nowTickPath = showNowTick
-        ? ringTickSegment(
-            fractionToRingClockDeg(nowTickFraction),
-            center,
-            center,
-            radius,
-            NOW_TICK_HALF_LENGTH,
-        )
+        ? ringTickSegment(fractionToRingClockDeg(nowTickFraction), center, center, radius, NOW_TICK_HALF_LENGTH)
         : ''
 
     return (
         <div className="relative shrink-0" style={{ width: size, height: size }}>
-            <svg
-                width={size}
-                height={size}
-                viewBox={`0 0 ${size} ${size}`}
-                className="shrink-0"
-                aria-hidden
-            >
+            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0" aria-hidden>
                 {variant === 'dashed' ? (
                     <path
                         d={trackPath}
@@ -346,10 +325,7 @@ function EndMarkLegend({ marks, now }: { marks: EndMarkSpec[]; now: number }) {
                     const participants = endMarkParticipantLabel(mark)
                     return (
                         <tr key={mark.id} className="border-b border-border last:border-b-0">
-                            <th
-                                scope="row"
-                                className="px-3 py-2 text-left align-middle font-medium text-foreground"
-                            >
+                            <th scope="row" className="px-3 py-2 text-left align-middle font-medium text-foreground">
                                 <span className="inline-flex items-center gap-2">
                                     <span
                                         className="size-2.5 shrink-0 rounded-full"
@@ -510,10 +486,7 @@ export function ControllerExamTimerCard({
     const startDelayed = phase === 'waiting' && now > opensAtMs
     const delayedMs = startDelayed ? Math.max(0, now - opensAtMs) : 0
 
-    const { startMs, endMaxMs, spanMs } = useMemo(
-        () => controllerRingWindow(exam, tutorStatus),
-        [exam, tutorStatus],
-    )
+    const { startMs, endMaxMs, spanMs } = useMemo(() => controllerRingWindow(exam, tutorStatus), [exam, tutorStatus])
 
     const [roster, setRoster] = useState<LiveRosterEntry[] | null>(null)
 
@@ -554,8 +527,7 @@ export function ControllerExamTimerCard({
     }, [phase, tutorStatus, startMs, spanMs, roster])
 
     const nowFraction = phase === 'running' ? Math.max(0, Math.min(1, (now - startMs) / spanMs)) : null
-    const nowTickFraction =
-        phase === 'waiting' ? null : Math.max(0, Math.min(1, (now - startMs) / spanMs))
+    const nowTickFraction = phase === 'waiting' ? null : Math.max(0, Math.min(1, (now - startMs) / spanMs))
     const elapsedMs = phase === 'running' ? Math.max(0, now - startMs) : 0
     const untilLatestEndMs = phase === 'running' ? Math.max(0, endMaxMs - now) : 0
     const showHumanUntilEnd = untilLatestEndMs > 15 * 60 * 1000
@@ -630,10 +602,7 @@ export function ControllerExamTimerCard({
             </div>
             <div className="flex min-h-[min(100%,17.5rem)] min-w-0 items-center justify-center self-stretch">
                 {phase === 'waiting' ? (
-                    <ControllerStartExamButton
-                        contest={exam.contest != 0}
-                        onStarted={session.refresh}
-                    />
+                    <ControllerStartExamButton contest={exam.contest != 0} onStarted={session.refresh} />
                 ) : (
                     <div className="flex w-full max-w-sm justify-center lg:justify-start">
                         <ControllerTimerLegendPanel phase={phase} endMarks={endMarks} now={now} />

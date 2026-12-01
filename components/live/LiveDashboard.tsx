@@ -111,10 +111,7 @@ export function LiveDashboard() {
         return (
             <LivePage>
                 {session.error ? <LiveNotice>{session.error}</LiveNotice> : null}
-                <section
-                    aria-labelledby="live-controller-exam-heading"
-                    className="flex w-full flex-col gap-4"
-                >
+                <section aria-labelledby="live-controller-exam-heading" className="flex w-full flex-col gap-4">
                     <LiveControllerExamCard
                         className="w-full"
                         exam={tutorExam}
@@ -127,18 +124,11 @@ export function LiveDashboard() {
                             exam={tutorExam}
                             tutorStatus={tutorStatus}
                         />
-                        <ControllerExamParticipantsCard
-                            className="w-full sm:min-w-0 sm:flex-1"
-                            exam={tutorExam}
-                        />
+                        <ControllerExamParticipantsCard className="w-full sm:min-w-0 sm:flex-1" exam={tutorExam} />
                     </div>
                     <Card className="w-full overflow-hidden rounded-2xl border border-border bg-card py-0 shadow-sm ring-0">
                         <CardContent className="p-0">
-                            <ControllerExamTimerCard
-                                exam={tutorExam}
-                                now={timerNow}
-                                tutorStatus={tutorStatus}
-                            />
+                            <ControllerExamTimerCard exam={tutorExam} now={timerNow} tutorStatus={tutorStatus} />
                         </CardContent>
                     </Card>
                     <LiveControllerExamResourcesCard className="w-full" exam={tutorExam} />
@@ -192,10 +182,7 @@ export function LiveDashboard() {
                     setDocError={setDocError}
                 />
             ) : null}
-            <section
-                aria-labelledby="live-dev-heading"
-                className={cn(status !== 'running' && 'mt-auto shrink-0')}
-            >
+            <section aria-labelledby="live-dev-heading" className={cn(status !== 'running' && 'mt-auto shrink-0')}>
                 <SmoothCollapsible defaultOpen={false} className="flex flex-col gap-4">
                     <SmoothCollapsibleTrigger id="live-dev-heading">
                         <span className="text-lg font-medium">Dev</span>
@@ -284,11 +271,7 @@ function StudentExamSections({
             </section>
             {showDocuments ? (
                 <section className="flex flex-col gap-4" aria-labelledby="live-documents-heading">
-                    <LiveExamDocumentsSection
-                        documents={documents}
-                        docError={docError}
-                        onError={setDocError}
-                    />
+                    <LiveExamDocumentsSection documents={documents} docError={docError} onError={setDocError} />
                 </section>
             ) : null}
             {submissions && submissions.length > 0 ? (

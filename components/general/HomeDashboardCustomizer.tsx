@@ -55,9 +55,7 @@ export function HomeDashboardCustomizer({ administrator }: { administrator: bool
     const savedModules = useOpenWebDashboardModules()
     const setDashboardModules = useOpenWebSettingsStore((state) => state.setDashboardModules)
     const stopEditing = useDashboardCustomizationStore((state) => state.stopEditing)
-    const [draft, setDraft] = useState<DashboardModuleId[]>(() =>
-        visibleDashboardModules(savedModules, administrator),
-    )
+    const [draft, setDraft] = useState<DashboardModuleId[]>(() => visibleDashboardModules(savedModules, administrator))
     const [activeId, setActiveId] = useState<DashboardModuleId | null>(null)
     // Order as it was when the drag started, restored if the drag is cancelled (Escape).
     const dragStartOrderRef = useRef<DashboardModuleId[] | null>(null)

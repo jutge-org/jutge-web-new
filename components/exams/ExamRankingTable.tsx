@@ -35,10 +35,7 @@ export function ExamRankingTable({
                             <td></td>
                             {showAvatars && <td></td>}
                             {examProblems.map((problem, index) => (
-                                <td
-                                    key={index}
-                                    className="bg-muted border-2 border-background rounded-lg h-12 w-12"
-                                >
+                                <td key={index} className="bg-muted border-2 border-background rounded-lg h-12 w-12">
                                     <div className="flex flex-col justify-center items-center">
                                         <Image
                                             src={`https://jutge.org/img/examicons/${problem.icon}.svg`}

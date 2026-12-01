@@ -114,7 +114,10 @@ export function UnregistrationView({ recaptchaConfigured, executeRecaptcha }: Un
                             <div className="hidden sm:block" />
                             <div className="min-w-0 space-y-6">
                                 <div className="space-y-3 text-sm text-muted-foreground">
-                                    <p>Follow the instructions below to unregister your account and clear all your data from Jutge.org.</p>
+                                    <p>
+                                        Follow the instructions below to unregister your account and clear all your data
+                                        from Jutge.org.
+                                    </p>
                                     <p>Take into account that once you unregister...</p>
                                     <ul className="space-y-2 text-foreground">
                                         <li className="flex gap-2">
@@ -127,7 +130,9 @@ export function UnregistrationView({ recaptchaConfigured, executeRecaptcha }: Un
                                             <span className="shrink-0" aria-hidden>
                                                 ⚡
                                             </span>
-                                            <span>You will not be able to access your submitted solutions anymore.</span>
+                                            <span>
+                                                You will not be able to access your submitted solutions anymore.
+                                            </span>
                                         </li>
                                         <li className="flex gap-2">
                                             <span className="shrink-0" aria-hidden>

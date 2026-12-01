@@ -131,10 +131,7 @@ function SummaryMetricsCard({
 }) {
     return (
         <Card
-            className={cn(
-                'h-full rounded-2xl',
-                dashboardHomeWidgetShellClass('border-t-sky-500', cardAccentsEnabled),
-            )}
+            className={cn('h-full rounded-2xl', dashboardHomeWidgetShellClass('border-t-sky-500', cardAccentsEnabled))}
         >
             <CardHeader className="p-0">
                 <Link
