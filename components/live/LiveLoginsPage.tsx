@@ -30,11 +30,11 @@ import {
 import { cn } from '@/lib/utils'
 
 type LiveLoginsRefreshSpeed = '300' | '60' | '0'
-type LiveLoginsView = 'multiple' | 'all'
+type LiveLoginsView = 'multiple' | 'all' | 'plagiarism'
 
 const LIVE_LOGINS_REFRESH_SPEED_STORAGE_KEY = 'jutge:live-logins-refresh-speed'
 const LIVE_LOGINS_VIEW_STORAGE_KEY = 'jutge:live-logins-view'
-const liveLoginsSegmentTabClassName = cn(candySegmentTabClassName, 'w-44 flex-none shrink-0 whitespace-nowrap')
+const liveLoginsIpPanelClassName = cn(smoothSegmentTabsPanelClassName, 'flex flex-col gap-4')
 
 function parseLiveLoginsRefreshSpeed(value: string | null | undefined): LiveLoginsRefreshSpeed {
     if (value === '300' || value === '60' || value === '0') return value
@@ -59,7 +59,7 @@ function liveRosterEntryHasIps(entry: LiveRosterEntry): boolean {
 }
 
 function parseLiveLoginsView(value: string | null | undefined): LiveLoginsView {
-    if (value === 'multiple' || value === 'all') return value
+    if (value === 'multiple' || value === 'all' || value === 'plagiarism') return value
     return 'multiple'
 }
 
@@ -76,7 +76,7 @@ function writeLiveLoginsView(view: LiveLoginsView): void {
     }
 }
 
-function LiveLoginsRefreshToolbar({
+function LiveLoginsIpViewBar({
     speed,
     onSpeedChange,
     onRefresh,
@@ -91,15 +91,6 @@ function LiveLoginsRefreshToolbar({
 }) {
     return (
         <div className="flex flex-row flex-wrap items-center gap-2">
-            <TabsList variant="segment" className={cn(candySegmentTabsListClassName, 'w-auto shrink-0')}>
-                <TabsTab value="multiple" className={liveLoginsSegmentTabClassName}>
-                    Multiple IPs
-                </TabsTab>
-                <TabsTab value="all" className={liveLoginsSegmentTabClassName}>
-                    All IPs
-                </TabsTab>
-                <TabsIndicator className={candyTabIndicatorClassName} />
-            </TabsList>
             {summary ? <p className="min-w-0 text-sm text-muted-foreground">{summary}</p> : null}
             <div className="grow" />
             <div className="flex shrink-0 flex-row items-center gap-2">
@@ -145,7 +136,7 @@ function LiveLoginsRefreshToolbar({
                                 className="shrink-0"
                                 onClick={onRefresh}
                                 disabled={refreshing}
-                                aria-label="Refresh IP control"
+                                aria-label="Refresh IPs"
                             >
                                 <RefreshCwIcon
                                     className={cn('size-4', refreshing && 'animate-spin')}
@@ -153,7 +144,7 @@ function LiveLoginsRefreshToolbar({
                                 />
                             </Button>
                         </TooltipTrigger>
-                        <TooltipContent side="top">Refresh IP control</TooltipContent>
+                        <TooltipContent side="top">Refresh IPs</TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
             </div>
@@ -273,16 +264,15 @@ export function LiveLoginsPage() {
         [roster],
     )
 
-    const toolbarSummary = useMemo(() => {
-        if (view === 'multiple') {
-            if (multipleIpRows === null) return null
-            if (multipleIpRows.length === 0) return null
-            return `${multipleIpRows.length} access${multipleIpRows.length === 1 ? '' : 'es'} with multiple IPs.`
-        }
-        if (rosterWithIps === null) return null
-        if (rosterWithIps.length === 0) return null
+    const multipleIpSummary = useMemo(() => {
+        if (multipleIpRows === null || multipleIpRows.length === 0) return null
+        return `${multipleIpRows.length} access${multipleIpRows.length === 1 ? '' : 'es'} with multiple IPs.`
+    }, [multipleIpRows])
+
+    const allIpsSummary = useMemo(() => {
+        if (rosterWithIps === null || rosterWithIps.length === 0) return null
         return `${rosterWithIps.length} login${rosterWithIps.length === 1 ? '' : 's'}.`
-    }, [view, multipleIpRows, rosterWithIps])
+    }, [rosterWithIps])
 
     const reload = useCallback(async () => {
         const next = await fetchLiveLoginsPageData()
@@ -333,7 +323,7 @@ export function LiveLoginsPage() {
         }
         return (
             <LivePage>
-                <LiveNotice>IP control is for tutors.</LiveNotice>
+                <LiveNotice>Control is for tutors.</LiveNotice>
             </LivePage>
         )
     }
@@ -349,16 +339,28 @@ export function LiveLoginsPage() {
                 }}
                 className="w-full gap-4"
             >
-                <LiveLoginsRefreshToolbar
-                    speed={speed}
-                    onSpeedChange={setSpeed}
-                    onRefresh={refreshNow}
-                    refreshing={refreshing}
-                    summary={toolbarSummary}
-                />
-                {error ? <LiveNotice>{error}</LiveNotice> : null}
-                {loading && roster === null ? <LiveSpinner /> : null}
-                <TabsPanel value="multiple" className={smoothSegmentTabsPanelClassName}>
+                <TabsList variant="segment" className={candySegmentTabsListClassName}>
+                    <TabsTab value="multiple" className={candySegmentTabClassName}>
+                        Multiple IPs
+                    </TabsTab>
+                    <TabsTab value="all" className={candySegmentTabClassName}>
+                        All IPs
+                    </TabsTab>
+                    <TabsTab value="plagiarism" className={candySegmentTabClassName}>
+                        Plagiarism
+                    </TabsTab>
+                    <TabsIndicator className={candyTabIndicatorClassName} />
+                </TabsList>
+                <TabsPanel value="multiple" className={liveLoginsIpPanelClassName}>
+                    <LiveLoginsIpViewBar
+                        speed={speed}
+                        onSpeedChange={setSpeed}
+                        onRefresh={refreshNow}
+                        refreshing={refreshing}
+                        summary={multipleIpSummary}
+                    />
+                    {error ? <LiveNotice>{error}</LiveNotice> : null}
+                    {loading && roster === null ? <LiveSpinner /> : null}
                     {multipleIpRows && multipleIpRows.length > 0 ? (
                         <ul className="flex list-none flex-col gap-4">
                             {multipleIpRows.map((row) => (
@@ -370,7 +372,16 @@ export function LiveLoginsPage() {
                     ) : null}
                     {multipleIpRows !== null && multipleIpRows.length === 0 ? <LiveMultipleIpsEmptyCard /> : null}
                 </TabsPanel>
-                <TabsPanel value="all" className={smoothSegmentTabsPanelClassName}>
+                <TabsPanel value="all" className={liveLoginsIpPanelClassName}>
+                    <LiveLoginsIpViewBar
+                        speed={speed}
+                        onSpeedChange={setSpeed}
+                        onRefresh={refreshNow}
+                        refreshing={refreshing}
+                        summary={allIpsSummary}
+                    />
+                    {error ? <LiveNotice>{error}</LiveNotice> : null}
+                    {loading && roster === null ? <LiveSpinner /> : null}
                     {rosterWithIps && rosterWithIps.length > 0 ? (
                         <ul className="flex list-none flex-col gap-4">
                             {rosterWithIps.map((entry) => (
@@ -381,6 +392,9 @@ export function LiveLoginsPage() {
                         </ul>
                     ) : null}
                     {rosterWithIps !== null && rosterWithIps.length === 0 ? <LiveAllIpsEmptyCard /> : null}
+                </TabsPanel>
+                <TabsPanel value="plagiarism" className={smoothSegmentTabsPanelClassName}>
+                    <p className="text-sm text-muted-foreground">To be done</p>
                 </TabsPanel>
             </TabsRoot>
         </LivePage>

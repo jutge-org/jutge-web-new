@@ -1,7 +1,7 @@
 'use client'
 
 import {
-    MonitorIcon,
+    HatGlassesIcon as UserGlassIcon,
     BookText,
     ChartPieIcon,
     EyeIcon,
@@ -41,8 +41,9 @@ export function LiveNavMenuItemIcon({ href, className }: { href: string; classNa
             return <EyeIcon aria-hidden className={iconClass} />
         case '/statistics':
             return <ChartPieIcon aria-hidden className={iconClass} />
+        case '/control':
         case '/ip-control':
-            return <MonitorIcon aria-hidden className={iconClass} />
+            return <UserGlassIcon aria-hidden className={iconClass} />
         case '/watch':
             return <EyeIcon aria-hidden className={iconClass} />
         case '/interpreters':

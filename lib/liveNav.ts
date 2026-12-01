@@ -38,7 +38,7 @@ export function liveNavItems(
         items.push(
             { href: '/ranking', label: 'Ranking' },
             { href: '/statistics', label: 'Statistics' },
-            { href: '/ip-control', label: 'IP Control' },
+            { href: '/control', label: 'Control' },
             ...LIVE_META_NAV,
         )
         return items
