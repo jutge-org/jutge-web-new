@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { notFound, useParams } from 'next/navigation'
 
+import { useAuth } from '@/components/AuthProvider'
 import { SupervisorGate } from '@/components/ClientGates'
 import { ProblemDetail } from '@/components/problems/ProblemDetail'
 import { SubmissionDetailView } from '@/components/submissions/SubmissionDetailView'
@@ -50,6 +51,7 @@ export default function SupervisionSubmissionDetailPage() {
 }
 
 function SupervisionSubmissionDetailPageContent() {
+    const { user } = useAuth()
     const params = useParams<{ key: string; submission_id: string }>()
     const key = params.key
     const submission_id = params.submission_id
@@ -220,6 +222,9 @@ function SupervisionSubmissionDetailPageContent() {
                 problemKey={key}
                 navigation={navigation ?? null}
                 getTestcaseHref={getTestcaseHref}
+                jutgeAiAnalyseHref={
+                    user?.instructor === true ? `${submissionHref}/jutge-ai` : undefined
+                }
             />
         </>
     )

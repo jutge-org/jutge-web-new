@@ -1,7 +1,11 @@
+'use client'
+
+import { BotIcon } from 'lucide-react'
 import Link from 'next/link'
 
 import { VerdictLink } from '@/components/documentation/ReferenceLink'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import SmoothButton from '@/components/smoothui/smooth-button'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { buildSubmissionTestcaseHref, getSubmissionTestcaseType, sortSubmissionAnalysisRows } from '@/lib/submissions'
 import type { SubmissionAnalysisRow } from '@/lib/data/submissions'
@@ -11,6 +15,7 @@ type SubmissionAnalysisCardProps = {
     problemKey: string
     submissionId: string
     getTestcaseHref?: (testcase: string) => string | null
+    jutgeAiAnalyseHref?: string
 }
 
 export function SubmissionAnalysisCard({
@@ -18,6 +23,7 @@ export function SubmissionAnalysisCard({
     problemKey,
     submissionId,
     getTestcaseHref,
+    jutgeAiAnalyseHref,
 }: SubmissionAnalysisCardProps) {
     const sortedAnalysis = sortSubmissionAnalysisRows(analysis)
 
@@ -25,6 +31,16 @@ export function SubmissionAnalysisCard({
         <Card className="gap-0 pt-2 pb-2 ring-0 border border-border shadow-sm">
             <CardHeader className="border-b border-border px-4 py-2">
                 <CardTitle className="text-lg font-semibold">Analysis</CardTitle>
+                {jutgeAiAnalyseHref ? (
+                    <CardAction>
+                        <SmoothButton asChild color="blue" size="xs" variant="candy">
+                            <Link href={jutgeAiAnalyseHref}>
+                                <BotIcon aria-hidden />
+                                Analyse with JutgeAI
+                            </Link>
+                        </SmoothButton>
+                    </CardAction>
+                ) : null}
             </CardHeader>
             <CardContent className="px-4 py-2">
                 <table className="w-auto text-sm">

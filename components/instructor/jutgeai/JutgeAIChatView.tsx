@@ -15,7 +15,19 @@ import { useEffect, useRef, useState } from 'react'
 
 const USAGE_JSON_START = '---USAGE_JSON_START---'
 const USAGE_JSON_END = '---USAGE_JSON_END---'
-const PREFERRED_MODEL = 'openai/gpt-4.1-mini'
+const DEFAULT_PREFERRED_MODEL = 'openai/gpt-4.1-mini'
+
+export type JutgeAIChatViewProps = {
+    /** Default / locked model id (e.g. supervision flow). */
+    preferredModel?: string
+    /** When true, hide the model picker and always use `preferredModel`. */
+    lockModel?: boolean
+    /** When set, sends this user message once after load (not shown in the input). */
+    initialPrompt?: string | null
+    /** While true, wait before bootstrapping `initialPrompt`. */
+    preparingInitialPrompt?: boolean
+    preparingLabel?: string
+}
 
 type Phase = 'idle' | 'thinking' | 'streaming' | 'done' | 'error'
 
@@ -27,28 +39,43 @@ type UiMessage = {
     failed?: boolean
 }
 
-export function JutgeAIChatView() {
-    const [models, setModels] = useState<string[]>([])
-    const [selectedModel, setSelectedModel] = useState(PREFERRED_MODEL)
+export function JutgeAIChatView({
+    preferredModel,
+    lockModel = false,
+    initialPrompt = null,
+    preparingInitialPrompt = false,
+    preparingLabel = 'Preparing…',
+}: JutgeAIChatViewProps = {}) {
+    const resolvedPreferred = preferredModel ?? DEFAULT_PREFERRED_MODEL
+    const [models, setModels] = useState<string[]>(lockModel && preferredModel ? [preferredModel] : [])
+    const [selectedModel, setSelectedModel] = useState(resolvedPreferred)
     const [messages, setMessages] = useState<UiMessage[]>([])
     const [input, setInput] = useState('')
     const [phase, setPhase] = useState<Phase>('idle')
     const idRef = useRef(0)
     const requestRef = useRef(0)
     const abortRef = useRef<AbortController | null>(null)
+    const bootstrapRef = useRef(false)
 
     useEffect(() => {
+        if (lockModel && preferredModel) {
+            setSelectedModel(preferredModel)
+            setModels([preferredModel])
+            return
+        }
+
         async function loadModels() {
             const list = await fetchJutgeaiSupportedModels()
             setModels(list)
             setSelectedModel((current) => {
                 if (list.length === 0) return current
                 if (list.includes(current)) return current
-                return list.includes(PREFERRED_MODEL) ? PREFERRED_MODEL : list[0]
+                if (list.includes(resolvedPreferred)) return resolvedPreferred
+                return list[0]
             })
         }
-        loadModels()
-    }, [])
+        void loadModels()
+    }, [lockModel, preferredModel, resolvedPreferred])
 
     useEffect(() => {
         if (phase !== 'done') return
@@ -142,6 +169,17 @@ export function JutgeAIChatView() {
         }
     }
 
+    useEffect(() => {
+        if (bootstrapRef.current || preparingInitialPrompt) return
+        const text = initialPrompt?.trim()
+        if (!text || !selectedModel) return
+
+        bootstrapRef.current = true
+        const user: UiMessage = { id: nextId(), role: 'user', content: text, createdAt: Date.now() }
+        void streamReply([user])
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot bootstrap when prompt becomes ready
+    }, [initialPrompt, preparingInitialPrompt, selectedModel])
+
     function handleSubmit(value: string) {
         const text = value.trim()
         if (!text || !selectedModel || busy) return
@@ -181,7 +219,11 @@ export function JutgeAIChatView() {
     return (
         <div className="flex min-h-[calc(100dvh-6.5rem)] flex-col">
             <div className="mx-auto flex w-full max-w-3xl grow flex-col gap-6 px-4 py-6">
-                {messages.length === 0 ? (
+                {preparingInitialPrompt ? (
+                    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+                        <AILoader label={preparingLabel} showElapsed />
+                    </div>
+                ) : messages.length === 0 ? (
                     <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
                         <div aria-hidden="true">
                             <SiriOrb size="88px" state={orbState} />
@@ -217,7 +259,9 @@ export function JutgeAIChatView() {
                                 timestamp={formatTime(message.createdAt)}
                             >
                                 {isUser ? (
-                                    <p className="whitespace-pre-wrap">{message.content}</p>
+                                    <MarkdownText className="max-w-none text-base! text-foreground prose-p:text-foreground prose-li:text-foreground prose-strong:text-foreground">
+                                        {message.content}
+                                    </MarkdownText>
                                 ) : (
                                     <AssistantBody live={live} message={message} />
                                 )}
@@ -246,26 +290,32 @@ export function JutgeAIChatView() {
                         state={promptState}
                         value={input}
                     >
-                        <Select
-                            disabled={busy || models.length === 0}
-                            onValueChange={setSelectedModel}
-                            value={selectedModel}
-                        >
-                            <SelectTrigger
-                                aria-label="Model"
-                                className="max-w-[40vw] border-0 bg-transparent shadow-none sm:max-w-56"
-                                size="sm"
+                        {lockModel ? (
+                            <span className="max-w-[40vw] truncate px-2 text-xs text-muted-foreground sm:max-w-56">
+                                {selectedModel}
+                            </span>
+                        ) : (
+                            <Select
+                                disabled={busy || models.length === 0}
+                                onValueChange={setSelectedModel}
+                                value={selectedModel}
                             >
-                                <SelectValue placeholder={models.length === 0 ? 'Loading models…' : 'Model'} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {models.map((model) => (
-                                    <SelectItem key={model} value={model}>
-                                        {model}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                                <SelectTrigger
+                                    aria-label="Model"
+                                    className="max-w-[40vw] border-0 bg-transparent shadow-none sm:max-w-56"
+                                    size="sm"
+                                >
+                                    <SelectValue placeholder={models.length === 0 ? 'Loading models…' : 'Model'} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {models.map((model) => (
+                                        <SelectItem key={model} value={model}>
+                                            {model}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
                     </AIPromptInput>
                 </div>
             </div>
@@ -283,7 +333,7 @@ function AssistantBody({ message, live }: { message: UiMessage; live: boolean })
     if (looksLikeMarkdown(message.content)) {
         return <MarkdownText className="max-w-none text-base! text-foreground">{message.content}</MarkdownText>
     }
-    return <AIResponse className="text-base" isStreaming={live} text={message.content} />
+    return <AIResponse className="w-full text-base" isStreaming={live} text={message.content} />
 }
 
 function UserMark() {

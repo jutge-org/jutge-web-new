@@ -24,7 +24,6 @@ const ACTION_STYLES = `
     color 150ms ease;
 }
 .ai-message-action-agent { --ai-message-slide: -6px; }
-.ai-message-action-user { --ai-message-slide: 6px; }
 .ai-message-root:hover .ai-message-action,
 .ai-message-root:focus-within .ai-message-action {
   opacity: 1;
@@ -178,8 +177,7 @@ const AIMessage = ({
             className={cn(
                 // The reveal is scoped to this class rather than Tailwind's `group`, so a
                 // `group` ancestor elsewhere on the page cannot reveal every row at once.
-                'ai-message-root flex w-full gap-2.5',
-                isUser ? 'flex-row-reverse' : 'flex-row',
+                'ai-message-root flex w-full flex-row gap-2.5',
                 className,
             )}
         >
@@ -188,12 +186,13 @@ const AIMessage = ({
 
             {avatar ? <div className="mt-0.5 shrink-0">{avatar}</div> : null}
 
-            <div className={cn('flex min-w-0 flex-col gap-1', isUser && 'items-end')}>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div
                     className={cn(
-                        'w-fit max-w-prose text-sm leading-relaxed',
+                        'text-sm leading-relaxed',
+                        'w-full min-w-0 max-w-none',
                         bubble && 'rounded-2xl px-3.5 py-2.5',
-                        bubble && isUser && 'rounded-br-md bg-foreground px-6 text-background',
+                        bubble && isUser && 'max-h-96 overflow-y-auto rounded-bl-md bg-muted text-foreground',
                         bubble && !isUser && 'rounded-bl-md bg-muted text-foreground',
                         !bubble && 'text-foreground',
                     )}
@@ -201,12 +200,10 @@ const AIMessage = ({
                     {children}
                 </div>
 
-                <div className={cn('flex items-center gap-1 px-1', isUser ? 'flex-row-reverse' : 'flex-row')}>
-                    {/* The timestamp comes first so it stays pinned to the edge the
-              bubble is anchored to — left for the assistant, right for the
-              user. Putting the (always-mounted, invisible) action slots before
-              it pushed it toward the middle of the row, where it read as
-              floating in nothing. */}
+                <div className="flex flex-row items-center gap-1 px-1">
+                    {/* The timestamp comes first so it stays pinned to the left edge
+              of the message column. Putting the (always-mounted, invisible)
+              action slots before it pushed it toward the middle of the row. */}
                     {timestamp ? <span className="text-muted-foreground text-xs tabular-nums">{timestamp}</span> : null}
 
                     {/* Always mounted, only faded — mounting the row on hover changed its
@@ -222,7 +219,7 @@ const AIMessage = ({
                                 aria-pressed={action.active}
                                 className={cn(
                                     'ai-message-action size-7',
-                                    isUser ? 'ai-message-action-user' : 'ai-message-action-agent',
+                                    'ai-message-action-agent',
                                     action.active ? 'text-foreground' : 'text-muted-foreground',
                                 )}
                                 key={action.key}

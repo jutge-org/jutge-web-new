@@ -75,6 +75,7 @@ type SubmissionDetailViewProps =
           problemKey: string
           navigation?: SubmissionNavLinks | null
           getTestcaseHref?: (testcase: string) => string | null
+          jutgeAiAnalyseHref?: string
       }
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
@@ -130,6 +131,7 @@ function SubmissionDetailViewLoaded({
     problemKey,
     navigation,
     getTestcaseHref,
+    jutgeAiAnalyseHref,
 }: Extract<SubmissionDetailViewProps, { loading?: false; data: SubmissionDetailCore }>) {
     const { submission } = data
     useCelebratePendingToAc(data.verdict)
@@ -239,6 +241,7 @@ function SubmissionDetailViewLoaded({
                         problemKey={problemKey}
                         submissionId={submission.submission_id}
                         getTestcaseHref={getTestcaseHref}
+                        jutgeAiAnalyseHref={jutgeAiAnalyseHref}
                     />
                 ) : null}
 

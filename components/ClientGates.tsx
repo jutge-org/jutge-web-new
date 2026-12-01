@@ -35,15 +35,9 @@ export function AdministratorGate({ children }: GateProps) {
     return typeof children === 'function' ? children(user) : children
 }
 
-export function SupervisorGate({ children }: GateProps) {
-    const { user, loading } = useAuth()
-    const live = useOptionalLiveSession()
-    if (loading || live?.loading) return null
-    if (live) {
-        if (!live.authenticated) return <LiveSignInRequiredCard />
-        if (live.role !== 'tutor') return <AccessDeniedGate />
-        if (typeof children !== 'function') return children
-        const sessionUser: SessionUser = user ?? {
+function supervisorGateSessionUser(user: SessionUser | null, live: NonNullable<ReturnType<typeof useOptionalLiveSession>>): SessionUser {
+    return (
+        user ?? {
             id: live.email ?? '',
             name: live.name ?? live.email ?? '',
             nickname: null,
@@ -53,10 +47,38 @@ export function SupervisorGate({ children }: GateProps) {
             administrator: live.administrator,
             tutor: true,
         }
-        return children(sessionUser)
+    )
+}
+
+export function SupervisorGate({ children }: GateProps) {
+    const { user, loading } = useAuth()
+    const live = useOptionalLiveSession()
+    if (loading || live?.loading) return null
+    if (live) {
+        if (!live.authenticated) return <LiveSignInRequiredCard />
+        if (live.role !== 'tutor') return <AccessDeniedGate />
+        if (typeof children !== 'function') return children
+        return children(supervisorGateSessionUser(user, live))
     }
     if (!user) return <LoginGate />
     if (!canAccessSupervision(user)) return <AccessDeniedGate />
+    return typeof children === 'function' ? children(user) : children
+}
+
+export function SupervisorInstructorGate({ children }: GateProps) {
+    const { user, loading } = useAuth()
+    const live = useOptionalLiveSession()
+    if (loading || live?.loading) return null
+    if (live) {
+        if (!live.authenticated) return <LiveSignInRequiredCard />
+        if (live.role !== 'tutor') return <AccessDeniedGate />
+        if (!live.instructor) return <AccessDeniedGate />
+        if (typeof children !== 'function') return children
+        return children(supervisorGateSessionUser(user, live))
+    }
+    if (!user) return <LoginGate />
+    if (!canAccessSupervision(user)) return <AccessDeniedGate />
+    if (!user.instructor) return <AccessDeniedGate />
     return typeof children === 'function' ? children(user) : children
 }
 
