@@ -212,7 +212,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 : {
                     field: 'problem_id',
                     headerName: 'Problem',
-                    ...(narrowProblemColumn ? { width: 108 } : { width: 124 }),
+                    ...(narrowProblemColumn ? { width: 120 } : { width: 130 }),
                     sortable: true,
                     filter: showToolbar,
                     hide: !columnVisibility.problem_id,
@@ -241,8 +241,8 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 },
             {
                 field: 'submission_id',
-                headerName: 'Submission',
-                width: evenControllerColumns ? 108 : 130,
+                headerName: evenControllerColumns ? 'Sub' : 'Submission',
+                width: evenControllerColumns ? 90 : 130,
                 sortable: true,
                 filter: showToolbar,
                 hide: !columnVisibility.submission_id,
@@ -258,7 +258,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'verdict',
                 headerName: 'Verdict',
-                width: evenControllerColumns ? 100 : showAnnotationColumn ? 160 : 120,
+                width: evenControllerColumns ? 200 : showAnnotationColumn ? 160 : 120,
                 sortable: true,
                 filter: showToolbar,
                 hide: !columnVisibility.verdict,
