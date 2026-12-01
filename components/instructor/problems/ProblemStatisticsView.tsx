@@ -383,7 +383,9 @@ function StatisticsSettingsDialog({
         <FloatingToolbar>
             <Dialog open={open} onOpenChange={onOpenChange}>
                 <DialogTrigger asChild>
-                    <SmoothButton color="blue" variant="candy"
+                    <SmoothButton
+                        color="blue"
+                        variant="candy"
                         size="icon"
                         className="h-14 w-14 rounded-full"
                         aria-label="Open statistics period settings"
@@ -437,18 +439,38 @@ function StatisticsSettingsDialog({
                             />
                         </div>
                     </div>
-                    <DialogFooter className="flex flex-col gap-0">
-                        <Button variant="outline" onClick={handleResetDraft} className="w-full">
+                    <DialogFooter className="flex flex-col gap-2">
+                        <SmoothButton
+                            type="button"
+                            color="neutral"
+                            variant="soft"
+                            size="xs"
+                            className="w-full"
+                            onClick={handleResetDraft}
+                        >
                             <RotateCcwIcon className="h-4 w-4" />
                             Reset
-                        </Button>
+                        </SmoothButton>
                         <DialogClose asChild>
-                            <Button variant="outline" className="w-full">
+                            <SmoothButton
+                                type="button"
+                                color="destructive"
+                                variant="candy"
+                                size="xs"
+                                className="w-full"
+                            >
                                 <XIcon className="h-4 w-4" />
                                 Cancel
-                            </Button>
+                            </SmoothButton>
                         </DialogClose>
-                        <SmoothButton color="blue" variant="candy" size="xs" onClick={handleAccept} className="w-full">
+                        <SmoothButton
+                            type="button"
+                            color="green"
+                            variant="candy"
+                            size="xs"
+                            className="w-full"
+                            onClick={handleAccept}
+                        >
                             <CheckIcon className="h-4 w-4" />
                             Accept
                         </SmoothButton>
