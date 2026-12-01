@@ -360,6 +360,7 @@ type MainNavRoleSubmenuProps = {
     label: string
     indexHref: string
     indexLabel?: string
+    showIndexSeparator?: boolean
     items: readonly MainNavSubmenuItem[]
     footerItems?: readonly MainNavSubmenuItem[]
     pathname: string
@@ -372,6 +373,7 @@ function MainNavRoleSubmenu({
     label,
     indexHref,
     indexLabel = 'Index',
+    showIndexSeparator = true,
     items,
     footerItems,
     pathname,
@@ -400,7 +402,7 @@ function MainNavRoleSubmenu({
                             {indexLabel}
                         </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
+                    {showIndexSeparator ? <DropdownMenuSeparator /> : null}
                     {items.map((item) =>
                         item.external ? (
                             <DropdownMenuItem asChild key={item.href}>
@@ -564,6 +566,7 @@ export function MainBreadcrumbsInLayout() {
                                         label={label}
                                         indexHref="/administrator"
                                         indexLabel="Dashboard"
+                                        showIndexSeparator={false}
                                         items={administratorIndexItems}
                                         pathname={pathname}
                                         isCurrentSection={linkIsCurrentMainSection(href)}
