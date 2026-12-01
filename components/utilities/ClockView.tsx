@@ -11,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { useClockFullscreen } from '@/store/clockFullscreen'
-import { BinaryIcon, ClockIcon, FullscreenIcon, Minimize2Icon, RefreshCwIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
+import { BinaryIcon, ClockIcon, Maximize2Icon, Minimize2Icon, RefreshCwIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import ReactClock from 'react-clock'
 import 'react-clock/dist/Clock.css'
@@ -340,7 +340,7 @@ function ClockToolbar({ propertiesOpen, fullscreen, elevated, onPropertiesOpen, 
                             className={cn(fullscreen && 'bg-muted', elevated && 'shadow-md')}
                             onClick={onFullscreenChange}
                         >
-                            {fullscreen ? <Minimize2Icon aria-hidden /> : <FullscreenIcon aria-hidden />}
+                            {fullscreen ? <Minimize2Icon aria-hidden /> : <Maximize2Icon aria-hidden />}
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="top">{fullscreenLabel}</TooltipContent>

@@ -12,7 +12,7 @@ import {
     ListOrderedIcon,
     LockIcon,
     LockOpenIcon,
-    ExpandIcon,
+    Maximize2Icon,
     FileXIcon,
     FolderXIcon,
     MapIcon,
@@ -623,7 +623,7 @@ export function UtilityCodeEditor({ variant }: UtilityCodeEditorProps) {
                         {variant === 'embedded' ? (
                             <ToolbarIconButton label="Open full screen" asChild>
                                 <Link href={UTILITY_EDITOR_VIEW_HREF}>
-                                    <ExpandIcon />
+                                    <Maximize2Icon />
                                 </Link>
                             </ToolbarIconButton>
                         ) : (
