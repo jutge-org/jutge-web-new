@@ -149,9 +149,11 @@ export function SubmissionsList(props: SubmissionsListProps) {
 
     const okKoCounts = useMemo(() => tallySubmissionOkKo(rows), [rows])
     const showStudentEmail = variant === 'default' && rows.some((row) => row.studentEmail)
-    const evenControllerColumns = !showAnnotationColumn && showStudentEmail
+    const liveCompactTable = variant === 'default' && site.kind !== 'normal' && !showAnnotationColumn
+    const evenControllerColumns = liveCompactTable && showStudentEmail
+    const liveSingleStudentTable = liveCompactTable && !showStudentEmail
     const narrowProblemColumn = variant === 'default' && site.kind !== 'normal'
-    const liveControllerSubmissions = variant === 'default' && site.kind !== 'normal' && showStudentEmail
+    const liveControllerSubmissions = liveCompactTable
 
     const onRowClicked = useCallback(
         (event: RowClickedEvent<SubmissionRow>) => {
@@ -212,7 +214,11 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 : {
                     field: 'problem_id',
                     headerName: 'Problem',
-                    ...(narrowProblemColumn ? { width: 120 } : { width: 130 }),
+                    ...(liveSingleStudentTable
+                        ? { flex: 1, minWidth: 100 }
+                        : narrowProblemColumn
+                          ? { width: 120 }
+                          : { width: 130 }),
                     sortable: true,
                     filter: showToolbar,
                     hide: !columnVisibility.problem_id,
@@ -241,8 +247,8 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 },
             {
                 field: 'submission_id',
-                headerName: evenControllerColumns ? 'Sub' : 'Submission',
-                width: evenControllerColumns ? 90 : 130,
+                headerName: evenControllerColumns || liveSingleStudentTable ? 'Sub' : 'Submission',
+                width: evenControllerColumns || liveSingleStudentTable ? 84 : 130,
                 sortable: true,
                 filter: showToolbar,
                 hide: !columnVisibility.submission_id,
@@ -258,7 +264,9 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'verdict',
                 headerName: 'Verdict',
-                width: evenControllerColumns ? 200 : showAnnotationColumn ? 160 : 120,
+                ...(liveSingleStudentTable
+                    ? { flex: 2, minWidth: 220 }
+                    : { width: evenControllerColumns ? 200 : showAnnotationColumn ? 160 : 120 }),
                 sortable: true,
                 filter: showToolbar,
                 hide: !columnVisibility.verdict,
@@ -301,7 +309,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'compiler_id',
                 headerName: 'Compiler',
-                width: evenControllerColumns ? 100 : 120,
+                width: evenControllerColumns || liveSingleStudentTable ? 100 : 120,
                 sortable: true,
                 filter: showToolbar,
                 hide: !columnVisibility.compiler_id,
@@ -321,7 +329,9 @@ export function SubmissionsList(props: SubmissionsListProps) {
             {
                 field: 'time_inMs',
                 headerName: 'Time',
-                ...(evenControllerColumns ? { flex: 1, minWidth: 132 } : { width: 180 }),
+                ...(evenControllerColumns || liveSingleStudentTable
+                    ? { flex: 1, minWidth: 132 }
+                    : { width: 180 }),
                 sortable: true,
                 filter: true,
                 hide: !columnVisibility.time_inMs,
@@ -354,7 +364,15 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 ]
                 : []),
         ],
-        [columnVisibility, evenControllerColumns, narrowProblemColumn, showAnnotationColumn, showStudentEmail, variant],
+        [
+            columnVisibility,
+            evenControllerColumns,
+            liveSingleStudentTable,
+            narrowProblemColumn,
+            showAnnotationColumn,
+            showStudentEmail,
+            variant,
+        ],
     )
 
     if (loading) {
