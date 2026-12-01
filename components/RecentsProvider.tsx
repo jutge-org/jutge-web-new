@@ -216,8 +216,12 @@ export function RecentsProvider({ children }: RecentsProviderProps) {
     )
 }
 
+export function useOptionalRecents(): RecentsContextValue | null {
+    return useContext(RecentsContext)
+}
+
 export function useRecents() {
-    const context = useContext(RecentsContext)
+    const context = useOptionalRecents()
     if (!context) {
         throw new Error('useRecents must be used within a RecentsProvider')
     }

@@ -4,7 +4,6 @@ import {
     MonitorIcon,
     BookText,
     ChartPieIcon,
-    FileCodeIcon,
     EyeIcon,
     FileBracesCornerIcon,
     FileTextIcon,
@@ -22,13 +21,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /** Same icon mapping as the live header menu (`LiveBreadcrumbsInLayout`). */
-export function LiveNavMenuItemIcon({
-    href,
-    className,
-}: {
-    href: string
-    className?: string
-}): ReactNode {
+export function LiveNavMenuItemIcon({ href, className }: { href: string; className?: string }): ReactNode {
     const iconClass = cn(className)
 
     switch (href) {
@@ -44,12 +37,12 @@ export function LiveNavMenuItemIcon({
             return <TrophyIcon aria-hidden className={iconClass} />
         case '/participants':
             return <UsersIcon aria-hidden className={iconClass} />
+        case '/supervision':
+            return <EyeIcon aria-hidden className={iconClass} />
         case '/statistics':
             return <ChartPieIcon aria-hidden className={iconClass} />
         case '/ip-control':
             return <MonitorIcon aria-hidden className={iconClass} />
-        case '/dev':
-            return <FileCodeIcon aria-hidden className={iconClass} />
         case '/watch':
             return <EyeIcon aria-hidden className={iconClass} />
         case '/interpreters':

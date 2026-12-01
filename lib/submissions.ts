@@ -227,9 +227,9 @@ const SUBMISSION_CODE_EDITOR_PATH = /^\/problems\/[^/]+\/submissions\/[^/]+\/cod
 const SUBMISSION_TESTCASE_DIFF_EDITOR_PATH = /^\/problems\/[^/]+\/submissions\/[^/]+\/diffs\/[^/]+\/diff(\/view)?$/
 const SUBMISSION_DEBUG_EDITOR_PATH = /^\/problems\/[^/]+\/submissions\/[^/]+\/debug\/view$/
 const SUPERVISION_SUBMISSION_CODE_EDITOR_PATH =
-    /^\/supervision\/[^/]+\/[^/]+\/problems\/[^/]+\/submissions\/[^/]+\/code$/
+    /^\/supervision\/(?:[^/]+\/)?[^/]+\/problems\/[^/]+\/submissions\/[^/]+\/code$/
 const SUPERVISION_SUBMISSION_TESTCASE_DIFF_EDITOR_PATH =
-    /^\/supervision\/[^/]+\/[^/]+\/problems\/[^/]+\/submissions\/[^/]+\/diffs\/[^/]+\/diff$/
+    /^\/supervision\/(?:[^/]+\/)?[^/]+\/problems\/[^/]+\/submissions\/[^/]+\/diffs\/[^/]+\/diff$/
 
 export function isFullscreenSubmissionEditorPath(pathname: string): boolean {
     return (

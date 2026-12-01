@@ -16,7 +16,12 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useSupervisionCoursePreference } from '@/hooks/use-supervision-course-preference'
 import { useSupervisionStudentPreference } from '@/hooks/use-supervision-student-preference'
-import { supervisionHref, type SupervisionCourseOption } from '@/lib/supervision'
+import {
+    EXAM_SUPERVISION_ROSTER_KEY,
+    supervisionHref,
+    type SupervisionCourseOption,
+    type SupervisionStudentOption,
+} from '@/lib/supervision'
 import { includesForSearch } from '@/lib/utils'
 import { ChevronsUpDownIcon, EyeIcon } from 'lucide-react'
 import Link from 'next/link'
@@ -27,10 +32,7 @@ type SupervisionFormProps = {
     courses: SupervisionCourseOption[] | null
 }
 
-type StudentOption = {
-    email: string
-    name: string
-}
+type StudentOption = SupervisionStudentOption
 
 function formatStudentLabel(student: StudentOption): string {
     return student.name ? `${student.name} (${student.email})` : student.email
@@ -239,12 +241,12 @@ export function SupervisionForm({ userId, courses }: SupervisionFormProps) {
     const studentPlaceholder = loadingCourses
         ? 'Loading courses…'
         : !courseKey
-            ? 'Select a course first'
-            : loadingStudents
-                ? 'Loading students…'
-                : students.length === 0
-                    ? 'No students in this course'
-                    : 'Select a student…'
+          ? 'Select a course first'
+          : loadingStudents
+            ? 'Loading students…'
+            : students.length === 0
+              ? 'No students in this course'
+              : 'Select a student…'
 
     const superviseHref = courseKey && studentEmail ? supervisionHref(courseKey, studentEmail) : null
 
@@ -271,6 +273,77 @@ export function SupervisionForm({ userId, courses }: SupervisionFormProps) {
                         value={studentEmail}
                         onValueChange={setStudentEmail}
                         disabled={loadingCourses || !courseKey || loadingStudents || students.length === 0}
+                        placeholder={studentPlaceholder}
+                    />
+                </ProfileFormRow>
+                <div className="grid gap-3 pt-2 sm:grid-cols-[10rem_1fr] sm:gap-4">
+                    <div className="hidden sm:block" />
+                    <div className="min-w-0">
+                        {superviseHref ? (
+                            <SmoothButton
+                                asChild
+                                color="accent"
+                                variant="candy"
+                                className="w-full gap-2"
+                                prefix={<EyeIcon className="size-4" aria-hidden />}
+                            >
+                                <Link href={superviseHref}>Supervise</Link>
+                            </SmoothButton>
+                        ) : (
+                            <SmoothButton
+                                type="button"
+                                color="accent"
+                                variant="candy"
+                                disabled
+                                className="w-full gap-2"
+                                prefix={<EyeIcon className="size-4" aria-hidden />}
+                            >
+                                Supervise
+                            </SmoothButton>
+                        )}
+                    </div>
+                </div>
+            </form>
+        </section>
+    )
+}
+
+type ExamSupervisionFormProps = {
+    userId: string
+    students: SupervisionStudentOption[] | null
+}
+
+export function ExamSupervisionForm({ userId, students }: ExamSupervisionFormProps) {
+    const loadingStudents = students === null
+    const studentOptions = students ?? []
+    const [studentEmail, setStudentEmail] = useSupervisionStudentPreference(
+        userId,
+        EXAM_SUPERVISION_ROSTER_KEY,
+        studentOptions,
+    )
+
+    const studentPlaceholder = loadingStudents
+        ? 'Loading participants…'
+        : studentOptions.length === 0
+          ? 'No participants in this exam'
+          : 'Select a participant…'
+
+    const superviseHref = studentEmail ? supervisionHref('', studentEmail, 'exam') : null
+
+    return (
+        <section className="flex justify-center rounded-xl border border-border bg-card shadow-xs">
+            <form
+                className="mb-3 w-full max-w-4xl px-6 py-4"
+                onSubmit={(event) => {
+                    event.preventDefault()
+                }}
+            >
+                <ProfileFormRow label="Participant">
+                    <StudentCombobox
+                        students={studentOptions}
+                        value={studentEmail}
+                        onValueChange={setStudentEmail}
+                        disabled={loadingStudents || studentOptions.length === 0}
                         placeholder={studentPlaceholder}
                     />
                 </ProfileFormRow>

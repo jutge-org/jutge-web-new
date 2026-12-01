@@ -3,6 +3,8 @@
 import { useAuth } from '@/components/AuthProvider'
 import { AccessDeniedGate } from '@/components/AccessDeniedGate'
 import { LoginGate } from '@/components/LoginGate'
+import { LiveSignInRequiredCard } from '@/components/live/LiveSignInRequiredCard'
+import { useOptionalLiveSession } from '@/components/live/LiveSessionProvider'
 import { canAccessSupervision, type SessionUser } from '@/lib/session'
 import type { ReactNode } from 'react'
 
@@ -35,7 +37,24 @@ export function AdministratorGate({ children }: GateProps) {
 
 export function SupervisorGate({ children }: GateProps) {
     const { user, loading } = useAuth()
-    if (loading) return null
+    const live = useOptionalLiveSession()
+    if (loading || live?.loading) return null
+    if (live) {
+        if (!live.authenticated) return <LiveSignInRequiredCard />
+        if (live.role !== 'tutor') return <AccessDeniedGate />
+        if (typeof children !== 'function') return children
+        const sessionUser: SessionUser = user ?? {
+            id: live.email ?? '',
+            name: live.name ?? live.email ?? '',
+            nickname: null,
+            username: live.username,
+            email: live.email ?? '',
+            instructor: live.instructor,
+            administrator: live.administrator,
+            tutor: true,
+        }
+        return children(sessionUser)
+    }
     if (!user) return <LoginGate />
     if (!canAccessSupervision(user)) return <AccessDeniedGate />
     return typeof children === 'function' ? children(user) : children

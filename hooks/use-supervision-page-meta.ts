@@ -6,6 +6,7 @@ import { getCurrentClient } from '@/lib/data/auth'
 import { fetchCourse } from '@/lib/data/courses'
 import { fetchSupervisionStudentProfile } from '@/lib/data/supervision'
 import { buildCourseRow } from '@/lib/courses'
+import jutge from '@/lib/jutge'
 import type { SupervisionContext } from '@/lib/supervision'
 
 export type SupervisionPageMeta = {
@@ -21,6 +22,19 @@ export function useSupervisionPageMeta(context: SupervisionContext): Supervision
         setMeta(undefined)
 
         void (async () => {
+            if (context.scope === 'exam') {
+                const [profile, ctl] = await Promise.all([
+                    fetchSupervisionStudentProfile(context.courseKey, context.email, 'exam'),
+                    jutge.tutor.examctl.get().catch(() => null),
+                ])
+                if (cancelled) return
+                setMeta({
+                    studentName: profile?.name ?? undefined,
+                    courseTitle: ctl?.title,
+                })
+                return
+            }
+
             const client = await getCurrentClient()
             const [profile, courseResult] = await Promise.all([
                 fetchSupervisionStudentProfile(context.courseKey, context.email),
@@ -40,7 +54,7 @@ export function useSupervisionPageMeta(context: SupervisionContext): Supervision
         return () => {
             cancelled = true
         }
-    }, [context.courseKey, context.email])
+    }, [context.courseKey, context.email, context.scope])
 
     return meta
 }

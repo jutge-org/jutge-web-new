@@ -15,6 +15,7 @@ dayjs.extend(relativeTime)
 
 type ExamSubmissionsTableProps = {
     submissions: SubmissionRow[]
+    showAnnotationColumn?: boolean
 }
 
 const ROW_HEIGHT = 32
@@ -22,7 +23,8 @@ const HEADER_HEIGHT = 32
 
 const defaultColDef = {
     sortable: true,
-    filter: true,
+    filter: false,
+    suppressHeaderMenuButton: true,
     resizable: false,
 }
 
@@ -35,7 +37,7 @@ const verdictEmojiCellStyle = {
     paddingRight: 4,
 }
 
-export function ExamSubmissionsTable({ submissions }: ExamSubmissionsTableProps) {
+export function ExamSubmissionsTable({ submissions, showAnnotationColumn = true }: ExamSubmissionsTableProps) {
     const colDefs = useMemo(
         () => [
             {
@@ -146,29 +148,32 @@ export function ExamSubmissionsTable({ submissions }: ExamSubmissionsTableProps)
                 ),
                 valueGetter: (params: { data: SubmissionRow }) => params.data.time_inMs,
             },
-            {
-                field: 'annotation',
-                headerName: 'Annotation',
-                flex: 1,
-                minWidth: 100,
-                cellRenderer: (params: { data: SubmissionRow }) =>
-                    params.data.annotation ? (
-                        <span className="text-muted-foreground">{params.data.annotation}</span>
-                    ) : null,
-                valueGetter: (params: { data: SubmissionRow }) => params.data.annotation ?? '',
-            },
+            ...(showAnnotationColumn
+                ? [
+                      {
+                          field: 'annotation',
+                          headerName: 'Annotation',
+                          flex: 1,
+                          minWidth: 100,
+                          cellRenderer: (params: { data: SubmissionRow }) =>
+                              params.data.annotation ? (
+                                  <span className="text-muted-foreground">{params.data.annotation}</span>
+                              ) : null,
+                          valueGetter: (params: { data: SubmissionRow }) => params.data.annotation ?? '',
+                      },
+                  ]
+                : []),
         ],
-        [],
+        [showAnnotationColumn],
     )
 
     return (
         <TooltipProvider>
-            <div className="min-w-0 overflow-x-auto px-1 pb-px [&_.ag-cell]:overflow-visible">
+            <div className="min-w-0 [&_.ag-cell]:overflow-visible">
                 <AgTableAutoHeight
                     rowData={submissions}
                     columnDefs={colDefs}
                     defaultColDef={defaultColDef}
-                    domLayout="autoHeight"
                     rowHeight={ROW_HEIGHT}
                     headerHeight={HEADER_HEIGHT}
                     wrapperBorder={false}

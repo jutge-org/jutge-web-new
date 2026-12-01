@@ -31,7 +31,7 @@ export function solutionViewHref(pageKey: string, proglang: string): string {
 
 const PROBLEM_SOLUTION_CODE_VIEW_PATH = /^\/problems\/[^/]+\/solutions\/[^/]+\/view$/
 const SUPERVISION_PROBLEM_SOLUTION_CODE_VIEW_PATH =
-    /^\/supervision\/[^/]+\/[^/]+\/problems\/[^/]+\/solutions\/[^/]+\/view$/
+    /^\/supervision\/(?:[^/]+\/)?[^/]+\/problems\/[^/]+\/solutions\/[^/]+\/view$/
 
 export function isFullscreenSolutionEditorPath(pathname: string): boolean {
     return (

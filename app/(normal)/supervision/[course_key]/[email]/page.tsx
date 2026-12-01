@@ -1,13 +1,17 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { notFound, useParams } from 'next/navigation'
+import { notFound } from 'next/navigation'
 
 import { SupervisorGate } from '@/components/ClientGates'
 import { SupervisionPageShell } from '@/components/supervision/SupervisionPageShell'
 import { SupervisionStudentView, SupervisionStudentViewLoading } from '@/components/supervision/SupervisionStudentView'
-import { normalizeCourseKeyParam } from '@/lib/courses'
-import { fetchSupervisionStudentPageData, type SupervisionStudentPageData } from '@/lib/data/supervision'
+import {
+    fetchExamSupervisionStudentPageData,
+    fetchSupervisionStudentPageData,
+    type SupervisionStudentPageData,
+} from '@/lib/data/supervision'
+import { useSupervisionParams } from '@/hooks/use-supervision-params'
 import { supervisionBaseBreadcrumbs } from '@/lib/supervision'
 
 export default function SupervisionStudentPage() {
@@ -19,20 +23,22 @@ export default function SupervisionStudentPage() {
 }
 
 function SupervisionStudentPageContent() {
-    const params = useParams<{ course_key: string; email: string }>()
-    const courseKey = normalizeCourseKeyParam(params.course_key)
-    const email = decodeURIComponent(params.email)
+    const routeContext = useSupervisionParams()
     const [data, setData] = useState<SupervisionStudentPageData | null | undefined>(undefined)
 
     useEffect(() => {
-        void fetchSupervisionStudentPageData(courseKey, email).then(setData)
-    }, [courseKey, email])
+        const request =
+            routeContext.scope === 'exam'
+                ? fetchExamSupervisionStudentPageData(routeContext.email)
+                : fetchSupervisionStudentPageData(routeContext.courseKey, routeContext.email)
+        void request.then(setData)
+    }, [routeContext.courseKey, routeContext.email, routeContext.scope])
 
     if (data === null) {
         notFound()
     }
 
-    const context = data?.supervisionContext ?? { courseKey, email }
+    const context = data?.supervisionContext ?? routeContext
     const breadcrumbs = supervisionBaseBreadcrumbs(context, data?.courseTitle)
 
     return (

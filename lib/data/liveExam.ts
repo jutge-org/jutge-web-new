@@ -5,18 +5,15 @@ import relativeTime from 'dayjs/plugin/relativeTime'
 import jutge from '@/lib/jutge'
 import { saveFileWithDialog } from '@/lib/saveFileWithDialog'
 import { getPreferredLanguageId } from '@/lib/data/auth'
-import {
-    abstractProblemsToIconUrlMap,
-    abstractProblemsToTitleMap,
-} from '@/lib/data/problems'
+import { abstractProblemsToIconUrlMap, abstractProblemsToTitleMap } from '@/lib/data/problems'
 import { fetchSubmissionsInRange } from '@/lib/data/submissions'
-import { parseProblemKey } from '@/lib/problems'
 import {
-    buildSubmissionHref,
-    formatSubmissionTime,
-    parseSubmissionTime,
-    type SubmissionRow,
-} from '@/lib/submissions'
+    examSupervisionContext,
+    examSupervisionSubmissionId,
+    supervisionProblemHref,
+    supervisionSubmissionHref,
+} from '@/lib/supervision'
+import { formatSubmissionTime, parseSubmissionTime, type SubmissionRow } from '@/lib/submissions'
 import { isDocumentZip } from '@/lib/instructor/documents'
 import { getExamStatus } from '@/lib/exams'
 import type { SiteKind } from '@/lib/siteMode'
@@ -46,8 +43,7 @@ export const TUTOR_EXAM_LATEST_SUBMISSION_LIMIT_OPTIONS = [
     { label: 'All', value: TUTOR_EXAM_LATEST_SUBMISSIONS_ALL_LIMIT },
 ] as const
 
-export type TutorExamLatestSubmissionsLimit =
-    (typeof TUTOR_EXAM_LATEST_SUBMISSION_LIMIT_OPTIONS)[number]['value']
+export type TutorExamLatestSubmissionsLimit = (typeof TUTOR_EXAM_LATEST_SUBMISSION_LIMIT_OPTIONS)[number]['value']
 
 export async function fetchTutorExamLatestSubmissions(
     client: JutgeApiClient,
@@ -76,20 +72,19 @@ export async function fetchTutorExamLatestSubmissions(
     const rows = entries.map((entry): SubmissionRow => {
         const problem_id = entry.problem_id
         const problem_nm = entry.problem
-        const parsed = parseProblemKey(problem_id)
-        const problemTitle =
-            problemTitles.get(problem_id) ?? problemTitles.get(problem_nm) ?? problem_nm
-        const problemHref =
-            parsed.kind === 'problem_id' ? `/problems/${parsed.problem_nm}` : `/problems/${problem_id}`
+        const supervisionCtx = examSupervisionContext(entry.email)
+        const problemTitle = problemTitles.get(problem_id) ?? problemTitles.get(problem_nm) ?? problem_nm
+        const problemHref = supervisionProblemHref(supervisionCtx, problem_id)
         const iconUrl = problemIconUrls.get(problem_id) ?? problemIconUrls.get(problem_nm) ?? null
         const verdict = entry.verdict ?? 'Pending'
         const verdictMeta = tables.verdicts[verdict]
         const compilerMeta = tables.compilers[entry.compiler_id]
+        const routeSubmissionId = examSupervisionSubmissionId(entry)
 
         return {
-            submission_id: entry.submission_id,
-            rowKey: `${problem_id}:${entry.submission_id}`,
-            submissionHref: buildSubmissionHref(problem_id, entry.submission_id),
+            submission_id: routeSubmissionId,
+            rowKey: `${problem_id}:${routeSubmissionId}`,
+            submissionHref: supervisionSubmissionHref(supervisionCtx, problem_id, routeSubmissionId),
             problem_id,
             problem_nm,
             problemTitle,
@@ -166,10 +161,7 @@ export function tutorExamCtlToLiveTutorStatus(ctl: TutorExamCtl): LiveTutorStatu
     }
 }
 
-export function formatExamStarterLabel(
-    starterName: string | null,
-    starterEmail: string | null,
-): string | null {
+export function formatExamStarterLabel(starterName: string | null, starterEmail: string | null): string | null {
     const name = starterName?.trim() ?? ''
     const email = starterEmail?.trim() ?? ''
     if (name && email) return `${name} (${email})`

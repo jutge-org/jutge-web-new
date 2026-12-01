@@ -20,19 +20,15 @@ function appendLiveMetaNav(items: LiveNavItem[]): LiveNavItem[] {
     return [...items, ...LIVE_META_NAV]
 }
 
-export function liveNavItems(
-    kind: SiteKind,
-    role: 'student' | 'tutor' | null,
-    started: boolean,
-): LiveNavItem[] {
+export function liveNavItems(kind: SiteKind, role: 'student' | 'tutor' | null, started: boolean): LiveNavItem[] {
     if (role === 'tutor') {
         const items: LiveNavItem[] = [
             { href: '/', label: 'Home' },
             { href: '/problems', label: 'Problems' },
             { href: '/participants', label: 'Participants' },
-            { href: '/submissions', label: 'Submissions' },
-            { href: '/documents', label: 'Documents' },
         ]
+        if (kind === 'exam') items.push({ href: '/supervision', label: 'Supervision' })
+        items.push({ href: '/submissions', label: 'Submissions' }, { href: '/documents', label: 'Documents' })
         items.push(
             { href: '/ranking', label: 'Ranking' },
             { href: '/statistics', label: 'Statistics' },
@@ -70,10 +66,7 @@ export function pathIsUnderOrEqual(pathname: string, segmentUrl: string): boolea
 }
 
 /** Stored page crumbs apply only while the current route is still under the last segment. */
-export function breadcrumbTrailMatchesPathname(
-    pathname: string,
-    segments: readonly MainBreadcrumbSegment[],
-): boolean {
+export function breadcrumbTrailMatchesPathname(pathname: string, segments: readonly MainBreadcrumbSegment[]): boolean {
     if (segments.length === 0) return false
     const last = segments[segments.length - 1]
     return pathIsUnderOrEqual(pathname, last.url)
@@ -107,9 +100,7 @@ const LIVE_META_NAV_HREFS = new Set(LIVE_META_NAV.map((item) => item.href))
 
 /** Controller quick links in the sticky sub-nav (exam sections; no site meta). */
 export function liveTutorHomeNavItems(kind: SiteKind): LiveNavItem[] {
-    const items = liveNavItems(kind, 'tutor', true).filter((item) => !LIVE_META_NAV_HREFS.has(item.href))
-    items.push({ href: '/dev', label: 'Dev' })
-    return items
+    return liveNavItems(kind, 'tutor', true).filter((item) => !LIVE_META_NAV_HREFS.has(item.href))
 }
 
 /** Participant quick links in the sticky sub-nav (exam or contest; no meta sections). */
@@ -123,7 +114,6 @@ export function liveStudentLiveNavItems(kind: SiteKind, exam: RunningExam | null
     if (kind === 'contest' && examStatus(exam) !== 'waiting') {
         items.push({ href: '/ranking', label: 'Ranking' })
     }
-    items.push({ href: '/dev', label: 'Dev' })
     return items
 }
 

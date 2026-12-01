@@ -1,13 +1,15 @@
 'use client'
 
+import type { RowClickedEvent } from 'ag-grid-community'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { SearchIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { fetchProblemSubmissionsRowsAction, fetchSubmissionsRowsAction } from '@/lib/data/submissionsActions'
-import { AgTable, AgTableFull } from '@/components/administrator/AgTable'
+import { AgTableAutoHeight, AgTableFull } from '@/components/administrator/AgTable'
 import { CompilerLink, VerdictLink } from '@/components/documentation/ReferenceLink'
 import { EmailAddressText } from '@/components/general/EmailAddressText'
 import { JutgeIllustratedEmptyState } from '@/components/general/JutgeIllustratedEmptyState'
@@ -32,6 +34,7 @@ import {
     filterSubmissions,
     tallySubmissionOkKo,
 } from '@/lib/submissions'
+import { cn } from '@/lib/utils'
 import { Skeleton } from '../ui/skeleton'
 
 dayjs.extend(relativeTime)
@@ -42,6 +45,7 @@ type SubmissionsListProps =
         variant?: 'default'
         showHelp?: boolean
         showAnnotationColumn?: boolean
+        showToolbar?: boolean
         loading?: boolean
         onRefreshPending?: () => Promise<SubmissionRow[]>
         emptyMessage?: string
@@ -71,9 +75,11 @@ export function SubmissionsList(props: SubmissionsListProps) {
     } = props
     const showAnnotationColumn =
         props.variant === 'problem' ? true : (props.showAnnotationColumn ?? true)
+    const showToolbar = props.variant === 'problem' ? true : (props.showToolbar ?? true)
     const tutorLatestLimit = props.variant === 'problem' ? undefined : props.tutorLatestLimit
     const problemNm = props.variant === 'problem' ? props.problemNm : undefined
     const site = useSiteMode()
+    const router = useRouter()
     const [rows, setRows] = useState(initialRows)
     const [searchQuery, setSearchQuery] = useState('')
     const [verdictFilter, setVerdictFilter] = useState<SubmissionsVerdictFilter>('all')
@@ -142,6 +148,18 @@ export function SubmissionsList(props: SubmissionsListProps) {
     const showStudentEmail = variant === 'default' && rows.some((row) => row.studentEmail)
     const evenControllerColumns = !showAnnotationColumn && showStudentEmail
     const narrowProblemColumn = variant === 'default' && site.kind !== 'normal'
+    const liveControllerSubmissions = variant === 'default' && site.kind !== 'normal' && showStudentEmail
+
+    const onRowClicked = useCallback(
+        (event: RowClickedEvent<SubmissionRow>) => {
+            const href = event.data?.submissionHref
+            if (!liveControllerSubmissions || !href) return
+            const target = event.event?.target
+            if (target instanceof HTMLElement && target.closest('a')) return
+            router.push(href)
+        },
+        [liveControllerSubmissions, router],
+    )
 
     function handleColumnVisibilityChange(field: SubmissionsColumnField, visible: boolean) {
         setColumnVisibility((current) => ({ ...current, [field]: visible }))
@@ -151,19 +169,19 @@ export function SubmissionsList(props: SubmissionsListProps) {
         () => [
             ...(showStudentEmail
                 ? [
-                      {
-                          field: 'studentEmail',
-                          headerName: 'Student',
-                          ...(evenControllerColumns ? { flex: 1, minWidth: 160 } : { width: 220 }),
-                          sortable: true,
-                          filter: true,
-                          cellRenderer: (params: { data: SubmissionRow }) =>
-                              params.data.studentEmail ? (
-                                  <EmailAddressText email={params.data.studentEmail} className="text-sm" />
-                              ) : null,
-                          valueGetter: (params: { data: SubmissionRow }) => params.data.studentEmail ?? '',
-                      },
-                  ]
+                    {
+                        field: 'studentEmail',
+                        headerName: 'Student',
+                        ...(evenControllerColumns ? { flex: 1, minWidth: 160 } : { width: 220 }),
+                        sortable: true,
+                        filter: showToolbar,
+                        cellRenderer: (params: { data: SubmissionRow }) =>
+                            params.data.studentEmail ? (
+                                <EmailAddressText email={params.data.studentEmail} className="text-sm" />
+                            ) : null,
+                        valueGetter: (params: { data: SubmissionRow }) => params.data.studentEmail ?? '',
+                    },
+                ]
                 : []),
             variant === 'problem'
                 ? {
@@ -171,7 +189,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                     headerName: 'Language',
                     width: 120,
                     sortable: true,
-                    filter: true,
+                    filter: showToolbar,
                     hide: !columnVisibility.language_id,
                     cellRenderer: (params: { data: ProblemSubmissionRow }) => (
                         <Tooltip>
@@ -193,7 +211,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                     headerName: 'Problem',
                     ...(narrowProblemColumn ? { width: 108 } : { width: 124 }),
                     sortable: true,
-                    filter: true,
+                    filter: showToolbar,
                     hide: !columnVisibility.problem_id,
                     cellStyle: { display: 'flex', alignItems: 'center' },
                     cellRenderer: (params: { data: SubmissionRow }) => (
@@ -223,7 +241,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 headerName: 'Submission',
                 width: evenControllerColumns ? 108 : 130,
                 sortable: true,
-                filter: true,
+                filter: showToolbar,
                 hide: !columnVisibility.submission_id,
                 cellRenderer: (params: { data: SubmissionRow }) => (
                     <Link
@@ -239,7 +257,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 headerName: 'Verdict',
                 width: evenControllerColumns ? 100 : showAnnotationColumn ? 160 : 120,
                 sortable: true,
-                filter: true,
+                filter: showToolbar,
                 hide: !columnVisibility.verdict,
                 cellStyle: { display: 'flex', alignItems: 'center' },
                 cellRenderer: (params: { data: SubmissionRow }) => (
@@ -282,7 +300,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 headerName: 'Compiler',
                 width: evenControllerColumns ? 100 : 120,
                 sortable: true,
-                filter: true,
+                filter: showToolbar,
                 hide: !columnVisibility.compiler_id,
                 cellStyle: { display: 'flex', alignItems: 'center' },
                 cellRenderer: (params: { data: SubmissionRow }) => (
@@ -317,20 +335,20 @@ export function SubmissionsList(props: SubmissionsListProps) {
             },
             ...(showAnnotationColumn
                 ? [
-                      {
-                          field: 'annotation',
-                          headerName: 'Annotation',
-                          flex: 1,
-                          sortable: true,
-                          filter: true,
-                          hide: !columnVisibility.annotation,
-                          cellRenderer: (params: { data: SubmissionRow }) =>
-                              params.data.annotation ? (
-                                  <span className="text-muted-foreground">{params.data.annotation}</span>
-                              ) : null,
-                          valueGetter: (params: { data: SubmissionRow }) => params.data.annotation ?? '',
-                      },
-                  ]
+                    {
+                        field: 'annotation',
+                        headerName: 'Annotation',
+                        flex: 1,
+                        sortable: true,
+                        filter: true,
+                        hide: !columnVisibility.annotation,
+                        cellRenderer: (params: { data: SubmissionRow }) =>
+                            params.data.annotation ? (
+                                <span className="text-muted-foreground">{params.data.annotation}</span>
+                            ) : null,
+                        valueGetter: (params: { data: SubmissionRow }) => params.data.annotation ?? '',
+                    },
+                ]
                 : []),
         ],
         [columnVisibility, evenControllerColumns, narrowProblemColumn, showAnnotationColumn, showStudentEmail, variant],
@@ -339,20 +357,22 @@ export function SubmissionsList(props: SubmissionsListProps) {
     if (loading) {
         return (
             <div className="flex flex-col gap-4">
-                <SubmissionsListToolbar
-                    variant={variant}
-                    searchQuery={searchQuery}
-                    onSearchQueryChange={setSearchQuery}
-                    verdictFilter={verdictFilter}
-                    onVerdictFilterChange={setVerdictFilter}
-                    columnVisibility={columnVisibility}
-                    onColumnVisibilityChange={handleColumnVisibilityChange}
-                    showHelp={showHelp}
-                    showAnnotationColumn={showAnnotationColumn}
-                    tutorLatestLimit={tutorLatestLimit}
-                    onRefresh={tutorLatestLimit ? handleRefresh : undefined}
-                    refreshing={refreshing}
-                />
+                {showToolbar ? (
+                    <SubmissionsListToolbar
+                        variant={variant}
+                        searchQuery={searchQuery}
+                        onSearchQueryChange={setSearchQuery}
+                        verdictFilter={verdictFilter}
+                        onVerdictFilterChange={setVerdictFilter}
+                        columnVisibility={columnVisibility}
+                        onColumnVisibilityChange={handleColumnVisibilityChange}
+                        showHelp={showHelp}
+                        showAnnotationColumn={showAnnotationColumn}
+                        tutorLatestLimit={tutorLatestLimit}
+                        onRefresh={tutorLatestLimit ? handleRefresh : undefined}
+                        refreshing={refreshing}
+                    />
+                ) : null}
                 <div
                     aria-busy="true"
                     aria-label="Loading submissions"
@@ -370,6 +390,9 @@ export function SubmissionsList(props: SubmissionsListProps) {
             (variant === 'problem'
                 ? 'You have not submitted any solution to this problem yet.'
                 : 'No submissions yet.')
+        if (!showToolbar) {
+            return <p className="px-4 py-8 text-center text-sm text-muted-foreground">{description}</p>
+        }
         if (variant === 'default' && site.kind !== 'normal') {
             return <JutgeIllustratedEmptyState title="No submissions" description={description} />
         }
@@ -379,27 +402,29 @@ export function SubmissionsList(props: SubmissionsListProps) {
     }
 
     return (
-        <div className="flex flex-col gap-4">
-            <SubmissionsListToolbar
-                variant={variant}
-                searchQuery={searchQuery}
-                onSearchQueryChange={setSearchQuery}
-                verdictFilter={verdictFilter}
-                onVerdictFilterChange={setVerdictFilter}
-                columnVisibility={columnVisibility}
-                onColumnVisibilityChange={handleColumnVisibilityChange}
-                visibleCount={visibleRows.length}
-                totalCount={rows.length}
-                okCount={okKoCounts.ok}
-                koCount={okKoCounts.ko}
-                showHelp={showHelp}
-                showAnnotationColumn={showAnnotationColumn}
-                tutorLatestLimit={tutorLatestLimit}
-                onRefresh={tutorLatestLimit ? handleRefresh : undefined}
-                refreshing={refreshing}
-            />
+        <div className={cn('flex flex-col', showToolbar ? 'gap-4' : 'gap-0')}>
+            {showToolbar ? (
+                <SubmissionsListToolbar
+                    variant={variant}
+                    searchQuery={searchQuery}
+                    onSearchQueryChange={setSearchQuery}
+                    verdictFilter={verdictFilter}
+                    onVerdictFilterChange={setVerdictFilter}
+                    columnVisibility={columnVisibility}
+                    onColumnVisibilityChange={handleColumnVisibilityChange}
+                    visibleCount={visibleRows.length}
+                    totalCount={rows.length}
+                    okCount={okKoCounts.ok}
+                    koCount={okKoCounts.ko}
+                    showHelp={showHelp}
+                    showAnnotationColumn={showAnnotationColumn}
+                    tutorLatestLimit={tutorLatestLimit}
+                    onRefresh={tutorLatestLimit ? handleRefresh : undefined}
+                    refreshing={refreshing}
+                />
+            ) : null}
 
-            {visibleRows.length === 0 ? (
+            {showToolbar && visibleRows.length === 0 ? (
                 <Empty className="border border-dashed border-border bg-muted/20 py-12">
                     <EmptyHeader>
                         <EmptyMedia variant="icon">
@@ -413,7 +438,32 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 </Empty>
             ) : (
                 <TooltipProvider>
-                    <AgTableFull rowData={visibleRows} columnDefs={colDefs} />
+                    <div
+                        className={cn(
+                            !showToolbar && '[&_.ag-root-wrapper]:border-0 [&_.ag-cell]:overflow-visible',
+                            liveControllerSubmissions && '[&_.ag-row]:cursor-pointer',
+                        )}
+                    >
+                        {showToolbar ? (
+                            <AgTableFull
+                                rowData={visibleRows}
+                                columnDefs={colDefs}
+                                onRowClicked={liveControllerSubmissions ? onRowClicked : undefined}
+                            />
+                        ) : (
+                            <AgTableAutoHeight
+                                rowData={visibleRows}
+                                columnDefs={colDefs}
+                                onRowClicked={liveControllerSubmissions ? onRowClicked : undefined}
+                                wrapperBorder={false}
+                                themeParams={{
+                                    backgroundColor: 'var(--card)',
+                                    oddRowBackgroundColor: 'var(--card)',
+                                    chromeBackgroundColor: 'var(--card)',
+                                }}
+                            />
+                        )}
+                    </div>
                 </TooltipProvider>
             )}
         </div>

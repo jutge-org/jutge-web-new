@@ -11,3 +11,11 @@ export async function withSupervisorClient<T>(fn: (client: JutgeApiClient) => Pr
     }
     return fn(jutge)
 }
+
+/** Live exam controllers. The exam API enforces `examctl` on `tutor.examSupervision`. */
+export async function withExamControllerClient<T>(fn: (client: JutgeApiClient) => Promise<T>): Promise<T> {
+    if (!jutge.meta?.token) {
+        throw new Error('Forbidden')
+    }
+    return fn(jutge)
+}

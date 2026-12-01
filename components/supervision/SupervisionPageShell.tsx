@@ -30,7 +30,9 @@ export function SupervisionPageShell({
 }: SupervisionPageShellProps) {
     const [fetchedProfile, setFetchedProfile] = useState<PublicProfile | null | undefined>(undefined)
     const profile = profileProp !== undefined ? profileProp : fetchedProfile
-    const course = { title: courseTitle?.trim() || context.courseKey }
+    const course = {
+        title: courseTitle?.trim() || (context.scope === 'exam' ? 'Exam' : context.courseKey),
+    }
 
     useEffect(() => {
         if (profileProp !== undefined) {
@@ -40,14 +42,16 @@ export function SupervisionPageShell({
         let cancelled = false
         setFetchedProfile(undefined)
 
-        void fetchSupervisionStudentProfile(context.courseKey, context.email).then((next) => {
-            if (!cancelled) setFetchedProfile(next)
-        })
+        void fetchSupervisionStudentProfile(context.courseKey, context.email, context.scope ?? 'course').then(
+            (next) => {
+                if (!cancelled) setFetchedProfile(next)
+            },
+        )
 
         return () => {
             cancelled = true
         }
-    }, [context.courseKey, context.email, profileProp])
+    }, [context.courseKey, context.email, context.scope, profileProp])
 
     return (
         <div className="flex flex-col gap-6">

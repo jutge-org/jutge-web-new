@@ -6,8 +6,15 @@ import { EXAM_SITE_PREFIX, isExamSitePath, isLiveKind, resolveSiteModeFromReques
 const REWRITE_HEADER = 'x-exam-site-rewrite'
 const MISSING_PATH = '/__missing'
 
+function isSupervisionPath(pathname: string): boolean {
+    return pathname === '/supervision' || pathname.startsWith('/supervision/')
+}
+
 function skipPath(pathname: string): boolean {
     if (pathname.startsWith('/api') || pathname.startsWith('/_next')) return true
+    // Participant emails contain dots (`name@school.edu`). Those URLs must still be rewritten
+    // onto the exam site; other dotted paths are static files.
+    if (isSupervisionPath(pathname)) return false
     return pathname.includes('.')
 }
 
@@ -55,5 +62,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/((?!api|_next/static|_next/image|.*\\..*).*)'],
+    // `.*\\..*` skips static files. Supervision is excluded from that check so exam emails match.
+    matcher: ['/((?!api|_next/static|_next/image|(?!supervision(?:/|$)).*\\..*).*)'],
 }

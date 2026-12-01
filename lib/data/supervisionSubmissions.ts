@@ -9,11 +9,24 @@ import {
 } from '@/lib/codeMetrics'
 import { decodeSubmissionCodeBase64 } from '@/lib/makePro2SourceCode'
 import { isGraphicProblem, parseProblemKey } from '@/lib/problems'
-import { buildProblemSubmissionRow, submissionVerdict, type ProblemSubmissionRow } from '@/lib/submissions'
-import { supervisionProblemHref, supervisionSubmissionHref, type SupervisionContext } from '@/lib/supervision'
-import { withSupervisorClient } from '@/lib/supervisor/client'
+import {
+    buildProblemSubmissionRow,
+    buildSubmissionRow,
+    submissionVerdict,
+    type ProblemSubmissionRow,
+    type SubmissionRow,
+} from '@/lib/submissions'
+import {
+    examSupervisionSubmissionId,
+    supervisionProblemHref,
+    supervisionSubmissionHref,
+    supervisionSubmissionRouteId,
+    type SupervisionContext,
+} from '@/lib/supervision'
+import { withExamControllerClient, withSupervisorClient } from '@/lib/supervisor/client'
 import jutge from '@/lib/jutge'
 import type {
+    AbstractStatus,
     AllTables,
     CompilationErrors,
     JutgeApiClient,
@@ -47,6 +60,45 @@ function tutorSubmissionParams(ctx: SupervisionContext, problem_id: string, subm
     }
 }
 
+function examSupervisionSubmissionParams(ctx: SupervisionContext, submission: TutorSubmission) {
+    return {
+        email: ctx.email,
+        problem_id: submission.problem_id,
+        submission_id: examSupervisionSubmissionId(submission),
+    }
+}
+
+function isExamSupervision(ctx: SupervisionContext): boolean {
+    return ctx.scope === 'exam'
+}
+
+function withSupervisionClient<T>(ctx: SupervisionContext, fn: (client: JutgeApiClient) => Promise<T>): Promise<T> {
+    return isExamSupervision(ctx) ? withExamControllerClient(fn) : withSupervisorClient(fn)
+}
+
+function getSupervisedSubmission(
+    client: JutgeApiClient,
+    ctx: SupervisionContext,
+    problem_id: string,
+    submission_id: string,
+) {
+    if (isExamSupervision(ctx)) {
+        return client.tutor.examSupervision.submissions.get({ email: ctx.email, problem_id, submission_id })
+    }
+    return client.tutor.normalSupervision.submissions.get(tutorSubmissionParams(ctx, problem_id, submission_id))
+}
+
+function getSupervisedSubmissionsForProblems(client: JutgeApiClient, ctx: SupervisionContext, problem_nms: string) {
+    if (isExamSupervision(ctx)) {
+        return client.tutor.examSupervision.submissions.getForAbstractProblems({ email: ctx.email, problem_nms })
+    }
+    return client.tutor.normalSupervision.submissions.getForAbstractProblems({
+        course_key: ctx.courseKey,
+        email: ctx.email,
+        problem_nms,
+    })
+}
+
 function submissionProblemNm(submission: Submission): string | null {
     const parsed = parseProblemKey(submission.problem_id)
     if (parsed.kind === 'problem_id' || parsed.kind === 'problem_nm') {
@@ -74,34 +126,70 @@ async function resolveSupervisionSubmission(
     resolvedProblemId: string,
     submission_id: string,
 ): Promise<TutorSubmission | null> {
-    return withSupervisorClient(async (client) => {
+    return withSupervisionClient(ctx, async (client) => {
         try {
-            return await client.tutor.normalSupervision.submissions.get(
-                tutorSubmissionParams(ctx, resolvedProblemId, submission_id),
-            )
+            return await getSupervisedSubmission(client, ctx, resolvedProblemId, submission_id)
         } catch {
             const parsed = parseProblemKey(resolvedProblemId)
             if (parsed.kind !== 'problem_id' && parsed.kind !== 'problem_nm') {
                 return null
             }
 
-            const submissions = await client.tutor.normalSupervision.submissions.getForAbstractProblems({
-                course_key: ctx.courseKey,
-                email: ctx.email,
-                problem_nms: parsed.problem_nm,
-            })
-            return submissions.find((submission) => submission.submission_id === submission_id) ?? null
+            const submissions = await getSupervisedSubmissionsForProblems(client, ctx, parsed.problem_nm)
+            return (
+                submissions.find(
+                    (submission) => supervisionSubmissionRouteId(ctx, submission) === submission_id,
+                ) ?? null
+            )
         }
     })
 }
 
-function withSupervisionHrefs(row: ProblemSubmissionRow, ctx: SupervisionContext): ProblemSubmissionRow {
+function withSupervisionHrefs(
+    row: ProblemSubmissionRow,
+    ctx: SupervisionContext,
+    source: TutorSubmission,
+): ProblemSubmissionRow {
+    const routeId = supervisionSubmissionRouteId(ctx, source)
     return {
         ...row,
-        submissionHref: supervisionSubmissionHref(ctx, row.problem_id, row.submission_id),
+        submission_id: routeId,
+        submissionHref: supervisionSubmissionHref(ctx, row.problem_id, routeId),
         languageHref: supervisionProblemHref(ctx, row.problem_id),
         problemHref: supervisionProblemHref(ctx, row.problem_id),
     }
+}
+
+function withSupervisionSubmissionHrefs(
+    row: SubmissionRow,
+    ctx: SupervisionContext,
+    source: TutorSubmission,
+): SubmissionRow {
+    const routeId = supervisionSubmissionRouteId(ctx, source)
+    return {
+        ...row,
+        submission_id: routeId,
+        submissionHref: supervisionSubmissionHref(ctx, row.problem_id, routeId),
+        problemHref: supervisionProblemHref(ctx, row.problem_id),
+    }
+}
+
+export function buildSupervisionSubmissionRows(
+    submissions: TutorSubmission[],
+    tables: AllTables,
+    problemTitles: Map<string, string>,
+    problemIconUrls: Map<string, string | null>,
+    ctx: SupervisionContext,
+): SubmissionRow[] {
+    return submissions
+        .map((submission) =>
+            withSupervisionSubmissionHrefs(
+                buildSubmissionRow(submission as Submission, tables, problemTitles, problemIconUrls),
+                ctx,
+                submission,
+            ),
+        )
+        .sort((a, b) => b.time_inMs - a.time_inMs)
 }
 
 export async function fetchSupervisionProblemSubmissionsData(
@@ -109,18 +197,18 @@ export async function fetchSupervisionProblemSubmissionsData(
     problem_nm: string,
     languageTitles: Map<string, string>,
 ): Promise<ProblemSubmissionRow[]> {
-    return withSupervisorClient(async (client) => {
+    return withSupervisionClient(ctx, async (client) => {
         const [submissions, tables] = await Promise.all([
-            client.tutor.normalSupervision.submissions.getForAbstractProblems({
-                course_key: ctx.courseKey,
-                email: ctx.email,
-                problem_nms: problem_nm,
-            }),
+            getSupervisedSubmissionsForProblems(client, ctx, problem_nm),
             client.tables.get(),
         ])
 
         return submissions.map((submission) =>
-            withSupervisionHrefs(buildProblemSubmissionRow(submission as Submission, tables, languageTitles), ctx),
+            withSupervisionHrefs(
+                buildProblemSubmissionRow(submission as Submission, tables, languageTitles),
+                ctx,
+                submission,
+            ),
         )
     })
 }
@@ -160,10 +248,16 @@ async function fetchSupervisionSubmissionCodeMetrics(
     ctx: SupervisionContext,
     submission: TutorSubmission,
 ): Promise<SubmissionCodeMetricsData | null> {
-    return withSupervisorClient(async (client) => {
-        const raw = await client.tutor.normalSupervision.submissions
-            .getCodeMetrics(tutorSubmissionParams(ctx, submission.problem_id, submission.submission_id))
-            .catch(() => null)
+    return withSupervisionClient(ctx, async (client) => {
+        const raw = await (
+            isExamSupervision(ctx)
+                ? client.tutor.examSupervision.submissions.getCodeMetrics(
+                      examSupervisionSubmissionParams(ctx, submission),
+                  )
+                : client.tutor.normalSupervision.submissions.getCodeMetrics(
+                      tutorSubmissionParams(ctx, submission.problem_id, submission.submission_id),
+                  )
+        ).catch(() => null)
 
         const { userMetrics, solutionMetrics } = parseCodeMetricsResponse(raw)
         if (!userMetrics && !solutionMetrics) {
@@ -186,7 +280,7 @@ export async function fetchSupervisionSubmissionDetailCore(
 
     const [submission, tables] = await Promise.all([
         resolveSupervisionSubmission(ctx, key, resolvedProblemId, submission_id),
-        withSupervisorClient((client) => client.tables.get()),
+        withSupervisionClient(ctx, (client) => client.tables.get()),
     ])
     if (!submission || !submissionMatchesProblemKey(submission, key, resolvedProblemId)) {
         return null
@@ -207,17 +301,31 @@ export async function fetchSupervisionSubmissionSections(
         return EMPTY_SUBMISSION_SECTIONS
     }
 
+    const tutorSubmission = submission as TutorSubmission
     const params = tutorSubmissionParams(ctx, submission.problem_id, submission.submission_id)
     const verdict = submissionVerdict(submission)
+    const examParams = examSupervisionSubmissionParams(ctx, tutorSubmission)
 
-    return withSupervisorClient(async (client) => {
-        const [analysis, scoring, compilationErrors] = await Promise.all([
-            client.tutor.normalSupervision.submissions.getAnalysis(params).catch(() => [] as SubmissionAnalysis[]),
-            client.tutor.normalSupervision.submissions.getScoring(params).catch(() => null as Scoring),
-            verdict === 'CE'
-                ? client.tutor.normalSupervision.submissions.getCompilationErrors(params).catch(() => null)
-                : Promise.resolve(null as CompilationErrors | null),
-        ])
+    return withSupervisionClient(ctx, async (client) => {
+        const [analysis, scoring, compilationErrors] = isExamSupervision(ctx)
+            ? await Promise.all([
+                  client.tutor.examSupervision.submissions
+                      .getAnalysis(examParams)
+                      .catch(() => [] as SubmissionAnalysis[]),
+                  client.tutor.examSupervision.submissions.getScoring(examParams).catch(() => null as Scoring),
+                  verdict === 'CE'
+                      ? client.tutor.examSupervision.submissions.getCompilationErrors(examParams).catch(() => null)
+                      : Promise.resolve(null as CompilationErrors | null),
+              ])
+            : await Promise.all([
+                  client.tutor.normalSupervision.submissions
+                      .getAnalysis(params)
+                      .catch(() => [] as SubmissionAnalysis[]),
+                  client.tutor.normalSupervision.submissions.getScoring(params).catch(() => null as Scoring),
+                  verdict === 'CE'
+                      ? client.tutor.normalSupervision.submissions.getCompilationErrors(params).catch(() => null)
+                      : Promise.resolve(null as CompilationErrors | null),
+              ])
 
         return {
             analysis: decorateAnalysis(analysis, tables),
@@ -239,9 +347,16 @@ export async function fetchSupervisionSubmissionSource(
         return null
     }
 
-    const params = tutorSubmissionParams(ctx, submission.problem_id, submission.submission_id)
-    const codeB64 = await withSupervisorClient((client) =>
-        client.tutor.normalSupervision.submissions.getCodeAsB64(params).catch(() => null),
+    const tutorSubmission = submission as TutorSubmission
+    const codeB64 = await withSupervisionClient(ctx, (client) =>
+        (isExamSupervision(ctx)
+            ? client.tutor.examSupervision.submissions.getCodeAsB64(
+                  examSupervisionSubmissionParams(ctx, tutorSubmission),
+              )
+            : client.tutor.normalSupervision.submissions.getCodeAsB64(
+                  tutorSubmissionParams(ctx, submission.problem_id, submission.submission_id),
+              )
+        ).catch(() => null),
     )
     if (!codeB64) {
         return null
@@ -253,7 +368,9 @@ export async function fetchSupervisionSubmissionSource(
     return {
         code: decoded.code,
         codeExtension: decoded.extension,
-        codeFilename: `${submission.submission_id}.${defaultExtension}`,
+        codeFilename: `${
+            isExamSupervision(ctx) ? examSupervisionSubmissionId(tutorSubmission) : submission.submission_id
+        }.${defaultExtension}`,
     }
 }
 
@@ -267,7 +384,7 @@ export async function fetchSupervisionSubmissionCodeMetricsForDetail(
             submission,
             verdict,
             isAdministrator: false,
-            isExamOrContest: false,
+            isExamOrContest: isExamSupervision(ctx),
         })
     ) {
         return null
@@ -347,12 +464,19 @@ export async function fetchSupervisionSubmissionTestcaseAnalysis(
         const parsed = parseProblemKey(submission.problem_id)
         const problem_nm = parsed.kind === 'problem_id' ? parsed.problem_nm : submission.problem_id
 
-        const [analysis, tables, abstractProblem] = await withSupervisorClient(async (client) =>
+        const [analysis, tables, abstractProblem] = await withSupervisionClient(ctx, async (client) =>
             Promise.all([
-                client.tutor.normalSupervision.submissions.getTestcaseAnalysis({
-                    ...tutorSubmissionParams(ctx, submission.problem_id, submission_id),
-                    testcase,
-                }),
+                isExamSupervision(ctx)
+                    ? client.tutor.examSupervision.submissions.getTestcaseAnalysis({
+                          email: ctx.email,
+                          problem_id: submission.problem_id,
+                          submission_id,
+                          testcase,
+                      })
+                    : client.tutor.normalSupervision.submissions.getTestcaseAnalysis({
+                          ...tutorSubmissionParams(ctx, submission.problem_id, submission_id),
+                          testcase,
+                      }),
                 client.tables.get(),
                 fetchAbstractProblem(problem_nm),
             ]),
@@ -372,28 +496,25 @@ export async function fetchSupervisionSubmissionsForProblem(
     ctx: SupervisionContext,
     problem_nm: string,
 ): Promise<TutorSubmission[]> {
-    return withSupervisorClient((client) =>
-        client.tutor.normalSupervision.submissions.getForAbstractProblems({
-            course_key: ctx.courseKey,
-            email: ctx.email,
-            problem_nms: problem_nm,
-        }),
-    )
+    return withSupervisionClient(ctx, (client) => getSupervisedSubmissionsForProblems(client, ctx, problem_nm))
 }
 
 export async function fetchSupervisionProblemStatus(
     ctx: SupervisionContext,
     problem_nm: string,
-): Promise<Awaited<
-    ReturnType<JutgeApiClient['tutor']['normalSupervision']['statuses']['getForAbstractProblem']>
-> | null> {
+): Promise<AbstractStatus | null> {
     try {
-        return await withSupervisorClient((client) =>
-            client.tutor.normalSupervision.statuses.getForAbstractProblem({
-                course_key: ctx.courseKey,
-                email: ctx.email,
-                problem_nm,
-            }),
+        return await withSupervisionClient(ctx, (client) =>
+            isExamSupervision(ctx)
+                ? client.tutor.examSupervision.statuses.getForAbstractProblem({
+                      email: ctx.email,
+                      problem_nm,
+                  })
+                : client.tutor.normalSupervision.statuses.getForAbstractProblem({
+                      course_key: ctx.courseKey,
+                      email: ctx.email,
+                      problem_nm,
+                  }),
         )
     } catch {
         return null

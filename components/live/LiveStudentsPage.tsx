@@ -1,7 +1,8 @@
 'use client'
 
 import type { ColDef, RowClickedEvent } from 'ag-grid-community'
-import { CheckIcon, CircleCheckIcon, ClockPlusIcon } from 'lucide-react'
+import { CheckIcon, CircleCheckIcon, ClockPlusIcon, EyeIcon } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { toast } from 'sonner'
 
@@ -30,6 +31,7 @@ import {
     type LiveRosterEntry,
 } from '@/lib/data/liveExam'
 import jutge from '@/lib/jutge'
+import { supervisionHref } from '@/lib/supervision'
 import { cn } from '@/lib/utils'
 
 const defaultColDef: ColDef<LiveRosterEntry> = {
@@ -468,6 +470,14 @@ function LiveStudentManageDialog({
                         )}
                         {pending ? 'Applying…' : confirmed ? 'Yes, apply changes' : 'Apply'}
                     </SmoothButton>
+                    {!contest ? (
+                        <SmoothButton asChild color="accent" variant="candy" className="w-full gap-2">
+                            <Link href={supervisionHref('', student.email, 'exam')}>
+                                <EyeIcon className="size-4" aria-hidden />
+                                Supervision
+                            </Link>
+                        </SmoothButton>
+                    ) : null}
                 </form>
             </DialogContent>
         </Dialog>

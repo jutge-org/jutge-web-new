@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-01T07:38:02.492Z
+ * This file has been automatically generated at 2026-12-01T09:16:20.580Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -3875,7 +3875,7 @@ class Module_tutor_examctl {
     /**
      * Get the latest submissions of the exam.
      *
-     * Returns the most recent submissions, up to the given limit, with email, problem, verdict, and compiler.
+     * Returns the most recent submissions, up to the given limit, with student name and email, exam submission id, problem, verdict, and compiler.
      *
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
@@ -3885,7 +3885,9 @@ class Module_tutor_examctl {
     }): Promise<
         {
             submission_id: string /* Submission id */
+            exam_submission_id: string | null
             email: string /* Email of the student */
+            name: string /* Name of the student */
             problem: string /* Problem name */
             verdict: string | null
             verdict_info: string | null

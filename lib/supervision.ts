@@ -23,10 +23,17 @@ export type SupervisionStudentOption = {
     name: string
 }
 
+export type SupervisionScope = 'course' | 'exam'
+
+/** Storage key for the last student supervised on a live exam (no course). */
+export const EXAM_SUPERVISION_ROSTER_KEY = 'live-exam'
+
 export type SupervisionContext = {
     courseKey: string
     email: string
     studentName?: string
+    /** Course supervision includes a course segment. Exam supervision uses the live roster. */
+    scope?: SupervisionScope
 }
 
 const SUPERVISION_COURSE_STORAGE_PREFIX = 'jutge-supervision-course:'
@@ -64,12 +71,53 @@ export function parseStoredSupervisionStudentEmail(
     return availableStudentEmails.includes(email) ? email : null
 }
 
-export function supervisionHref(courseKey: string, email: string): string {
-    return `/supervision/${courseKey}/${email}`
+/** Decode legacy `%40` segments; new links keep `@` and dots literal (see `proxy.ts`). */
+export function normalizeSupervisionEmail(email: string): string {
+    const trimmed = email.trim()
+    try {
+        return decodeURIComponent(trimmed)
+    } catch {
+        return trimmed
+    }
+}
+
+export function supervisionHref(courseKey: string, email: string, scope: SupervisionScope = 'course'): string {
+    const segment = normalizeSupervisionEmail(email)
+    if (scope === 'exam') return `/supervision/${segment}`
+    return `/supervision/${courseKey}/${segment}`
+}
+
+export function examSupervisionContext(email: string): SupervisionContext {
+    return { scope: 'exam', courseKey: '', email }
+}
+
+/** Shared by `TutorSubmission` and `tutor.examctl.latestSubmissions`. */
+export type ExamSubmissionIdentifiable = {
+    submission_id: string
+    exam_submission_id: string | null
+}
+
+/** Exam/contest supervision URLs and `tutor.examSupervision.submissions.*` use `exam_submission_id`. */
+export function examSupervisionSubmissionId(submission: ExamSubmissionIdentifiable): string {
+    const examId = submission.exam_submission_id?.trim()
+    if (examId) return examId
+    return submission.submission_id
+}
+
+export function supervisionSubmissionRouteId(ctx: SupervisionContext, submission: TutorSubmission): string {
+    return isExamSupervisionScope(ctx) ? examSupervisionSubmissionId(submission) : submission.submission_id
+}
+
+function isExamSupervisionScope(ctx: SupervisionContext): boolean {
+    return supervisionScopeOf(ctx) === 'exam'
+}
+
+function supervisionScopeOf(ctx: SupervisionContext): SupervisionScope {
+    return ctx.scope ?? 'course'
 }
 
 export function supervisionProblemHref(ctx: SupervisionContext, key: string): string {
-    return `${supervisionHref(ctx.courseKey, ctx.email)}/problems/${key}`
+    return `${supervisionHref(ctx.courseKey, ctx.email, supervisionScopeOf(ctx))}/problems/${key}`
 }
 
 export function supervisionProblemSubmissionsHref(ctx: SupervisionContext, key: string): string {
@@ -200,14 +248,17 @@ export function buildSupervisionLastSubmissionsByProblemNm(
             })
             .sort((a, b) => parseSubmissionTime(b.time_in).getTime() - parseSubmissionTime(a.time_in).getTime())
 
-        const latestSubmission = matching.find((s) => s.submission_id === info.submission_id) ?? matching[0]
+        const latestSubmission =
+            matching.find((s) => s.submission_id === info.submission_id) ?? matching[0]
         if (!latestSubmission) {
             continue
         }
 
+        const routeSubmissionId = supervisionSubmissionRouteId(ctx, latestSubmission)
+
         result[problem_nm] = {
-            submission_id: info.submission_id,
-            submissionHref: supervisionSubmissionHref(ctx, latestSubmission.problem_id, info.submission_id),
+            submission_id: routeSubmissionId,
+            submissionHref: supervisionSubmissionHref(ctx, latestSubmission.problem_id, routeSubmissionId),
         }
     }
 
@@ -224,32 +275,37 @@ export function buildSupervisionSubmissionNavLinks(
     const sorted = [...submissions].sort(
         (a, b) => parseSubmissionTime(b.time_in).getTime() - parseSubmissionTime(a.time_in).getTime(),
     )
-    const index = sorted.findIndex((submission) => submission.submission_id === currentSubmissionId)
+    const routeSubmissionId = (submission: Submission) =>
+        supervisionSubmissionRouteId(ctx, submission as TutorSubmission)
+    const index = sorted.findIndex((submission) => routeSubmissionId(submission) === currentSubmissionId)
     if (index === -1) {
         return null
     }
 
-    const problemIdForHref = sorted[index]?.problem_id ?? pageKey
-    const href = (submissionId: string) => {
-        const submission = sorted.find((s) => s.submission_id === submissionId)
-        const pid = submission?.problem_id ?? problemIdForHref
-        return `${supervisionSubmissionHref(ctx, pid, submissionId)}${subpath}`
-    }
+    const href = (submission: Submission) =>
+        `${supervisionSubmissionHref(ctx, submission.problem_id, routeSubmissionId(submission))}${subpath}`
 
     return {
-        previousHref: index < sorted.length - 1 ? href(sorted[index + 1].submission_id) : null,
+        previousHref: index < sorted.length - 1 ? href(sorted[index + 1]) : null,
         listHref: supervisionProblemSubmissionsHref(ctx, pageKey),
-        nextHref: index > 0 ? href(sorted[index - 1].submission_id) : null,
-        lastHref: index > 0 ? href(sorted[0].submission_id) : null,
+        nextHref: index > 0 ? href(sorted[index - 1]) : null,
+        lastHref: index > 0 ? href(sorted[0]) : null,
     }
 }
 
 export function supervisionBaseBreadcrumbs(ctx: SupervisionContext, courseTitle?: string): MainBreadcrumbSegment[] {
     const studentLabel = ctx.studentName?.trim() || ctx.email
+    const studentUrl = supervisionHref(ctx.courseKey, ctx.email, supervisionScopeOf(ctx))
+    if (supervisionScopeOf(ctx) === 'exam') {
+        return [
+            { title: 'Supervision', url: '/supervision' },
+            { title: studentLabel, url: studentUrl },
+        ]
+    }
     return [
         { title: 'Supervision', url: '/supervision' },
         { title: courseTitle ?? ctx.courseKey, url: '/supervision' },
-        { title: studentLabel, url: supervisionHref(ctx.courseKey, ctx.email) },
+        { title: studentLabel, url: studentUrl },
     ]
 }
 
