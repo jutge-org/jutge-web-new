@@ -10,6 +10,7 @@ import {
     Loader2Icon,
     MapPinIcon,
     PlayIcon,
+    RefreshCwIcon,
     SignatureIcon,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -18,12 +19,15 @@ import { toast } from 'sonner'
 
 import { MarkdownText } from '@/components/general/MarkdownText'
 import { useLiveExamCourseTitle, useLiveExamPlace } from '@/components/live/LiveExamInfoCard'
+import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import { useSiteMode } from '@/components/SiteModeProvider'
+import { SmoothDialogContent } from '@/components/smoothui/dialog/animated-content'
 import { useTimerReducedMotion } from '@/components/live/ExamTimerCard'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
     downloadExamDocument,
@@ -39,6 +43,7 @@ import {
 import { documentTypeLabel, getDocumentFileIcon } from '@/lib/instructor/documents'
 import jutge from '@/lib/jutge'
 import type { RunningExam, RunningExamDocument } from '@/lib/jutge_api_client'
+import { isLiveKind } from '@/lib/siteMode'
 import { cn } from '@/lib/utils'
 
 const CONTROLLER_INFO_ROOT_CLASS = '[--controller-label-w:7rem]'
@@ -453,26 +458,123 @@ export function ControllerExamParticipantsCard({
     )
 }
 
+function ControllerExamPasswordResetDialog({
+    open,
+    onOpenChange,
+    onReset,
+    contest,
+}: {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+    onReset: () => Promise<void>
+    contest: boolean
+}) {
+    const noun = contest ? 'contest' : 'exam'
+    const [confirmed, setConfirmed] = useState(false)
+    const [pending, setPending] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        if (!open) {
+            setConfirmed(false)
+            setPending(false)
+            setError(null)
+        }
+    }, [open])
+
+    function handleOpenChange(next: boolean) {
+        if (pending) return
+        onOpenChange(next)
+    }
+
+    async function handleConfirm() {
+        if (!confirmed) {
+            setConfirmed(true)
+            setError(null)
+            return
+        }
+        setPending(true)
+        setError(null)
+        try {
+            await onReset()
+            setConfirmed(false)
+            onOpenChange(false)
+        } catch (resetError: unknown) {
+            setError(liveErrorMessage(resetError, `Could not reset the ${noun} password.`))
+            setConfirmed(false)
+        } finally {
+            setPending(false)
+        }
+    }
+
+    const actionLabel = pending
+        ? 'Resetting…'
+        : confirmed
+          ? 'Yes, set new password'
+          : 'Set new random password'
+
+    return (
+        <Dialog open={open} onOpenChange={handleOpenChange}>
+            <SmoothDialogContent className="flex flex-col gap-10 rounded-xl p-8 sm:max-w-sm">
+                <DialogHeader className="gap-4 space-y-0">
+                    <DialogTitle>Reset {noun} password</DialogTitle>
+                    <DialogDescription>
+                        This replaces the current {noun} password with a new random one. Share the new password with
+                        students who need to sign in.
+                    </DialogDescription>
+                </DialogHeader>
+                {error ? (
+                    <p role="alert" className="text-sm text-destructive">
+                        {error}
+                    </p>
+                ) : null}
+                <div className="mt-6 flex flex-col gap-6">
+                    <SmoothButton
+                        type="button"
+                        color={confirmed ? 'green' : 'blue'}
+                        variant="candy"
+                        className="w-full"
+                        disabled={pending}
+                        aria-live="polite"
+                        onClick={() => void handleConfirm()}
+                    >
+                        {confirmed ? <CircleCheckIcon aria-hidden /> : <RefreshCwIcon aria-hidden />}
+                        {actionLabel}
+                    </SmoothButton>
+                </div>
+            </SmoothDialogContent>
+        </Dialog>
+    )
+}
+
 export function ControllerExamPasswordCard({
     exam,
     tutorStatus,
     headingId = 'live-controller-exam-password-heading',
     className,
 }: ControllerExamPasswordCardProps) {
+    const site = useSiteMode()
+    const session = useLiveSession()
     const passwordLabel = exam.contest != 0 ? 'Contest password' : 'Exam password'
     const password = tutorStatus.password?.trim() ?? ''
     const [blurred, setBlurred] = useState(false)
+    const [resetDialogOpen, setResetDialogOpen] = useState(false)
     const toggleBlurLabel = blurred ? 'Show password' : 'Blur password'
+    const contest = site.kind === 'contest'
+    const showPasswordReset = isLiveKind(site.kind) && Boolean(password)
+
+    async function handlePasswordReset() {
+        await jutge.tutor.examctl.changeCode()
+        await session.refresh()
+        toast.success(`The ${contest ? 'contest' : 'exam'} password has been reset.`)
+    }
 
     return (
         <Card className={cn(CONTROLLER_CARD_CLASS, className)}>
-            <CardContent className="flex flex-col items-center justify-center gap-1 px-4 py-4 text-center sm:px-5 sm:py-5">
-                <div className="flex items-center justify-center gap-1.5">
-                    <p id={headingId} className="text-sm font-medium text-muted-foreground">
-                        {passwordLabel}
-                    </p>
-                    {password ? (
-                        <TooltipProvider>
+            <CardContent className="relative flex flex-col items-center justify-center gap-1 px-4 py-4 text-center sm:px-5 sm:py-5">
+                {password ? (
+                    <TooltipProvider>
+                        <div className="absolute top-2 right-2 flex items-center sm:top-2.5 sm:right-2.5">
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button
@@ -493,9 +595,31 @@ export function ControllerExamPasswordCard({
                                 </TooltipTrigger>
                                 <TooltipContent>{toggleBlurLabel}</TooltipContent>
                             </Tooltip>
-                        </TooltipProvider>
-                    ) : null}
-                </div>
+                            {showPasswordReset ? (
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+                                            aria-label={`Set new random ${contest ? 'contest' : 'exam'} password`}
+                                            onClick={() => setResetDialogOpen(true)}
+                                        >
+                                            <RefreshCwIcon className="size-4" aria-hidden />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        Set new random {contest ? 'contest' : 'exam'} password
+                                    </TooltipContent>
+                                </Tooltip>
+                            ) : null}
+                        </div>
+                    </TooltipProvider>
+                ) : null}
+                <p id={headingId} className="text-sm font-medium text-muted-foreground">
+                    {passwordLabel}
+                </p>
                 <p
                     className={cn(
                         'font-mono text-2xl font-semibold tracking-widest text-foreground tabular-nums transition-[filter] sm:text-3xl',
@@ -507,6 +631,14 @@ export function ControllerExamPasswordCard({
                     {password || '—'}
                 </p>
             </CardContent>
+            {showPasswordReset ? (
+                <ControllerExamPasswordResetDialog
+                    open={resetDialogOpen}
+                    onOpenChange={setResetDialogOpen}
+                    onReset={handlePasswordReset}
+                    contest={contest}
+                />
+            ) : null}
         </Card>
     )
 }

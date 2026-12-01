@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-01T09:37:51.720Z
+ * This file has been automatically generated at 2026-12-01T09:54:07.256Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -4085,6 +4085,19 @@ class Module_tutor_examctl {
         reason_inc: string /* Reason for the time change, appended to the existing reason */
     }): Promise<void> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.addStudentMinutes", data)
+        return output
+    }
+
+    /**
+     * Set a new random code for the exam.
+     *
+     * Generates a new exam code (8 uppercase characters) and updates it for the exam and all enrolled students. Returns the new code.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async changeCode(): Promise<{ code: string /* New exam code (shared by all students to access the exam) */ }> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.changeCode", null)
         return output
     }
 }
