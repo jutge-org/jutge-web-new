@@ -1,9 +1,10 @@
 'use client'
 
-import { applyLiveApiClient, resolveSiteMode } from './siteMode'
+import { applyLiveApiClient, NORMAL_API_URL, resolveSiteMode } from './siteMode'
 import { JutgeApiClient } from './jutge_api_client'
 
 const jutge = new JutgeApiClient()
+jutge.JUTGE_API_URL = NORMAL_API_URL
 
 if (typeof window !== 'undefined') {
     applyLiveApiClient(jutge, resolveSiteMode(window.location.hostname))

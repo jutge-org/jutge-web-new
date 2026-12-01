@@ -442,3 +442,8 @@ export function useLiveSession(): LiveSessionValue {
     }
     return value
 }
+
+/** Null on the normal site, where `AuthProvider` does not mount `LiveSessionProvider`. */
+export function useOptionalLiveSession(): LiveSessionValue | null {
+    return useContext(LiveSessionContext)
+}

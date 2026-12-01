@@ -23,7 +23,7 @@ function compareSupervisionCourseOptions(a: SupervisionCourseOption, b: Supervis
 export async function fetchSupervisionCourseOptions(): Promise<SupervisionCourseOption[]> {
     const client = await getCurrentClient()
     const [courseKeys, coursesData] = await Promise.all([
-        withSupervisorClient((supervisorClient) => supervisorClient.tutor.courses.getCoursesKeys()),
+        withSupervisorClient((supervisorClient) => supervisorClient.tutor.normalSupervision.courses.getCoursesKeys()),
         fetchCoursesData(client),
     ])
 
@@ -86,12 +86,12 @@ export async function fetchSupervisionStudentPageData(
     const client = await getCurrentClient()
     const [profile, submissions, statuses, courseResult, languages, preferredLanguageId, userProfile] =
         await Promise.all([
-            withSupervisorClient((supervisorClient) => supervisorClient.tutor.profile.get(email)),
+            withSupervisorClient((supervisorClient) => supervisorClient.tutor.normalSupervision.profile.get(email)),
             withSupervisorClient((supervisorClient) =>
-                supervisorClient.tutor.submissions.getAll({ course_key: courseKey, email }),
+                supervisorClient.tutor.normalSupervision.submissions.getAll({ course_key: courseKey, email }),
             ),
             withSupervisorClient((supervisorClient) =>
-                supervisorClient.tutor.statuses.getAll({ course_key: courseKey, email }),
+                supervisorClient.tutor.normalSupervision.statuses.getAll({ course_key: courseKey, email }),
             ),
             fetchCourse(client, courseKey),
             fetchLanguages(),
@@ -127,7 +127,7 @@ export async function fetchSupervisionStudentPageData(
 
 export async function fetchSupervisionStudentProfile(courseKey: string, email: string): Promise<PublicProfile | null> {
     try {
-        return await withSupervisorClient((client) => client.tutor.profile.get(email))
+        return await withSupervisorClient((client) => client.tutor.normalSupervision.profile.get(email))
     } catch {
         return null
     }

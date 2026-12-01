@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-11-30T16:03:03.286Z
+ * This file has been automatically generated at 2026-12-01T07:38:02.492Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -3781,18 +3781,14 @@ class Module_tutor {
     private readonly root: JutgeApiClient
 
     readonly examctl: Module_tutor_examctl
-    readonly courses: Module_tutor_courses
-    readonly profile: Module_tutor_profile
-    readonly statuses: Module_tutor_statuses
-    readonly submissions: Module_tutor_submissions
+    readonly normalSupervision: Module_tutor_normalSupervision
+    readonly examSupervision: Module_tutor_examSupervision
 
     constructor(root: JutgeApiClient) {
         this.root = root
         this.examctl = new Module_tutor_examctl(root)
-        this.courses = new Module_tutor_courses(root)
-        this.profile = new Module_tutor_profile(root)
-        this.statuses = new Module_tutor_statuses(root)
-        this.submissions = new Module_tutor_submissions(root)
+        this.normalSupervision = new Module_tutor_normalSupervision(root)
+        this.examSupervision = new Module_tutor_examSupervision(root)
     }
 }
 
@@ -4080,10 +4076,32 @@ class Module_tutor_examctl {
 
 /**
  *
+ * Supervision of students enrolled in a course.
+ *
+ */
+class Module_tutor_normalSupervision {
+    private readonly root: JutgeApiClient
+
+    readonly courses: Module_tutor_normalSupervision_courses
+    readonly profile: Module_tutor_normalSupervision_profile
+    readonly statuses: Module_tutor_normalSupervision_statuses
+    readonly submissions: Module_tutor_normalSupervision_submissions
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+        this.courses = new Module_tutor_normalSupervision_courses(root)
+        this.profile = new Module_tutor_normalSupervision_profile(root)
+        this.statuses = new Module_tutor_normalSupervision_statuses(root)
+        this.submissions = new Module_tutor_normalSupervision_submissions(root)
+    }
+}
+
+/**
+ *
  * Course operations for tutors.
  *
  */
-class Module_tutor_courses {
+class Module_tutor_normalSupervision_courses {
     private readonly root: JutgeApiClient
 
     constructor(root: JutgeApiClient) {
@@ -4099,7 +4117,7 @@ class Module_tutor_courses {
      * 🔐 Authentication: tutor
      */
     async getCoursesKeys(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute("tutor.courses.getCoursesKeys", null)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.courses.getCoursesKeys", null)
         return output
     }
 
@@ -4112,7 +4130,10 @@ class Module_tutor_courses {
      * 🔐 Authentication: tutor
      */
     async getEnrolledStudents(course_key: string): Promise<EnrolledStudent[]> {
-        const [output, ofiles] = await this.root.execute("tutor.courses.getEnrolledStudents", course_key)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.courses.getEnrolledStudents",
+            course_key,
+        )
         return output
     }
 
@@ -4125,7 +4146,10 @@ class Module_tutor_courses {
      * 🔐 Authentication: tutor
      */
     async getEnrolledTutors(course_key: string): Promise<EnrolledStudent[]> {
-        const [output, ofiles] = await this.root.execute("tutor.courses.getEnrolledTutors", course_key)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.courses.getEnrolledTutors",
+            course_key,
+        )
         return output
     }
 
@@ -4138,7 +4162,10 @@ class Module_tutor_courses {
      * 🔐 Authentication: tutor
      */
     async getCourseSubmissions(course_key: string): Promise<CourseSubmission[]> {
-        const [output, ofiles] = await this.root.execute("tutor.courses.getCourseSubmissions", course_key)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.courses.getCourseSubmissions",
+            course_key,
+        )
         return output
     }
 }
@@ -4148,7 +4175,7 @@ class Module_tutor_courses {
  * Student profile operations for tutors.
  *
  */
-class Module_tutor_profile {
+class Module_tutor_normalSupervision_profile {
     private readonly root: JutgeApiClient
 
     constructor(root: JutgeApiClient) {
@@ -4164,7 +4191,7 @@ class Module_tutor_profile {
      * 🔐 Authentication: tutor
      */
     async get(email: string): Promise<PublicProfile> {
-        const [output, ofiles] = await this.root.execute("tutor.profile.get", email)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.profile.get", email)
         return output
     }
 
@@ -4177,7 +4204,7 @@ class Module_tutor_profile {
      * 🔐 Authentication: tutor
      */
     async getAvatar(email: string): Promise<Download> {
-        const [output, ofiles] = await this.root.execute("tutor.profile.getAvatar", email)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.profile.getAvatar", email)
         return ofiles[0]
     }
 }
@@ -4187,7 +4214,7 @@ class Module_tutor_profile {
  * Student status operations for tutors.
  *
  */
-class Module_tutor_statuses {
+class Module_tutor_normalSupervision_statuses {
     private readonly root: JutgeApiClient
 
     constructor(root: JutgeApiClient) {
@@ -4201,7 +4228,7 @@ class Module_tutor_statuses {
      * 🔐 Authentication: tutor
      */
     async getAll(data: { course_key: string; email: string }): Promise<Record<string, AbstractStatus>> {
-        const [output, ofiles] = await this.root.execute("tutor.statuses.getAll", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.statuses.getAll", data)
         return output
     }
 
@@ -4216,7 +4243,7 @@ class Module_tutor_statuses {
         email: string
         problem_nm: string
     }): Promise<AbstractStatus> {
-        const [output, ofiles] = await this.root.execute("tutor.statuses.getForAbstractProblem", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.statuses.getForAbstractProblem", data)
         return output
     }
 
@@ -4227,7 +4254,7 @@ class Module_tutor_statuses {
      * 🔐 Authentication: tutor
      */
     async getForProblem(data: { course_key: string; email: string; problem_id: string }): Promise<Status> {
-        const [output, ofiles] = await this.root.execute("tutor.statuses.getForProblem", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.statuses.getForProblem", data)
         return output
     }
 }
@@ -4237,7 +4264,7 @@ class Module_tutor_statuses {
  * Submission operations for tutors.
  *
  */
-class Module_tutor_submissions {
+class Module_tutor_normalSupervision_submissions {
     private readonly root: JutgeApiClient
 
     constructor(root: JutgeApiClient) {
@@ -4255,7 +4282,10 @@ class Module_tutor_submissions {
         email: string
         problem_nm: string
     }): Promise<Record<string, Record<string, TutorSubmission>>> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.indexForAbstractProblem", data)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.submissions.indexForAbstractProblem",
+            data,
+        )
         return output
     }
 
@@ -4270,7 +4300,7 @@ class Module_tutor_submissions {
         email: string
         problem_id: string
     }): Promise<Record<string, TutorSubmission>> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.indexForProblem", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.indexForProblem", data)
         return output
     }
 
@@ -4285,7 +4315,10 @@ class Module_tutor_submissions {
         email: string
         problem_nms: string /* A comma separated list of `problem_nm`s */
     }): Promise<TutorSubmission[]> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.getForAbstractProblems", data)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.submissions.getForAbstractProblems",
+            data,
+        )
         return output
     }
 
@@ -4296,7 +4329,7 @@ class Module_tutor_submissions {
      * 🔐 Authentication: tutor
      */
     async getAll(data: { course_key: string; email: string }): Promise<TutorSubmission[]> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.getAll", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getAll", data)
         return output
     }
 
@@ -4312,7 +4345,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<TutorSubmission> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.get", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.get", data)
         return output
     }
 
@@ -4328,7 +4361,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<string> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.getCodeAsB64", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getCodeAsB64", data)
         return output
     }
 
@@ -4344,7 +4377,10 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<CompilationErrors> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.getCompilationErrors", data)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.submissions.getCompilationErrors",
+            data,
+        )
         return output
     }
 
@@ -4360,7 +4396,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<CodeMetrics | null> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.getCodeMetrics", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getCodeMetrics", data)
         return output
     }
 
@@ -4376,7 +4412,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<Scoring> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.getScoring", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getScoring", data)
         return output
     }
 
@@ -4392,7 +4428,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.getAwards", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getAwards", data)
         return output
     }
 
@@ -4408,7 +4444,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<SubmissionAnalysis[]> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.getAnalysis", data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getAnalysis", data)
         return output
     }
 
@@ -4425,7 +4461,305 @@ class Module_tutor_submissions {
         submission_id: string
         testcase: string
     }): Promise<TestcaseAnalysis> {
-        const [output, ofiles] = await this.root.execute("tutor.submissions.getTestcaseAnalysis", data)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.submissions.getTestcaseAnalysis",
+            data,
+        )
+        return output
+    }
+}
+
+/**
+ *
+ * Supervision of students in an exam. Available to the exam owner and the tutors of its course.
+ *
+ */
+class Module_tutor_examSupervision {
+    private readonly root: JutgeApiClient
+
+    readonly profile: Module_tutor_examSupervision_profile
+    readonly statuses: Module_tutor_examSupervision_statuses
+    readonly submissions: Module_tutor_examSupervision_submissions
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+        this.profile = new Module_tutor_examSupervision_profile(root)
+        this.statuses = new Module_tutor_examSupervision_statuses(root)
+        this.submissions = new Module_tutor_examSupervision_submissions(root)
+    }
+}
+
+/**
+ *
+ * Student profile operations for an exam.
+ *
+ */
+class Module_tutor_examSupervision_profile {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * Get the public profile of a student in the exam.
+     *
+     * Returns the public profile for the given email. The student must be on the exam roster.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async get(email: string): Promise<PublicProfile> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.profile.get", email)
+        return output
+    }
+
+    /**
+     * Returns the avatar of a student in the exam as a PNG file.
+     *
+     * Returns the avatar for the given email. The student must be on the exam roster.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAvatar(email: string): Promise<Download> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.profile.getAvatar", email)
+        return ofiles[0]
+    }
+}
+
+/**
+ *
+ * Student status operations for an exam.
+ *
+ */
+class Module_tutor_examSupervision_statuses {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * Get statuses for all abstract problems in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAll(data: { email: string }): Promise<Record<string, AbstractStatus>> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.statuses.getAll", data)
+        return output
+    }
+
+    /**
+     * Get status for an abstract problem in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getForAbstractProblem(data: { email: string; problem_nm: string }): Promise<AbstractStatus> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.statuses.getForAbstractProblem", data)
+        return output
+    }
+
+    /**
+     * Get status for a problem in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getForProblem(data: { email: string; problem_id: string }): Promise<Status> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.statuses.getForProblem", data)
+        return output
+    }
+}
+
+/**
+ *
+ * Submission operations for an exam.
+ *
+ */
+class Module_tutor_examSupervision_submissions {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * Get index of all submissions for an abstract problem in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async indexForAbstractProblem(data: {
+        email: string
+        problem_nm: string
+    }): Promise<Record<string, Record<string, TutorSubmission>>> {
+        const [output, ofiles] = await this.root.execute(
+            "tutor.examSupervision.submissions.indexForAbstractProblem",
+            data,
+        )
+        return output
+    }
+
+    /**
+     * Get index of all submissions for a problem in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async indexForProblem(data: { email: string; problem_id: string }): Promise<Record<string, TutorSubmission>> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.indexForProblem", data)
+        return output
+    }
+
+    /**
+     * Get all submissions for a list of abstract problems in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getForAbstractProblems(data: {
+        email: string
+        problem_nms: string /* A comma separated list of `problem_nm`s */
+    }): Promise<TutorSubmission[]> {
+        const [output, ofiles] = await this.root.execute(
+            "tutor.examSupervision.submissions.getForAbstractProblems",
+            data,
+        )
+        return output
+    }
+
+    /**
+     * Get all submissions for a supervised student in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAll(data: { email: string }): Promise<TutorSubmission[]> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getAll", data)
+        return output
+    }
+
+    /**
+     * Get a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async get(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<TutorSubmission> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.get", data)
+        return output
+    }
+
+    /**
+     * Get code for a submission as a string in base64.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getCodeAsB64(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<string> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getCodeAsB64", data)
+        return output
+    }
+
+    /**
+     * Get compilation errors for a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getCompilationErrors(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<CompilationErrors> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getCompilationErrors", data)
+        return output
+    }
+
+    /**
+     * Get code metrics for a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getCodeMetrics(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<CodeMetrics | null> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getCodeMetrics", data)
+        return output
+    }
+
+    /**
+     * Get partial scoring for a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getScoring(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<Scoring> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getScoring", data)
+        return output
+    }
+
+    /**
+     * Get list of awards ids for a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAwards(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<string[]> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getAwards", data)
+        return output
+    }
+
+    /**
+     * Get analysis of a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAnalysis(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<SubmissionAnalysis[]> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getAnalysis", data)
+        return output
+    }
+
+    /**
+     * Get a (public) testcase analysis of a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getTestcaseAnalysis(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+        testcase: string
+    }): Promise<TestcaseAnalysis> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getTestcaseAnalysis", data)
         return output
     }
 }

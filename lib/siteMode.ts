@@ -150,9 +150,12 @@ type ApiClientEndpoint = {
     headers: Record<string, string>
 }
 
-/** Point the browser client at the exam or contest API. Normal mode is a no-op. */
+/** Point the browser client at the API for the current site mode. */
 export function applyLiveApiClient(client: ApiClientEndpoint, site: SiteResolution): void {
-    if (site.kind === 'normal' || site.apiUrl === null) return
+    if (site.kind === 'normal' || site.apiUrl === null) {
+        client.JUTGE_API_URL = NORMAL_API_URL
+        return
+    }
     client.JUTGE_API_URL = site.apiUrl
     delete client.headers['x-forwarded-host']
 }

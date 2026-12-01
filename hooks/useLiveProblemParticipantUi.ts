@@ -1,6 +1,6 @@
 'use client'
 
-import { useLiveSession } from '@/components/live/LiveSessionProvider'
+import { useOptionalLiveSession } from '@/components/live/LiveSessionProvider'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import { liveProblemParticipantUiBlocked } from '@/lib/data/liveExam'
 
@@ -10,8 +10,12 @@ export function useLiveProblemParticipantUi(): {
     sessionReady: boolean
 } {
     const site = useSiteMode()
-    const session = useLiveSession()
-    const sessionReady = site.kind === 'normal' || (!session.loading && session.role !== null)
+    const session = useOptionalLiveSession()
+    if (site.kind === 'normal' || !session) {
+        return { blocked: false, sessionReady: true }
+    }
+
+    const sessionReady = !session.loading && session.role !== null
     const blocked = liveProblemParticipantUiBlocked(site.kind, session.role, sessionReady)
     return { blocked, sessionReady }
 }
