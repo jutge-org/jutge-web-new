@@ -14,6 +14,7 @@ import {
 import { useSupervisionPageMeta, supervisionContextWithMeta } from '@/hooks/use-supervision-page-meta'
 import { useSupervisionProblemShell } from '@/hooks/use-supervision-problem-shell'
 import { useSupervisionParams } from '@/hooks/use-supervision-params'
+import { fetchSupervisionStudentProfile } from '@/lib/data/supervision'
 import { fetchSupervisionJutgeAiInitialPrompt } from '@/lib/data/supervisionJutgeAi'
 import {
     supervisionProblemBreadcrumbs,
@@ -40,6 +41,22 @@ function SupervisionSubmissionJutgeAiPageContent() {
     const shell = useSupervisionProblemShell({ key, context, includeAssets: false })
     const [initialPrompt, setInitialPrompt] = useState<string | null | undefined>(undefined)
     const [loadError, setLoadError] = useState<string | null>(null)
+    const [studentName, setStudentName] = useState<string | undefined>(undefined)
+
+    useEffect(() => {
+        let cancelled = false
+        setStudentName(undefined)
+
+        void fetchSupervisionStudentProfile(context.courseKey, context.email, context.scope).then((profile) => {
+            if (cancelled) return
+            const name = profile?.name?.trim()
+            setStudentName(name || context.email || '—')
+        })
+
+        return () => {
+            cancelled = true
+        }
+    }, [context.courseKey, context.email, context.scope])
 
     useEffect(() => {
         let cancelled = false
@@ -81,7 +98,8 @@ function SupervisionSubmissionJutgeAiPageContent() {
         notFound()
     }
 
-    const problemId = key
+    const problemId = shell.detail?.problem.problem_id ?? key
+    const jutgeAiReady = initialPrompt !== undefined && studentName !== undefined
     const submissionHref = supervisionSubmissionHref(context, problemId, submission_id)
     const jutgeAiHref = `${submissionHref}/jutge-ai`
 
@@ -127,7 +145,13 @@ function SupervisionSubmissionJutgeAiPageContent() {
                 >
                     <div className="flex flex-col gap-6">
                         <SupervisionProblemNav {...navProps} />
-                        <SupervisionSubmissionJutgeAiView initialPrompt={initialPrompt} loadError={loadError} />
+                        <SupervisionSubmissionJutgeAiView
+                            initialPrompt={jutgeAiReady ? initialPrompt : undefined}
+                            loadError={loadError}
+                            problemId={problemId}
+                            studentName={studentName ?? '—'}
+                            submissionId={submission_id}
+                        />
                     </div>
                 </ProblemDetail>
             ) : (
@@ -141,7 +165,13 @@ function SupervisionSubmissionJutgeAiPageContent() {
                 >
                     <div className="flex flex-col gap-6">
                         <SupervisionProblemNav {...navProps} />
-                        <SupervisionSubmissionJutgeAiView initialPrompt={initialPrompt} loadError={loadError} />
+                        <SupervisionSubmissionJutgeAiView
+                            initialPrompt={jutgeAiReady ? initialPrompt : undefined}
+                            loadError={loadError}
+                            problemId={problemId}
+                            studentName={studentName ?? '—'}
+                            submissionId={submission_id}
+                        />
                     </div>
                 </ProblemDetail>
             )}

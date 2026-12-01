@@ -1,4 +1,4 @@
-import { fetchMarkdownStatement } from '@/lib/instructor/client'
+import { fetchShortMarkdownStatement } from '@/lib/instructor/client'
 import {
     fetchSupervisionSubmissionDetailCore,
     fetchSupervisionSubmissionSections,
@@ -10,7 +10,7 @@ import { buildSupervisionJutgeAiSubmissionPrompt } from '@/lib/supervision/jutge
 import { analysisRowsNeedingDetails } from '@/lib/supervision/jutgeAiAnalysisText'
 import type { SupervisionContext } from '@/lib/supervision'
 
-export const SUPERVISION_JUTGE_AI_MODEL = 'openai/gpt-6-luna'
+export const SUPERVISION_JUTGE_AI_MODEL = 'deepseek/deepseek-v4.1-flash-1017'
 
 export type SupervisionJutgeAiPromptLoad =
     | { status: 'ready'; prompt: string }
@@ -36,7 +36,7 @@ export async function fetchSupervisionJutgeAiInitialPrompt(
     const [sections, source, problemStatementMarkdown] = await Promise.all([
         fetchSupervisionSubmissionSections(ctx, submission, tables),
         fetchSupervisionSubmissionSource(ctx, submission, tables),
-        fetchMarkdownStatement(submission.problem_id).catch(() => ''),
+        fetchShortMarkdownStatement(submission.problem_id).catch(() => ''),
     ])
 
     const code = source?.code ?? ''
@@ -59,6 +59,7 @@ export async function fetchSupervisionJutgeAiInitialPrompt(
     return {
         status: 'ready',
         prompt: buildSupervisionJutgeAiSubmissionPrompt({
+            problem_id: submission.problem_id,
             problemStatementMarkdown,
             code,
             codeLanguage,

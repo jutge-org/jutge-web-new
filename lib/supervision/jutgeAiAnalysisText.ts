@@ -1,6 +1,10 @@
 import type { SubmissionAnalysisRow, SubmissionTestcaseAnalysisData } from '@/lib/data/submissions'
 import { getSubmissionTestcaseType, sortSubmissionAnalysisRows } from '@/lib/submissions'
 
+function isPrivateTestcase(testcase: string): boolean {
+    return getSubmissionTestcaseType(testcase) === 'private'
+}
+
 function isFailingAnalysisRow(row: SubmissionAnalysisRow): boolean {
     return row.execution !== 'OK' || row.verdict !== 'AC'
 }
@@ -53,7 +57,8 @@ export function formatSupervisionSubmissionAnalysisMarkdown(
         const header = `### ${row.testcase} (${getSubmissionTestcaseType(row.testcase)})`
         const summary = `- Execution: ${row.execution}\n- Verdict: ${row.verdictFullName} (${row.verdict})`
         const detail = testcaseDetails.get(row.testcase)
-        if (detail && isFailingAnalysisRow(row)) {
+        const includeIo = detail && isFailingAnalysisRow(row) && !isPrivateTestcase(row.testcase)
+        if (includeIo) {
             blocks.push(`${header}\n\n${summary}\n\n${formatTestcaseDetailBlock(detail)}`)
         } else {
             blocks.push(`${header}\n\n${summary}`)
@@ -65,6 +70,6 @@ export function formatSupervisionSubmissionAnalysisMarkdown(
 
 export function analysisRowsNeedingDetails(analysis: SubmissionAnalysisRow[]): string[] {
     return sortSubmissionAnalysisRows(analysis)
-        .filter(isFailingAnalysisRow)
+        .filter((row) => isFailingAnalysisRow(row) && !isPrivateTestcase(row.testcase))
         .map((row) => row.testcase)
 }

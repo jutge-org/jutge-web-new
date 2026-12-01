@@ -1,9 +1,10 @@
 import type { SubmissionAnalysisRow } from '@/lib/data/submissions'
 import type { SubmissionTestcaseAnalysisData } from '@/lib/data/submissions'
+import { parseProblemKey } from '@/lib/problems'
 
 import { formatSupervisionSubmissionAnalysisMarkdown } from '@/lib/supervision/jutgeAiAnalysisText'
 
-const PROMPT_PREFIX = `# Task
+const PROMPT_PREFIX = `
 
 You are a programming instructor reviewing a student's incorrect submission. Explain why the program fails for the given problem. Your audience is the instructor, so be concise, precise and technical.
 
@@ -48,13 +49,23 @@ Two or three sentences with the main reason the submission fails and the most im
 
 `
 
+function problemLanguageInstruction(problem_id: string): string {
+    const parsed = parseProblemKey(problem_id)
+    if (parsed.kind === 'problem_id') {
+        return `The problem id is \`${parsed.problem_id}\` (language code \`${parsed.language_id}\`). Write your entire response in that language. In this conversation, always reply in the same language as that problem variant.`
+    }
+    return `The problem id is \`${problem_id}\`. Infer the statement language from the problem statement above. Write your entire response in that language. In this conversation, always reply in the same language as the problem statement.`
+}
+
 export function buildSupervisionJutgeAiSubmissionPrompt({
+    problem_id,
     problemStatementMarkdown,
     code,
     codeLanguage,
     analysis,
     testcaseDetails,
 }: {
+    problem_id: string
     problemStatementMarkdown: string
     code: string
     codeLanguage: string
@@ -77,5 +88,9 @@ ${solution}
 # Analysis
 
 ${analysisText}
+
+# Language
+
+${problemLanguageInstruction(problem_id)}
 `
 }

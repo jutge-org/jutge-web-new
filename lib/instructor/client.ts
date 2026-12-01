@@ -331,6 +331,10 @@ export async function fetchMarkdownStatement(problem_id: string) {
     return withInstructorClient((c) => c.problems.getMarkdownStatement(problem_id))
 }
 
+export async function fetchShortMarkdownStatement(problem_id: string) {
+    return withInstructorClient((c) => c.problems.getShortMarkdownStatement(problem_id))
+}
+
 export async function fetchTextStatement(problem_id: string) {
     return withInstructorClient((c) => c.problems.getTextStatement(problem_id))
 }

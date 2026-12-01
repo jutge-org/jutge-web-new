@@ -6,12 +6,15 @@ import AILoader from '@/components/smoothui/ai-loader'
 import AIMessage from '@/components/smoothui/ai-message'
 import AIPromptInput from '@/components/smoothui/ai-prompt-input'
 import AIResponse from '@/components/smoothui/ai-response'
+import AISuggestions from '@/components/smoothui/ai-suggestions'
 import SiriOrb from '@/components/smoothui/siri-orb'
+import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { fetchInstructorApiUrl, fetchJutgeaiSupportedModels, jutgeaiChatMessages } from '@/lib/instructor/client'
 import type { ChatMessage } from '@/lib/jutge_api_client'
-import { UserIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ChevronDownIcon, ChevronUpIcon, UserIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const USAGE_JSON_START = '---USAGE_JSON_START---'
 const USAGE_JSON_END = '---USAGE_JSON_END---'
@@ -24,9 +27,24 @@ export type JutgeAIChatViewProps = {
     lockModel?: boolean
     /** When set, sends this user message once after load (not shown in the input). */
     initialPrompt?: string | null
+    /** Shown in the thread instead of `initialPrompt`; the full prompt is still sent to the API. */
+    initialPromptDisplay?: ReactNode
     /** While true, wait before bootstrapping `initialPrompt`. */
     preparingInitialPrompt?: boolean
     preparingLabel?: string
+    /** Shown after a completed assistant reply; `message` is sent as the next user turn. */
+    followUpSuggestions?: readonly JutgeAIFollowUpSuggestion[]
+}
+
+export type JutgeAIFollowUpSuggestion = {
+    id: string
+    /** Chip label in the AI Suggestions row. */
+    label: string
+    /** Payload sent to the API. */
+    message: string
+    /** Shown in the thread instead of `message`. Falls back to `label`. */
+    displayText?: string
+    display?: ReactNode
 }
 
 type Phase = 'idle' | 'thinking' | 'streaming' | 'done' | 'error'
@@ -34,7 +52,10 @@ type Phase = 'idle' | 'thinking' | 'streaming' | 'done' | 'error'
 type UiMessage = {
     id: string
     role: 'user' | 'assistant' | 'system'
+    /** Payload sent to the API. */
     content: string
+    /** Optional bubble body; full `content` is still sent to the API and copied. */
+    display?: ReactNode
     createdAt: number
     failed?: boolean
 }
@@ -43,8 +64,10 @@ export function JutgeAIChatView({
     preferredModel,
     lockModel = false,
     initialPrompt = null,
+    initialPromptDisplay,
     preparingInitialPrompt = false,
     preparingLabel = 'Preparing…',
+    followUpSuggestions,
 }: JutgeAIChatViewProps = {}) {
     const resolvedPreferred = preferredModel ?? DEFAULT_PREFERRED_MODEL
     const [models, setModels] = useState<string[]>(lockModel && preferredModel ? [preferredModel] : [])
@@ -175,18 +198,36 @@ export function JutgeAIChatView({
         if (!text || !selectedModel) return
 
         bootstrapRef.current = true
-        const user: UiMessage = { id: nextId(), role: 'user', content: text, createdAt: Date.now() }
+        const user: UiMessage = {
+            id: nextId(),
+            role: 'user',
+            content: text,
+            display: initialPromptDisplay,
+            createdAt: Date.now(),
+        }
         void streamReply([user])
         // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot bootstrap when prompt becomes ready
-    }, [initialPrompt, preparingInitialPrompt, selectedModel])
+    }, [initialPrompt, initialPromptDisplay, preparingInitialPrompt, selectedModel])
+
+    function submitUserTurn(content: string, display?: ReactNode) {
+        const text = content.trim()
+        if (!text || !selectedModel || busy) return
+        const user: UiMessage = {
+            id: nextId(),
+            role: 'user',
+            content: text,
+            display,
+            createdAt: Date.now(),
+        }
+        const history = [...messages, user]
+        void streamReply(history)
+    }
 
     function handleSubmit(value: string) {
         const text = value.trim()
         if (!text || !selectedModel || busy) return
-        const user: UiMessage = { id: nextId(), role: 'user', content: text, createdAt: Date.now() }
-        const history = [...messages, user]
         setInput('')
-        void streamReply(history)
+        submitUserTurn(text)
     }
 
     function handleStop() {
@@ -202,7 +243,7 @@ export function JutgeAIChatView({
 
     function handleEdit(index: number) {
         const message = messages[index]
-        if (!message || message.role !== 'user') return
+        if (!message || message.role !== 'user' || message.display) return
         if (busy) handleStop()
         setInput(message.content)
         setMessages((prev) => prev.slice(0, index))
@@ -215,6 +256,34 @@ export function JutgeAIChatView({
         if (!previous || previous.role !== 'user') return
         void streamReply(history)
     }
+
+    function followUpSuggestionDisplay(suggestion: JutgeAIFollowUpSuggestion): ReactNode {
+        if (suggestion.display) {
+            return suggestion.display
+        }
+        const text = suggestion.displayText?.trim() || suggestion.label
+        return <p className="text-sm font-medium leading-snug text-foreground">{text}</p>
+    }
+
+    function handleFollowUpSuggestion(id: string) {
+        const suggestion = followUpSuggestions?.find((entry) => entry.id === id)
+        if (!suggestion || busy || !selectedModel) return
+        submitUserTurn(suggestion.message, followUpSuggestionDisplay(suggestion))
+    }
+
+    const lastMessage = messages.length > 0 ? messages[messages.length - 1] : null
+    const assistantReplyCount = messages.filter(
+        (message) => message.role === 'assistant' && message.content.trim() !== '',
+    ).length
+    const showFollowUpSuggestions = Boolean(
+        followUpSuggestions &&
+            followUpSuggestions.length > 0 &&
+            !busy &&
+            assistantReplyCount === 1 &&
+            lastMessage?.role === 'assistant' &&
+            lastMessage.content.trim() !== '' &&
+            !lastMessage.failed,
+    )
 
     return (
         <div className="flex min-h-[calc(100dvh-6.5rem)] flex-col">
@@ -250,7 +319,7 @@ export function JutgeAIChatView({
                                 copyText={message.content || undefined}
                                 from={isUser ? 'user' : 'assistant'}
                                 key={message.id}
-                                onEdit={isUser ? () => handleEdit(index) : undefined}
+                                onEdit={isUser && !message.display ? () => handleEdit(index) : undefined}
                                 onRetry={
                                     message.role === 'assistant' && !live && message.content
                                         ? () => handleRetry(index)
@@ -259,9 +328,13 @@ export function JutgeAIChatView({
                                 timestamp={formatTime(message.createdAt)}
                             >
                                 {isUser ? (
-                                    <MarkdownText className="max-w-none text-base! text-foreground prose-p:text-foreground prose-li:text-foreground prose-strong:text-foreground">
-                                        {message.content}
-                                    </MarkdownText>
+                                    message.display ? (
+                                        <AlternateUserMessageBody content={message.content} display={message.display} />
+                                    ) : (
+                                        <MarkdownText className="max-w-none text-base! text-foreground prose-p:text-foreground prose-li:text-foreground prose-strong:text-foreground">
+                                            {message.content}
+                                        </MarkdownText>
+                                    )
                                 ) : (
                                     <AssistantBody live={live} message={message} />
                                 )}
@@ -269,6 +342,14 @@ export function JutgeAIChatView({
                         )
                     })
                 )}
+                {showFollowUpSuggestions ? (
+                    <AISuggestions
+                        className="pl-9"
+                        disabled={busy}
+                        onSelect={handleFollowUpSuggestion}
+                        suggestions={followUpSuggestions!.map(({ id, label }) => ({ id, label }))}
+                    />
+                ) : null}
             </div>
 
             <div className="sticky bottom-0 z-20 -mx-4 bg-background px-4 pt-2 pb-4 sm:-mx-6 sm:px-6">
@@ -334,6 +415,41 @@ function AssistantBody({ message, live }: { message: UiMessage; live: boolean })
         return <MarkdownText className="max-w-none text-base! text-foreground">{message.content}</MarkdownText>
     }
     return <AIResponse className="w-full text-base" isStreaming={live} text={message.content} />
+}
+
+const USER_MARKDOWN_CLASS =
+    'max-w-none text-base! text-foreground prose-p:text-foreground prose-li:text-foreground prose-strong:text-foreground'
+
+function AlternateUserMessageBody({ display, content }: { display: ReactNode; content: string }) {
+    const [expanded, setExpanded] = useState(false)
+
+    return (
+        <div className="relative w-full min-w-0 pr-7">
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="absolute top-0 right-0 size-7 shrink-0 text-muted-foreground hover:text-foreground"
+                            aria-expanded={expanded}
+                            aria-label={expanded ? 'Show summary' : 'Show full message'}
+                            onClick={() => setExpanded((open) => !open)}
+                        >
+                            {expanded ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">{expanded ? 'Show summary' : 'Show full message'}</TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+            {expanded ? (
+                <MarkdownText className={USER_MARKDOWN_CLASS}>{content}</MarkdownText>
+            ) : (
+                display
+            )}
+        </div>
+    )
 }
 
 function UserMark() {
