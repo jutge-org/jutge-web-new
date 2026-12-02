@@ -25,6 +25,7 @@ import {
 import { includesForSearch } from '@/lib/utils'
 import { ChevronsUpDownIcon, EyeIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useLiveSupervisionPickerStore } from '@/store/liveSupervisionPicker'
 import { useEffect, useMemo, useState } from 'react'
 
 type SupervisionFormProps = {
@@ -321,6 +322,12 @@ export function ExamSupervisionForm({ userId, students }: ExamSupervisionFormPro
         EXAM_SUPERVISION_ROSTER_KEY,
         studentOptions,
     )
+    const setPickerParticipantEmail = useLiveSupervisionPickerStore((state) => state.setParticipantEmail)
+
+    useEffect(() => {
+        setPickerParticipantEmail(studentEmail)
+        return () => setPickerParticipantEmail('')
+    }, [setPickerParticipantEmail, studentEmail])
 
     const studentPlaceholder = loadingStudents
         ? 'Loading participants…'

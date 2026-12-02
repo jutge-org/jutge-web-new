@@ -91,6 +91,22 @@ export function examSupervisionContext(email: string): SupervisionContext {
     return { scope: 'exam', courseKey: '', email }
 }
 
+/** Live exam/contest supervision with a participant segment (not the `/supervision` picker). */
+export function isLiveSupervisionSessionPath(pathname: string): boolean {
+    return pathname.startsWith('/supervision/')
+}
+
+/** Emerald chrome when supervising a participant or when one is already chosen on the live picker. */
+export function isLiveExamSupervisionChromeActive(pathname: string, pickerParticipantEmail: string): boolean {
+    if (isLiveSupervisionSessionPath(pathname)) {
+        return true
+    }
+    if (pathname !== '/supervision') {
+        return false
+    }
+    return Boolean(pickerParticipantEmail.trim())
+}
+
 /** Shared by `TutorSubmission` and `tutor.examctl.latestSubmissions`. */
 export type ExamSubmissionIdentifiable = {
     submission_id: string
