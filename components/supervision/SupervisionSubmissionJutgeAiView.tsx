@@ -20,11 +20,11 @@ const SUPERVISION_JUTGE_AI_FOLLOW_UPS: readonly JutgeAIFollowUpSuggestion[] = [
             'Draft a constructive email to the student about this submission. Do not include a full corrected solution; focus on what went wrong and what to review. Use a professional, encouraging tone. Use markdown formatting. Skip subject line.',
     },
     {
-        id: 'catalan',
-        label: 'Translate to Catalan',
-        displayText: 'Please translate your analysis into Catalan.',
+        id: 'executive-summary',
+        label: 'Write an executive summary',
+        displayText: 'Please write an executive summary of your analysis.',
         message:
-            'Translate your full previous analysis into Catalan. Keep the same Markdown section structure and headings.',
+            'Write a concise executive summary of your full previous analysis. Highlight the main verdict, the most important errors, and the key recommendations for the student. Limit it to one or two paragraphs.',
     },
 ]
 

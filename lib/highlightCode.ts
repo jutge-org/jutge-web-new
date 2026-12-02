@@ -182,6 +182,47 @@ export function monacoLanguageForExtension(extension: string | null): string | u
     return HLJS_TO_MONACO[language] ?? language
 }
 
+const MARKDOWN_LANG_ALIASES: Record<string, string> = {
+    'c++': 'cpp',
+    cc: 'cpp',
+    cxx: 'cpp',
+    'c#': 'csharp',
+    cs: 'csharp',
+    js: 'javascript',
+    py: 'python',
+    sh: 'bash',
+    shell: 'bash',
+    yml: 'yaml',
+    h: 'cpp',
+    hh: 'cpp',
+    hpp: 'cpp',
+}
+
+/** Highlight a fenced code block from markdown / chat (` ```lang `). */
+export function highlightMarkdownCode(code: string, lang?: string | null): string {
+    const normalized = lang?.trim().toLowerCase()
+    const candidates: string[] = []
+    if (normalized) {
+        candidates.push(MARKDOWN_LANG_ALIASES[normalized] ?? normalized)
+        const fromExtension = highlightLanguageForExtension(normalized)
+        if (fromExtension) {
+            candidates.push(fromExtension)
+        }
+    }
+
+    for (const language of candidates) {
+        if (hljs.getLanguage(language)) {
+            try {
+                return hljs.highlight(code, { language }).value
+            } catch {
+                // Fall through.
+            }
+        }
+    }
+
+    return highlightSubmissionCode(code, normalized ?? null)
+}
+
 export function highlightSubmissionCode(code: string, extension: string | null): string {
     const language = highlightLanguageForExtension(extension)
 

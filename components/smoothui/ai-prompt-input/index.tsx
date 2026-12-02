@@ -52,6 +52,8 @@ export type AIPromptInputProps = {
     attachments?: AIPromptAttachment[]
     /** Extra controls rendered on the left of the toolbar — model pickers etc. */
     children?: ReactNode
+    /** Extra controls on the right of the toolbar, before the counter and submit. */
+    toolbarEnd?: ReactNode
     className?: string
     disabled?: boolean
     /** Shows a counter once the draft passes 80% of the limit. */
@@ -103,6 +105,7 @@ const AIPromptInput = ({
     onValueChange,
     placeholder = 'Ask anything…',
     state = 'idle',
+    toolbarEnd,
     value,
 }: AIPromptInputProps) => {
     const shouldReduceMotion = useReducedMotion()
@@ -275,6 +278,7 @@ const AIPromptInput = ({
                 </div>
 
                 <div className="flex items-center gap-2">
+                    {toolbarEnd}
                     <AnimatePresence initial={false}>
                         {counterVisible ? (
                             <motion.span

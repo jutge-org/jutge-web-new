@@ -8,12 +8,13 @@ import AIPromptInput from '@/components/smoothui/ai-prompt-input'
 import AIResponse from '@/components/smoothui/ai-response'
 import AISuggestions from '@/components/smoothui/ai-suggestions'
 import SiriOrb from '@/components/smoothui/siri-orb'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { fetchInstructorApiUrl, fetchJutgeaiSupportedModels, jutgeaiChatMessages } from '@/lib/instructor/client'
 import type { ChatMessage } from '@/lib/jutge_api_client'
-import { ChevronDownIcon, ChevronUpIcon, UserIcon } from 'lucide-react'
+import { ChevronDownIcon, ChevronUpIcon, TriangleAlertIcon, UserIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const USAGE_JSON_START = '---USAGE_JSON_START---'
@@ -370,6 +371,12 @@ export function JutgeAIChatView({
                         onValueChange={setInput}
                         placeholder="Ask JutgeAI…"
                         state={promptState}
+                        toolbarEnd={
+                            <Badge variant="secondary" className="h-auto font-normal">
+                                <TriangleAlertIcon className="size-4" />
+                                JutgeAI can make mistakes
+                            </Badge>
+                        }
                         value={input}
                     >
                         {lockModel ? (
@@ -482,5 +489,7 @@ function visibleReply(text: string, finished: boolean) {
 }
 
 function looksLikeMarkdown(text: string) {
-    return /```|^\s{0,3}#{1,6}\s|^\s*[-*+]\s|^\s*\d+\.\s|\*\*|\[.+\]\(.+\)|\|.+\|/m.test(text)
+    return /```|(^|[^\n])`[^`\n]+`|^\s{0,3}#{1,6}\s|^\s*[-*+]\s|^\s*\d+\.\s|\*\*|\[.+\]\(.+\)|\|.+\|/m.test(
+        text,
+    )
 }
