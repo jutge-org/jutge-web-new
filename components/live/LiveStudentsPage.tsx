@@ -19,7 +19,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { fetchLiveRoster, formatLiveDateTime, liveErrorMessage, type LiveRosterEntry } from '@/lib/data/liveExam'
+import { LiveParticipantStatBadges } from '@/components/live/LiveParticipantStatBadges'
+import {
+    fetchLiveRoster,
+    formatLiveDateTime,
+    liveErrorMessage,
+    liveRosterParticipantStats,
+    type LiveRosterEntry,
+    type LiveRosterParticipantStats,
+} from '@/lib/data/liveExam'
 import jutge from '@/lib/jutge'
 import { supervisionHref } from '@/lib/supervision'
 import { cn } from '@/lib/utils'
@@ -58,6 +66,7 @@ function LiveParticipantIpList({ ips }: { ips: string[] }) {
 
 type LiveStudentsToolbarProps = {
     pending: boolean
+    stats: LiveRosterParticipantStats | null
     onApplyAll: (minutes: number) => Promise<boolean>
 }
 
@@ -142,7 +151,7 @@ function LiveAddTimeField({
     )
 }
 
-function LiveStudentsToolbar({ pending, onApplyAll }: LiveStudentsToolbarProps) {
+function LiveStudentsToolbar({ pending, stats, onApplyAll }: LiveStudentsToolbarProps) {
     const [open, setOpen] = useState(false)
     const [timeAmount, setTimeAmount] = useState(5)
     const [timeUnit, setTimeUnit] = useState<LiveTimeUnit>('minutes')
@@ -174,8 +183,7 @@ function LiveStudentsToolbar({ pending, onApplyAll }: LiveStudentsToolbarProps) 
     }
 
     return (
-        <div className="flex flex-row items-center gap-2">
-            <div className="flex-grow" />
+        <div className="flex flex-row flex-wrap items-center gap-2">
             <SmoothButton
                 color="blue"
                 size="xs"
@@ -188,6 +196,8 @@ function LiveStudentsToolbar({ pending, onApplyAll }: LiveStudentsToolbarProps) 
                 <ClockPlusIcon className="size-4" aria-hidden />
                 Change time to all
             </SmoothButton>
+            <div className="flex-grow" />
+            {stats ? <LiveParticipantStatBadges stats={stats} /> : null}
             <Dialog
                 open={open}
                 onOpenChange={(next) => {
@@ -549,6 +559,10 @@ export function LiveStudentsPage() {
     const [manageOpen, setManageOpen] = useState(false)
     const [pending, setPending] = useState(false)
     const contest = site.kind === 'contest'
+    const participantStats = useMemo(
+        () => (rows === null ? null : liveRosterParticipantStats(rows)),
+        [rows],
+    )
 
     async function reload() {
         const roster = await fetchLiveRoster()
@@ -619,7 +633,7 @@ export function LiveStudentsPage() {
 
     return (
         <LivePage>
-            <LiveStudentsToolbar pending={pending} onApplyAll={applyAllMinutes} />
+            <LiveStudentsToolbar pending={pending} stats={participantStats} onApplyAll={applyAllMinutes} />
             {error ? <LiveNotice>{error}</LiveNotice> : null}
             {rows === null ? <LiveSpinner /> : null}
             {rows ? <LiveStudentsTable rows={rows} contest={contest} onRowOpen={openRow} /> : null}

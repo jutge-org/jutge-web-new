@@ -22,7 +22,7 @@ import { useAppearancePreferences } from '@/components/AppearancePreferencesProv
 import { dispatchOpenAppearanceSettings } from '@/lib/appearanceSettings'
 import { contextualChromeBackgroundClassName } from '@/lib/contextualChromeGradients'
 import { isContextualHeaderGradientsEnabled } from '@/lib/contextualHeaderGradients'
-import { useLiveExamSupervisionChromeActive } from '@/store/liveSupervisionPicker'
+import { isLiveSupervisionSessionPath } from '@/lib/supervision'
 import { cn } from '@/lib/utils'
 import { usePublicPathname } from '@/hooks/usePublicPathname'
 import type { ReactNode } from 'react'
@@ -31,8 +31,7 @@ function LiveAppShellInner({ children }: { children: ReactNode }) {
     const pathname = usePublicPathname()
     const { contextualHeaderGradients } = useAppearancePreferences()
     const gradientsEnabled = isContextualHeaderGradientsEnabled(contextualHeaderGradients)
-    const supervisionChromeActive = useLiveExamSupervisionChromeActive(pathname)
-    const supervisionChrome = supervisionChromeActive
+    const supervisionChrome = isLiveSupervisionSessionPath(pathname)
         ? contextualChromeBackgroundClassName(pathname, gradientsEnabled)
         : undefined
 
