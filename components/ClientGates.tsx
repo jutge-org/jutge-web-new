@@ -36,18 +36,17 @@ export function AdministratorGate({ children }: GateProps) {
 }
 
 function supervisorGateSessionUser(user: SessionUser | null, live: NonNullable<ReturnType<typeof useOptionalLiveSession>>): SessionUser {
-    return (
-        user ?? {
-            id: live.email ?? '',
-            name: live.name ?? live.email ?? '',
-            nickname: null,
-            username: live.username,
-            email: live.email ?? '',
-            instructor: live.instructor,
-            administrator: live.administrator,
-            tutor: true,
-        }
-    )
+    if (user) return user
+    return {
+        id: live.email ?? '',
+        name: live.name ?? live.email ?? '',
+        nickname: null,
+        username: live.username,
+        email: live.email ?? '',
+        instructor: live.instructor,
+        administrator: live.administrator,
+        tutor: true,
+    }
 }
 
 export function SupervisorGate({ children }: GateProps) {
@@ -72,7 +71,7 @@ export function SupervisorInstructorGate({ children }: GateProps) {
     if (live) {
         if (!live.authenticated) return <LiveSignInRequiredCard />
         if (live.role !== 'tutor') return <AccessDeniedGate />
-        if (!live.instructor) return <AccessDeniedGate />
+        if (!user?.instructor && !live.instructor) return <AccessDeniedGate />
         if (typeof children !== 'function') return children
         return children(supervisorGateSessionUser(user, live))
     }

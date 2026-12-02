@@ -91,6 +91,11 @@ function persistSignedInExam(credentials: CredentialsOut, email: string, examKey
     localStorage.setItem(LIVE_SESSION_STORAGE.examKey, examKey)
 }
 
+function liveSessionRolesFromProfile(profile: Profile) {
+    const session = profileToSessionUser(profile)
+    return { instructor: session.instructor, administrator: session.administrator }
+}
+
 export function LiveSessionProvider({ children }: { children: ReactNode }) {
     const router = useRouter()
     const site = useSiteMode()
@@ -135,6 +140,13 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
         setAdministrator(false)
         setUsername(null)
         setPhase('signed-out')
+    }, [])
+
+    const applyLiveProfile = useCallback((next: Profile) => {
+        setProfile(next)
+        const roles = liveSessionRolesFromProfile(next)
+        setInstructor(roles.instructor)
+        setAdministrator(roles.administrator)
     }, [])
 
     const applyProbe = useCallback(async (): Promise<LiveRole> => {
@@ -192,7 +204,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
                 await validateLiveSessionToken()
                 await applyProbe()
                 if (cancelled) return
-                setProfile(await jutge.student.profile.get())
+                applyLiveProfile(await jutge.student.profile.get())
             } catch (probeError) {
                 if (cancelled) return
                 clearStoredSession()
@@ -213,7 +225,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
         return () => {
             cancelled = true
         }
-    }, [applyProbe, clearLiveRoleState])
+    }, [applyLiveProfile, applyProbe, clearLiveRoleState])
 
     const continueSignIn = useCallback(
         async (credentials: { email: string; password: string }, contest: boolean): Promise<ContinueSignInResult> => {
@@ -293,7 +305,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
                 writeLiveControllerEntry(enteredAsController)
                 setControllerEntry(enteredAsController)
                 const liveRole = await applyProbe()
-                setProfile(await jutge.student.profile.get())
+                applyLiveProfile(await jutge.student.profile.get())
                 if (liveRole === 'student' && !enteredAsController) {
                     void openExamFloatingWidget()
                 } else {
@@ -306,7 +318,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
                 return { ok: false, error: liveErrorMessage(loginError, 'Sign in failed.') }
             }
         },
-        [applyProbe, clearLiveRoleState, readyExams],
+        [applyLiveProfile, applyProbe, clearLiveRoleState, readyExams],
     )
 
     const cancelPreExam = useCallback(() => {
@@ -397,9 +409,8 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
     )
 
     const refreshProfile = useCallback(async () => {
-        const fetched = await jutge.student.profile.get()
-        setProfile(fetched)
-    }, [])
+        applyLiveProfile(await jutge.student.profile.get())
+    }, [applyLiveProfile])
 
     const authValue = useMemo(
         () => ({
