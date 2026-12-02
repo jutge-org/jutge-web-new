@@ -186,9 +186,16 @@ export function CourseListItemsTable({
         [languages, lastSubmissions, preferredLanguageId, statuses, supervisionContext],
     )
 
+    const showSupervisionTableTooltips = supervisionContext?.scope === 'exam'
+
     return (
         <TooltipProvider>
-            <div className="[&_.ag-problem-column-header_.ag-header-cell-label]:justify-center">
+            <div
+                className={cn(
+                    '[&_.ag-problem-column-header_.ag-header-cell-label]:justify-center',
+                    showSupervisionTableTooltips && '[&_.ag-cell]:overflow-visible',
+                )}
+            >
                 <AgTableAutoHeight
                     rowData={items}
                     columnDefs={colDefs}

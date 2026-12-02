@@ -20,6 +20,11 @@ import { cn } from '@/lib/utils'
 
 import type { SupervisionContext } from '@/lib/supervision'
 
+export type CourseListAccordionState = {
+    openItems: string[]
+    setOpenItems: (updater: string[] | ((prev: string[]) => string[])) => void
+}
+
 type CourseListsProps = {
     courseKey: string
     lists: CourseListData[]
@@ -27,6 +32,7 @@ type CourseListsProps = {
     statuses?: Record<string, AbstractStatus>
     lastSubmissions?: Record<string, LastSubmissionInfo>
     supervisionContext?: SupervisionContext
+    accordionState?: CourseListAccordionState
 }
 
 function isProblemRow(row: CourseListItemRow): row is Extract<CourseListItemRow, { kind: 'problem' }> {
@@ -43,13 +49,50 @@ function computeListProblemCounts(
     )
 }
 
-function ListProblemCountBadges({ counts, className }: { counts: ProblemStatusCounts; className?: string }) {
+function pluralizeProblemCount(count: number): string {
+    return count === 1 ? '1 problem' : `${count} problems`
+}
+
+function ListProblemCountBadges({
+    counts,
+    className,
+    showLabels,
+}: {
+    counts: ProblemStatusCounts
+    className?: string
+    showLabels?: boolean
+}) {
     return (
         <div className={cn('flex items-center gap-1.5', className)}>
-            {counts.ok > 0 ? <ProblemCountBadge tone="ok" count={counts.ok} /> : null}
-            {counts.scored > 0 ? <ProblemCountBadge tone="scored" count={counts.scored} /> : null}
-            {counts.ko > 0 ? <ProblemCountBadge tone="ko" count={counts.ko} /> : null}
-            {counts.total > 0 ? <ProblemCountBadge tone="total" count={counts.total} className="ml-2" /> : null}
+            {counts.ok > 0 ? (
+                <ProblemCountBadge
+                    tone="ok"
+                    count={counts.ok}
+                    label={showLabels ? `${pluralizeProblemCount(counts.ok)} solved` : undefined}
+                />
+            ) : null}
+            {counts.scored > 0 ? (
+                <ProblemCountBadge
+                    tone="scored"
+                    count={counts.scored}
+                    label={showLabels ? `${pluralizeProblemCount(counts.scored)} partially scored` : undefined}
+                />
+            ) : null}
+            {counts.ko > 0 ? (
+                <ProblemCountBadge
+                    tone="ko"
+                    count={counts.ko}
+                    label={showLabels ? `${pluralizeProblemCount(counts.ko)} attempted without success` : undefined}
+                />
+            ) : null}
+            {counts.total > 0 ? (
+                <ProblemCountBadge
+                    tone="total"
+                    count={counts.total}
+                    className="ml-2"
+                    label={showLabels ? `${pluralizeProblemCount(counts.total)} in this list` : undefined}
+                />
+            ) : null}
         </div>
     )
 }
@@ -97,9 +140,12 @@ export function CourseLists({
     statuses,
     lastSubmissions,
     supervisionContext,
+    accordionState,
 }: CourseListsProps) {
     const listNames = useMemo(() => lists.map((list) => list.list_nm), [lists])
-    const [openItems, setOpenItems] = useCourseListAccordionPreference(courseKey, listNames)
+    const [internalOpenItems, setInternalOpenItems] = useCourseListAccordionPreference(courseKey, listNames)
+    const openItems = accordionState?.openItems ?? internalOpenItems
+    const setOpenItems = accordionState?.setOpenItems ?? setInternalOpenItems
     const recents = useOptionalRecents()
 
     const countsByList = useMemo(
@@ -128,6 +174,8 @@ export function CourseLists({
     if (lists.length === 0) {
         return null
     }
+
+    const showListCountLabels = supervisionContext?.scope === 'exam'
 
     return (
         <TooltipProvider>
@@ -166,7 +214,7 @@ export function CourseLists({
                                         aria-label={expandLabel}
                                         className="flex shrink-0 items-center gap-1.5"
                                     >
-                                        <ListProblemCountBadges counts={counts} />
+                                        <ListProblemCountBadges counts={counts} showLabels={showListCountLabels} />
                                         {isOpen ? (
                                             <ChevronUpIcon
                                                 className="ml-2 size-4 shrink-0 text-muted-foreground"

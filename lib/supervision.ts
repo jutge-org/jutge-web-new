@@ -28,6 +28,9 @@ export type SupervisionScope = 'course' | 'exam'
 /** Storage key for the last student supervised on a live exam (no course). */
 export const EXAM_SUPERVISION_ROSTER_KEY = 'live-exam'
 
+/** Accordion section id for the submissions card on exam supervision student pages. */
+export const EXAM_SUPERVISION_SUBMISSIONS_ACCORDION_KEY = 'submissions'
+
 export type SupervisionContext = {
     courseKey: string
     email: string
