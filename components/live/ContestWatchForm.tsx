@@ -1,6 +1,6 @@
 'use client'
 
-import { EyeIcon } from 'lucide-react'
+import { AudioLinesIcon, TrophyIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useState } from 'react'
 
@@ -15,13 +15,17 @@ import {
     ComboboxList,
 } from '@/components/ui/combobox'
 import { Label } from '@/components/ui/label'
-import { contestExamKey, contestWatchPath, fetchArenaContests } from '@/lib/data/contestWatch'
+import { contestExamKey, contestQueuePath, contestWatchPath, fetchArenaContests } from '@/lib/data/contestWatch'
 import { liveErrorMessage } from '@/lib/data/liveExam'
 import type { ArenaContest } from '@/lib/jutge_api_client'
 import { cn } from '@/lib/utils'
 
+type ContestArenaFormMode = 'watch' | 'queue' | 'spectator'
+
 type ContestWatchFormProps = {
     className?: string
+    /** `spectator` shows Watch and Queue; defaults to watch-only. */
+    mode?: ContestArenaFormMode
 }
 
 type ContestItem = {
@@ -36,7 +40,7 @@ function toContestItem(contest: ArenaContest): ContestItem {
     }
 }
 
-export function ContestWatchForm({ className }: ContestWatchFormProps) {
+export function ContestWatchForm({ className, mode = 'watch' }: ContestWatchFormProps) {
     const router = useRouter()
     const contestFieldId = useId()
     const [contests, setContests] = useState<ArenaContest[] | null>(null)
@@ -67,15 +71,11 @@ export function ContestWatchForm({ className }: ContestWatchFormProps) {
 
     if (contests === null) return <LiveSpinner label="Loading contests…" />
 
+    const showWatch = mode === 'watch' || mode === 'spectator'
+    const showQueue = mode === 'queue' || mode === 'spectator'
+
     return (
-        <form
-            className={cn('flex w-full flex-col gap-4', className)}
-            onSubmit={(event) => {
-                event.preventDefault()
-                if (!selected) return
-                router.push(contestWatchPath(selected))
-            }}
-        >
+        <div className={cn('flex w-full flex-col gap-4', className)}>
             {error ? <LiveNotice>{error}</LiveNotice> : null}
             {contests.length === 0 && !error ? (
                 <p className="text-center text-sm text-muted-foreground">No contests are listed right now.</p>
@@ -108,10 +108,38 @@ export function ContestWatchForm({ className }: ContestWatchFormProps) {
                     </Combobox>
                 </div>
             ) : null}
-            <SmoothButton className="w-full" color="blue" disabled={!selected} type="submit" variant="candy">
-                <EyeIcon aria-hidden className="size-4" />
-                Watch
-            </SmoothButton>
-        </form>
+            {showWatch ? (
+                <SmoothButton
+                    className="w-full"
+                    color="blue"
+                    disabled={!selected}
+                    type="button"
+                    variant="candy"
+                    onClick={() => {
+                        if (!selected) return
+                        router.push(contestWatchPath(selected))
+                    }}
+                >
+                    <TrophyIcon aria-hidden className="size-4" />
+                    Live ranking
+                </SmoothButton>
+            ) : null}
+            {showQueue ? (
+                <SmoothButton
+                    className="w-full"
+                    color="blue"
+                    disabled={!selected}
+                    type="button"
+                    variant="candy"
+                    onClick={() => {
+                        if (!selected) return
+                        router.push(contestQueuePath(selected))
+                    }}
+                >
+                    <AudioLinesIcon aria-hidden className="size-4" />
+                    Live submissions
+                </SmoothButton>
+            ) : null}
+        </div>
     )
 }

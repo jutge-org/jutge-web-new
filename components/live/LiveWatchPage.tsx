@@ -22,7 +22,7 @@ import type { ColorMapping, Ranking } from '@/lib/jutge_api_client'
 
 export function LiveWatchIndexPage() {
     return (
-        <LivePage title="Watch">
+        <LivePage title="Live ranking">
             <p className="text-muted-foreground">Choose a contest and follow its public ranking.</p>
             <ContestWatchForm />
         </LivePage>

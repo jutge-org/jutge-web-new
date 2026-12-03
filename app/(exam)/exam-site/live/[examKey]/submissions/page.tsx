@@ -2,11 +2,11 @@
 
 import { notFound } from 'next/navigation'
 
-import { LiveWatchIndexPage } from '@/components/live/LiveWatchPage'
+import { LiveQueuePage } from '@/components/live/LiveQueuePage'
 import { useSiteMode } from '@/components/SiteModeProvider'
 
-export default function WatchPage() {
+export default function LiveContestSubmissionsPage() {
     const site = useSiteMode()
     if (site.kind !== 'contest') notFound()
-    return <LiveWatchIndexPage />
+    return <LiveQueuePage />
 }

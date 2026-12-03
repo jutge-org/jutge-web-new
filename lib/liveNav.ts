@@ -1,4 +1,10 @@
-import { contestWatchPath, normalizeContestWatchKey } from '@/lib/data/contestWatch'
+import {
+    contestKeyFromLiveArenaPath,
+    contestLiveRankingIndexPath,
+    contestLiveSubmissionsIndexPath,
+    contestQueuePath,
+    contestWatchPath,
+} from '@/lib/data/contestWatch'
 import { examStatus, liveExamShowsDocuments } from '@/lib/data/liveExam'
 import type { RunningExam } from '@/lib/jutge_api_client'
 import { pathsHrefEqual } from '@/lib/siteNavLinks'
@@ -55,7 +61,10 @@ export function liveNavItems(
         return appendLiveMetaNav(items)
     }
     const items: LiveNavItem[] = [{ href: '/', label: 'Home' }]
-    if (kind === 'contest') items.push({ href: '/watch', label: 'Watch' })
+    if (kind === 'contest') {
+        items.push({ href: contestLiveRankingIndexPath, label: 'Live ranking' })
+        items.push({ href: contestLiveSubmissionsIndexPath, label: 'Live submissions' })
+    }
     return appendLiveMetaNav(items)
 }
 
@@ -85,10 +94,12 @@ export function liveFallbackBreadcrumbs(
     brand: string,
     items: readonly LiveNavItem[],
 ): readonly MainBreadcrumbSegment[] {
-    const watchPrefix = '/watch/'
-    if (pathname.startsWith(watchPrefix) && pathname.length > watchPrefix.length) {
-        const key = normalizeContestWatchKey(pathname.slice(watchPrefix.length))
-        return [{ title: key, url: contestWatchPath(key) }]
+    const liveKey = contestKeyFromLiveArenaPath(pathname)
+    if (liveKey) {
+        if (pathname.endsWith('/submissions') || pathname.endsWith('/submissions/')) {
+            return [{ title: liveKey, url: contestQueuePath(liveKey) }]
+        }
+        return [{ title: liveKey, url: contestWatchPath(liveKey) }]
     }
     const byLength = [...items].sort((a, b) => b.href.length - a.href.length)
     for (const item of byLength) {

@@ -180,9 +180,9 @@ function ContestHome() {
                     </LiveSignInCardShell>
                 </TabsPanel>
                 <TabsPanel value="lounge" className={smoothSegmentTabsPanelClassName}>
-                    <Card className="flex h-64 w-full flex-col border border-border shadow-sm ring-0">
+                    <Card className="flex min-h-64 w-full flex-col border border-border shadow-sm ring-0">
                         <CardContent className="flex min-h-0 flex-1 items-center justify-center p-5">
-                            <ContestWatchForm className="w-full max-w-md" />
+                            <ContestWatchForm className="w-full max-w-md" mode="spectator" />
                         </CardContent>
                     </Card>
                 </TabsPanel>

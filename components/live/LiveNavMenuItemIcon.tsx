@@ -5,6 +5,8 @@ import {
     BookText,
     ChartPieIcon,
     EyeIcon,
+    AudioLinesIcon,
+    ListOrderedIcon,
     FileBracesCornerIcon,
     FileTextIcon,
     House,
@@ -44,8 +46,10 @@ export function LiveNavMenuItemIcon({ href, className }: { href: string; classNa
         case '/control':
         case '/ip-control':
             return <UserGlassIcon aria-hidden className={iconClass} />
-        case '/watch':
-            return <EyeIcon aria-hidden className={iconClass} />
+        case '/live/ranking':
+            return <ListOrderedIcon aria-hidden className={iconClass} />
+        case '/live/submissions':
+            return <AudioLinesIcon aria-hidden className={iconClass} />
         case '/interpreters':
             return <SquareTerminalIcon aria-hidden className={iconClass} />
         case '/utilities':

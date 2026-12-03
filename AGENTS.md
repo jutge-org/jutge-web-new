@@ -32,7 +32,7 @@ One deployment serves three sites. The hostname selects the mode in `lib/siteMod
 - Exam — hosts `exam.jutge.org`, `exam.jutge.net`, `exambach.jutge.net`; API `https://exam.api.jutge.org/api`; routes rewritten to `app/(exam)/exam-site/`.
 - Contest — hosts `contest.jutge.org`, `contest.jutge.net`, `contestbach.jutge.net`; API `https://contest.api.jutge.org/api`; routes rewritten to `app/(exam)/exam-site/`.
 
-Public exam and contest URLs stay `/`, `/problems`, and so on. `proxy.ts` rewrites them to `EXAM_SITE_PREFIX` (`/exam-site`), which never appears in the browser. A direct request for `/exam-site` on any host is rewritten to a missing path. Contest hosts also serve `/watch`; exam hosts do not.
+Public exam and contest URLs stay `/`, `/problems`, and so on. `proxy.ts` rewrites them to `EXAM_SITE_PREFIX` (`/exam-site`), which never appears in the browser. A direct request for `/exam-site` on any host is rewritten to a missing path. Contest hosts also serve `/live/…` (public ranking and submissions); exam hosts do not.
 
 `applyLiveApiClient()` in `lib/jutge.ts` points the browser client at the exam or contest API and drops `x-forwarded-host`. Normal mode leaves the client URL alone. Exam and contest APIs do not expose `student.settings.get` / `student.settings.set`; guard with `supportsStudentSettingsApi()` / `isStudentSettingsApiAvailable()`.
 
@@ -56,7 +56,7 @@ Public exam and contest URLs stay `/`, `/problems`, and so on. `proxy.ts` rewrit
 - `lib/supervisor/client.ts` — Supervisor/tutor API guard (`withSupervisorClient`). Normal site only.
 - `lib/session.ts` — `SessionUser`, `profileToSessionUser()`, role helpers (`canAccessSupervision`).
 - `lib/{about,documentation,interpreters,utilities,instructor,administrator}.ts` — Nav and index link config for shells and breadcrumbs.
-- `lib/liveNav.ts` — Live header nav (student, tutor, signed-out). Contest adds `/watch` and, once started, the student ranking.
+- `lib/liveNav.ts` — Live header nav (student, tutor, signed-out). Contest adds `/live/ranking` and `/live/submissions`; once started, signed-in students also get the exam ranking.
 - `actions/instructor/` — Remaining `'use server'` entry points for Node-only work (`makeExamPdf`, CSV/XLS parsing).
 - `lib/` — Pure helpers, domain logic, Monaco/highlight config. `lib/jutge.ts` is the browser singleton client.
 - `hooks/` — Client hooks (preferences, Monaco/hljs themes, mobile, `usePublicPathname`).
@@ -84,7 +84,7 @@ Token in jutge.meta from localStorage.
 
 - Most pages are client components. Data loads in `useEffect` via `lib/data/*` or direct `jutge` calls.
 - Shared pages (problem detail, submissions, interpreters, utilities, about, documentation) are written once under `app/(normal)/` and re-exported from the matching `app/(exam)/exam-site/` path, including layouts.
-- Live-only pages (home, problem list, documents, ranking, statistics, participants, IP control, finish, profile, passcodes, watch, floating widget) live under `app/(exam)/exam-site/` and use `components/live/`.
+- Live-only pages (home, problem list, documents, ranking, statistics, participants, IP control, finish, profile, passcodes, live ranking/submissions, floating widget) live under `app/(exam)/exam-site/` and use `components/live/`.
 - Thin server pages wrap about/docs shells (`AboutPageShell`, `DocumentationPageShell`): about timeline pages, the docs index, and the unlisted certificates and markdown pages. Verdicts and compilers are thin server shells around client `*PageContent` components that fetch in `useEffect`.
 - Auth (normal): `AuthProvider` uses `NormalAuthProvider`, stores token and expiration in `localStorage`, sets `jutge.meta`, exposes `useAuth()`.
 - Auth (exam/contest): `AuthProvider` renders `LiveSessionProvider`. Sign-in is `auth.getReadyExams` then `auth.loginExam` (`lib/data/liveAuth.ts`). `useAuth()` still works; live UI also uses `useLiveSession()` (phase, role, running exam).

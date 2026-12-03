@@ -52,7 +52,15 @@ export function proxy(request: NextRequest) {
     }
 
     // Ranking is allowed on exam hosts (controllers); participants are gated in LiveRankingPage.
-    if (site.kind === 'exam' && (pathname === '/watch' || pathname.startsWith('/watch/'))) {
+    if (
+        site.kind === 'exam' &&
+        (pathname === '/watch' ||
+            pathname.startsWith('/watch/') ||
+            pathname === '/queue' ||
+            pathname.startsWith('/queue/') ||
+            pathname === '/live' ||
+            pathname.startsWith('/live/'))
+    ) {
         return missing(request)
     }
 

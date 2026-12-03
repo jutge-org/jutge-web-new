@@ -17,7 +17,12 @@ type RootShellProps = {
 }
 
 function isLiveRankingFullscreenPath(pathname: string): boolean {
-    return pathname === '/ranking' || pathname.startsWith('/watch/')
+    return (
+        pathname === '/ranking' ||
+        /^\/live\/[^/]+\/(ranking|submissions)\/?$/.test(pathname) ||
+        pathname.startsWith('/watch/') ||
+        pathname.startsWith('/queue/')
+    )
 }
 
 export function RootShell({ children, header, footer }: RootShellProps) {

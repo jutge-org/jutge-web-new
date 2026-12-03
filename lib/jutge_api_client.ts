@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-03T07:36:57.080Z
+ * This file has been automatically generated at 2026-12-03T11:28:37.292Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -5928,6 +5928,33 @@ class Module_arena {
      */
     async getRanking(data: ArenaRankingIn): Promise<Ranking> {
         const [output, ofiles] = await this.root.execute("arena.getRanking", data)
+        return output
+    }
+
+    /**
+     * Get the latest submissions to a contest.
+     *
+     * Returns the most recent submissions to the contest, up to the given limit, with student name, problem, verdict, and compiler.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getQueue(data: {
+        username: string /* Username of the contest owner */
+        exam_nm: string /* Exam name of the contest */
+        limit: number /* Maximum number of submissions to return */
+    }): Promise<
+        {
+            exam_submission_id: string /* Exam-scoped submission id */
+            name: string /* Name of the participant */
+            problem_nm: string /* Problem name */
+            caption: string | null
+            verdict: string | null
+            compiler_id: string /* Compiler id */
+            time_in: Iso8601Date /* Submission time */
+        }[]
+    > {
+        const [output, ofiles] = await this.root.execute("arena.getQueue", data)
         return output
     }
 }

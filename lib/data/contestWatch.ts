@@ -24,9 +24,40 @@ export function normalizeContestWatchKey(examKey: string): string {
     }
 }
 
-/** Public watch route; keeps the colon between username and exam name unencoded. */
+/** Public live ranking index (pick a contest). */
+export const contestLiveRankingIndexPath = '/live/ranking'
+
+/** Public live submissions index (pick a contest). */
+export const contestLiveSubmissionsIndexPath = '/live/submissions'
+
+/** Public live ranking; keeps the contest key colon unencoded. */
 export function contestWatchPath(examKey: string): string {
-    return `/watch/${normalizeContestWatchKey(examKey)}`
+    return `/live/${normalizeContestWatchKey(examKey)}/ranking`
+}
+
+/** Public live submissions queue; same contest key as ranking. */
+export function contestQueuePath(examKey: string): string {
+    return `/live/${normalizeContestWatchKey(examKey)}/submissions`
+}
+
+/** Contest key from `/live/{key}/ranking` or `/live/{key}/submissions`, if present. */
+export function contestKeyFromLiveArenaPath(pathname: string): string | null {
+    const match = /^\/live\/([^/]+)\/(ranking|submissions)\/?$/.exec(pathname)
+    if (!match) return null
+    return normalizeContestWatchKey(match[1]!)
+}
+
+export const PUBLIC_CONTEST_QUEUE_LIMIT = 20
+
+export type PublicContestQueueItem = Awaited<ReturnType<typeof jutge.arena.getQueue>>[number]
+
+export async function fetchPublicContestQueue(
+    examKey: string,
+    limit: number = PUBLIC_CONTEST_QUEUE_LIMIT,
+): Promise<PublicContestQueueItem[]> {
+    const contest = parseContestExamKey(examKey)
+    if (!contest) throw new Error('This contest key is not valid.')
+    return jutge.arena.getQueue({ ...contest, limit })
 }
 
 export function parseContestExamKey(examKey: string): ArenaRankingIn | null {
