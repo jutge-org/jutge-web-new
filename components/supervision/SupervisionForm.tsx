@@ -13,10 +13,12 @@ import {
     CommandList,
     CommandSeparator,
 } from '@/components/ui/command'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useSupervisionCoursePreference } from '@/hooks/use-supervision-course-preference'
 import { useSupervisionStudentPreference } from '@/hooks/use-supervision-student-preference'
-import { Input } from '@/components/ui/input'
+import { fetchAdminUserProfiles } from '@/lib/administrator/client'
 import {
     adminSupervisionHref,
     EXAM_SUPERVISION_ROSTER_KEY,
@@ -24,9 +26,10 @@ import {
     type SupervisionCourseOption,
     type SupervisionStudentOption,
 } from '@/lib/supervision'
-import { includesForSearch } from '@/lib/utils'
+import { cn, includesForSearch } from '@/lib/utils'
 import { fetchSupervisionStudentProfile } from '@/lib/data/supervision'
-import { ChevronsUpDownIcon, CrownIcon, EyeIcon } from 'lucide-react'
+import type { ProfileForAdmin } from '@/lib/jutge_api_client'
+import { ChevronsUpDownIcon, CrownIcon, EyeIcon, Loader2Icon, SearchIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -37,6 +40,10 @@ type SupervisionFormProps = {
 }
 
 type StudentOption = SupervisionStudentOption
+
+const ADMIN_USER_SEARCH_MIN_LENGTH = 3
+const ADMIN_USER_SEARCH_MAX_ITEMS = 100
+const ADMIN_USER_SEARCH_MIN_HINT = 'Search must be at least 3 characters long'
 
 function formatStudentLabel(student: StudentOption): string {
     return student.name ? `${student.name} (${student.email})` : student.email
@@ -205,6 +212,216 @@ function StudentCombobox({
     )
 }
 
+function AdminUserNameEmailRow({
+    name,
+    email,
+    emailClassName,
+    emphasized,
+}: {
+    name: string | null
+    email: string
+    emailClassName?: string
+    emphasized?: boolean
+}) {
+    return (
+        <span
+            className={cn(
+                'grid w-full min-w-0 grid-cols-[minmax(0,1fr)_minmax(9rem,40%)] items-center gap-x-3',
+                emphasized && 'text-foreground',
+            )}
+        >
+            <span className={cn('truncate', emphasized && 'font-semibold')}>{name?.trim() ? name : '—'}</span>
+            <span
+                className={cn(
+                    'truncate text-right text-xs sm:text-sm',
+                    emphasized && 'font-semibold',
+                    !emphasized && (emailClassName ?? 'text-muted-foreground'),
+                )}
+            >
+                {email}
+            </span>
+        </span>
+    )
+}
+
+function AdminStudentSearchPicker({
+    value,
+    onValueChange,
+    disabled,
+}: {
+    value: string
+    onValueChange: (email: string) => void
+    disabled?: boolean
+}) {
+    const [search, setSearch] = useState('')
+    const [results, setResults] = useState<ProfileForAdmin[]>([])
+    const [loading, setLoading] = useState(false)
+    const [resultsOpen, setResultsOpen] = useState(false)
+    const [selectedProfile, setSelectedProfile] = useState<Pick<ProfileForAdmin, 'name' | 'email'> | null>(null)
+    const [statusMessage, setStatusMessage] = useState(ADMIN_USER_SEARCH_MIN_HINT)
+
+    useEffect(() => {
+        const trimmed = search.trim()
+        if (trimmed.length < ADMIN_USER_SEARCH_MIN_LENGTH) {
+            setResults([])
+            setLoading(false)
+            setStatusMessage(ADMIN_USER_SEARCH_MIN_HINT)
+            return
+        }
+
+        let cancelled = false
+        setLoading(true)
+        setResults([])
+
+        void fetchAdminUserProfiles(trimmed)
+            .then((users) => {
+                if (cancelled) {
+                    return
+                }
+                const limited = users.slice(0, ADMIN_USER_SEARCH_MAX_ITEMS)
+                setResults(limited)
+                if (users.length === 0) {
+                    setStatusMessage('No users found')
+                } else if (users.length > ADMIN_USER_SEARCH_MAX_ITEMS) {
+                    setStatusMessage(`${ADMIN_USER_SEARCH_MAX_ITEMS} users shown`)
+                } else {
+                    setStatusMessage(`${users.length} users shown`)
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setResults([])
+                    setStatusMessage('Could not search users')
+                }
+            })
+            .finally(() => {
+                if (!cancelled) {
+                    setLoading(false)
+                }
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [search])
+
+    const canShowResults = search.trim().length >= ADMIN_USER_SEARCH_MIN_LENGTH
+    const listVisible = canShowResults && resultsOpen && !loading && results.length > 0
+    const adminStudentSearchId = 'admin-supervision-student-search'
+
+    const showingSelectedUser = Boolean(value && selectedProfile && !resultsOpen)
+
+    const belowInputContent = showingSelectedUser ? (
+            <AdminUserNameEmailRow
+                name={selectedProfile!.name}
+                email={selectedProfile!.email}
+                emphasized
+            />
+        ) : loading ? (
+            <span className="inline-flex items-center gap-2">
+                <Loader2Icon className="size-4 animate-spin" aria-hidden />
+                Searching…
+            </span>
+        ) : search.trim().length >= ADMIN_USER_SEARCH_MIN_LENGTH ? (
+            statusMessage
+        ) : null
+
+    return (
+        <>
+            <div className="grid gap-1 pt-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+                <div className="hidden sm:block" />
+                <p className="text-sm text-muted-foreground mb-2">{ADMIN_USER_SEARCH_MIN_HINT}</p>
+            </div>
+            <div className="grid gap-2 pb-3 sm:grid-cols-[10rem_1fr] sm:items-center sm:gap-4">
+                <dt className="sm:text-right">
+                    <Label htmlFor={adminStudentSearchId} className="sm:w-full sm:justify-end">
+                        User
+                    </Label>
+                </dt>
+                <dd className={cn('min-w-0', disabled && 'pointer-events-none opacity-50')}>
+                    <div className="relative z-50 min-w-0">
+                        <SearchIcon
+                            className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden
+                        />
+                        <Input
+                            id={adminStudentSearchId}
+                            type="search"
+                            value={search}
+                            spellCheck={false}
+                            autoComplete="off"
+                            placeholder="Search by name or email…"
+                            className="pl-9"
+                            disabled={disabled}
+                            onFocus={() => {
+                                if (canShowResults && results.length > 0) {
+                                    setResultsOpen(true)
+                                }
+                            }}
+                            onChange={(event) => {
+                                setSearch(event.target.value)
+                                setResultsOpen(true)
+                                if (value) {
+                                    onValueChange('')
+                                    setSelectedProfile(null)
+                                }
+                            }}
+                        />
+                        {listVisible ? (
+                            <ul
+                                className="absolute top-full right-0 left-0 mt-1 max-h-60 overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover py-1 shadow-md"
+                                role="listbox"
+                                aria-label="Search results"
+                            >
+                                {results.map((profile) => {
+                                    const selected = profile.email === value
+                                    return (
+                                        <li key={profile.email} role="presentation">
+                                            <button
+                                                type="button"
+                                                role="option"
+                                                aria-selected={selected}
+                                                className={cn(
+                                                    'flex w-full px-3 py-2 text-left text-sm transition-colors hover:bg-accent',
+                                                    selected && 'bg-accent',
+                                                )}
+                                                onMouseDown={(event) => {
+                                                    event.preventDefault()
+                                                }}
+                                                onClick={() => {
+                                                    onValueChange(profile.email)
+                                                    setSelectedProfile({ name: profile.name, email: profile.email })
+                                                    setResultsOpen(false)
+                                                }}
+                                            >
+                                                <AdminUserNameEmailRow name={profile.name} email={profile.email} />
+                                            </button>
+                                        </li>
+                                    )
+                                })}
+                            </ul>
+                        ) : null}
+                    </div>
+                </dd>
+            </div>
+            {belowInputContent ? (
+                <div className="grid gap-2 pb-1 sm:grid-cols-[10rem_1fr] sm:gap-4">
+                    <div className="hidden sm:block" />
+                    <p
+                        className={cn(
+                            'min-w-0 text-sm',
+                            showingSelectedUser ? 'text-foreground' : 'text-muted-foreground',
+                        )}
+                        aria-live="polite"
+                    >
+                        {belowInputContent}
+                    </p>
+                </div>
+            ) : null}
+        </>
+    )
+}
+
 export function SupervisionForm({ userId, courses }: SupervisionFormProps) {
     const loadingCourses = courses === null
     const courseOptions = courses ?? []
@@ -322,19 +539,17 @@ export function AdminSupervisionForm() {
     const [email, setEmail] = useState('')
     const [checking, setChecking] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const trimmedEmail = email.trim()
-    const emailLooksValid = trimmedEmail.includes('@')
     const errorId = 'admin-supervision-email-error'
 
     async function handleSupervise() {
-        if (!emailLooksValid || checking) {
+        if (!email || checking) {
             return
         }
 
         setChecking(true)
         setError(null)
 
-        const profile = await fetchSupervisionStudentProfile('', trimmedEmail, 'admin')
+        const profile = await fetchSupervisionStudentProfile('', email, 'admin')
         setChecking(false)
 
         if (!profile) {
@@ -342,7 +557,7 @@ export function AdminSupervisionForm() {
             return
         }
 
-        router.push(adminSupervisionHref(trimmedEmail))
+        router.push(adminSupervisionHref(email))
     }
 
     return (
@@ -354,25 +569,16 @@ export function AdminSupervisionForm() {
                     void handleSupervise()
                 }}
             >
-                <ProfileFormRow label="Student email" htmlFor="admin-supervision-email">
-                    <Input
-                        id="admin-supervision-email"
-                        type="email"
-                        name="email"
-                        autoComplete="email"
-                        spellCheck={false}
-                        value={email}
-                        aria-invalid={error ? true : undefined}
-                        aria-describedby={error ? errorId : undefined}
-                        onChange={(event) => {
-                            setEmail(event.target.value)
-                            if (error) {
-                                setError(null)
-                            }
-                        }}
-                        placeholder="student@example.com"
-                    />
-                </ProfileFormRow>
+                <AdminStudentSearchPicker
+                    value={email}
+                    disabled={checking}
+                    onValueChange={(nextEmail) => {
+                        setEmail(nextEmail)
+                        if (error) {
+                            setError(null)
+                        }
+                    }}
+                />
                 {error ? (
                     <div className="grid gap-2 py-1 sm:grid-cols-[10rem_1fr] sm:gap-4">
                         <div className="hidden sm:block" />
@@ -388,7 +594,7 @@ export function AdminSupervisionForm() {
                             type="button"
                             color="accent"
                             variant="candy"
-                            disabled={!emailLooksValid}
+                            disabled={!email}
                             loading={checking}
                             className="w-full gap-2"
                             prefix={<CrownIcon className="size-4" aria-hidden />}

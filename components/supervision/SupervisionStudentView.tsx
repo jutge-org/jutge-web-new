@@ -56,7 +56,12 @@ export function SupervisionStudentView({ data }: SupervisionStudentViewProps) {
         return names
     }, [data.lists, showAdminProblems, showFlatSubmissions])
 
-    const [openItems, setOpenItems] = useCourseListAccordionPreference(data.courseKey, accordionListNames)
+    const [openItems, setOpenItems] = useCourseListAccordionPreference(
+        data.courseKey,
+        accordionListNames,
+        scope === 'admin' ? [] : undefined,
+        scope !== 'admin',
+    )
     const problemsOpen = openItems.includes(ADMIN_SUPERVISION_PROBLEMS_ACCORDION_KEY)
     const problemsExpandLabel = problemsOpen ? 'Collapse Problems' : 'Expand Problems'
     const submissionsOpen = openItems.includes(EXAM_SUPERVISION_SUBMISSIONS_ACCORDION_KEY)
@@ -217,7 +222,6 @@ export function SupervisionStudentView({ data }: SupervisionStudentViewProps) {
                             <CardContent className="p-0!">
                                 <SubmissionsList
                                     rows={data.submissionRows ?? []}
-                                    showAnnotationColumn={false}
                                     showToolbar={false}
                                     emptyMessage={
                                         scope === 'admin'

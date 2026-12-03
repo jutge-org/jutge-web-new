@@ -63,7 +63,11 @@ function SupervisionStudentPageContent() {
             breadcrumbs={breadcrumbs}
             profile={data?.profile}
         >
-            {data === undefined ? <SupervisionStudentViewLoading /> : <SupervisionStudentView data={data} />}
+            {data === undefined ? (
+                <SupervisionStudentViewLoading />
+            ) : (
+                <SupervisionStudentView key={context.email} data={data} />
+            )}
         </SupervisionPageShell>
     )
 }

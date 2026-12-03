@@ -5,8 +5,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { courseListAccordionStorageKey, parseCourseListAccordionOpenItems } from '@/lib/courses'
 import { useOpenWebSettingsStore } from '@/store/openWebSettings'
 
-export function useCourseListAccordionPreference(courseKey: string, listNames: string[]) {
-    const defaultOpen = useMemo(() => (listNames.length > 0 ? [listNames[0]] : []), [listNames])
+export function useCourseListAccordionPreference(
+    courseKey: string,
+    listNames: string[],
+    defaultOpenOverride?: string[],
+    persist = true,
+) {
+    const defaultOpen = useMemo(
+        () => defaultOpenOverride ?? (listNames.length > 0 ? [listNames[0]] : []),
+        [defaultOpenOverride, listNames],
+    )
     const ready = useOpenWebSettingsStore((state) => state.ready)
     const storedOpenItems = useOpenWebSettingsStore((state) => state.settings.ui.courseListAccordions[courseKey])
     const setCourseListAccordionOpenItems = useOpenWebSettingsStore((state) => state.setCourseListAccordionOpenItems)
@@ -14,7 +22,7 @@ export function useCourseListAccordionPreference(courseKey: string, listNames: s
     const [openItems, setOpenItemsState] = useState<string[]>(defaultOpen)
 
     useEffect(() => {
-        if (!ready) {
+        if (!persist || !ready) {
             return
         }
 
@@ -24,12 +32,14 @@ export function useCourseListAccordionPreference(courseKey: string, listNames: s
             defaultOpen,
         )
         setOpenItemsState(stored)
-    }, [courseKey, defaultOpen, listNames, ready, storedOpenItems])
+    }, [courseKey, defaultOpen, listNames, persist, ready, storedOpenItems])
 
     function setOpenItems(updater: string[] | ((prev: string[]) => string[])) {
         const next = typeof updater === 'function' ? updater(openItems) : updater
         setOpenItemsState(next)
-        setCourseListAccordionOpenItems(courseKey, next)
+        if (persist) {
+            setCourseListAccordionOpenItems(courseKey, next)
+        }
     }
 
     return [openItems, setOpenItems] as const
