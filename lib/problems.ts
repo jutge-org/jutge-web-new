@@ -1,6 +1,64 @@
 import { includesForSearch } from '@/lib/utils'
-import type { Problem } from '@/lib/jutge_api_client'
+import type { AbstractStatus, Problem } from '@/lib/jutge_api_client'
 import type { ProblemRow } from '@/lib/data/problems'
+
+export type ProblemsListFilter = 'attempted' | 'solved' | 'failed' | 'available'
+
+export const PROBLEMS_LIST_FILTERS: ProblemsListFilter[] = ['attempted', 'solved', 'failed', 'available']
+
+export const DEFAULT_PROBLEMS_LIST_FILTER: ProblemsListFilter = 'attempted'
+
+export const PROBLEMS_LIST_FILTER_LABELS: Record<ProblemsListFilter, string> = {
+    attempted: 'Attempted',
+    solved: 'Solved',
+    failed: 'Failed',
+    available: 'Available',
+}
+
+export function isProblemsListFilter(value: string): value is ProblemsListFilter {
+    return (PROBLEMS_LIST_FILTERS as string[]).includes(value)
+}
+
+export function filterProblemsByListFilter(
+    problems: ProblemRow[],
+    statuses: Record<string, AbstractStatus> | undefined,
+    filter: ProblemsListFilter,
+): ProblemRow[] {
+    if (filter === 'available') {
+        return problems
+    }
+
+    if (!statuses) {
+        return []
+    }
+
+    if (filter === 'attempted') {
+        return problems.filter((problem) => problem.problem_nm in statuses)
+    }
+
+    if (filter === 'solved') {
+        return problems.filter((problem) => statuses[problem.problem_nm]?.status === 'accepted')
+    }
+
+    return problems.filter((problem) => {
+        const status = statuses[problem.problem_nm]
+        return status !== undefined && status.status !== 'accepted'
+    })
+}
+
+export type ProblemsListFilterCounts = Record<ProblemsListFilter, number>
+
+export function countProblemsByListFilters(
+    problems: ProblemRow[],
+    statuses: Record<string, AbstractStatus> | undefined,
+): ProblemsListFilterCounts {
+    return Object.fromEntries(
+        PROBLEMS_LIST_FILTERS.map((filter) => [
+            filter,
+            filterProblemsByListFilter(problems, statuses, filter).length,
+        ]),
+    ) as ProblemsListFilterCounts
+}
 
 export function problemIconUrl(icon: string | null | undefined): string | null {
     if (!icon) {

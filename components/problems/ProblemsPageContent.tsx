@@ -79,7 +79,7 @@ export function ProblemsPageContent({
         void fetchAllAbstractProblems(preferredLanguageId).then(setProblems)
     }, [preferredLanguageId])
 
-    const loading = problems === null
+    const loading = problems === null || statuses === undefined
 
     return (
         <ProblemsPageChrome>
@@ -90,6 +90,7 @@ export function ProblemsPageContent({
                     showAdvancedSearch
                     showHelp
                     showPasscodes={showPasscodes}
+                    showListFilter
                     loading
                     layout={layout}
                     examProblemsByNm={examProblemsByNm}
@@ -105,6 +106,7 @@ export function ProblemsPageContent({
                     showAdvancedSearch
                     showHelp
                     showPasscodes={showPasscodes}
+                    showListFilter
                     preferredLanguageId={preferredLanguageId}
                     layout={layout}
                     examProblemsByNm={examProblemsByNm}

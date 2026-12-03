@@ -17,7 +17,14 @@ import { Badge } from '@/components/ui/badge'
 import { ProblemsHelpDialog } from '@/components/problems/ProblemsHelpDialog'
 import { SearchInput } from '@/components/SearchInput'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { PROBLEMS_COLUMN_LABELS, type ProblemsColumnField, type ProblemsColumnVisibility } from '@/lib/problems'
+import { ProblemsListFilterMenu } from '@/components/problems/ProblemsListFilterMenu'
+import {
+    PROBLEMS_COLUMN_LABELS,
+    type ProblemsColumnField,
+    type ProblemsColumnVisibility,
+    type ProblemsListFilter,
+    type ProblemsListFilterCounts,
+} from '@/lib/problems'
 
 type ProblemsListToolbarProps = {
     searchQuery: string
@@ -30,6 +37,10 @@ type ProblemsListToolbarProps = {
     totalCount?: number
     showHelp?: boolean
     showPasscodes?: boolean
+    showListFilter?: boolean
+    listFilter?: ProblemsListFilter
+    onListFilterChange?: (value: ProblemsListFilter) => void
+    listFilterCounts?: ProblemsListFilterCounts
 }
 
 const TOGGLEABLE_COLUMNS: ProblemsColumnField[] = ['problem_nm', 'title', 'author', 'language_ids', 'driver_id']
@@ -45,6 +56,10 @@ export function ProblemsListToolbar({
     totalCount,
     showHelp = false,
     showPasscodes,
+    showListFilter = false,
+    listFilter,
+    onListFilterChange,
+    listFilterCounts,
 }: ProblemsListToolbarProps) {
     const { user } = useAuth()
     const passcodesVisible = showPasscodes ?? user !== null
@@ -58,13 +73,20 @@ export function ProblemsListToolbar({
 
     return (
         <TooltipProvider>
-            <div className="flex flex-row items-center justify-end gap-2">
+            <div className="flex flex-row flex-wrap items-center justify-end gap-2">
                 {showCountBadge ? (
                     <Badge variant="outline" className="tabular-nums">
                         {visibleCount === totalCount ? visibleCount : `${visibleCount}/${totalCount}`}
                     </Badge>
                 ) : null}
                 <ButtonGroup>
+                    {showListFilter && listFilter !== undefined && onListFilterChange && listFilterCounts ? (
+                        <ProblemsListFilterMenu
+                            value={listFilter}
+                            onValueChange={onListFilterChange}
+                            filterCounts={listFilterCounts}
+                        />
+                    ) : null}
                     <DropdownMenu>
                         <Tooltip>
                             <TooltipTrigger asChild>
