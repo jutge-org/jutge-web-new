@@ -3,10 +3,10 @@
 import { CompilerLink, VerdictLink } from '@/components/documentation/ReferenceLink'
 import type { PublicContestQueueItem } from '@/lib/data/contestWatch'
 import { parseSubmissionTime } from '@/lib/submissions'
-import type { InstructorExamProblem, Iso8601Date } from '@/lib/jutge_api_client'
+import type { InstructorExamProblem } from '@/lib/jutge_api_client'
 import { cn } from '@/lib/utils'
 
-function formatContestQueueTime(time_in: Iso8601Date): string {
+function formatContestQueueTime(time_in: PublicContestQueueItem['time_in']): string {
     const date = parseSubmissionTime(time_in)
     const y = date.getFullYear()
     const m = String(date.getMonth() + 1).padStart(2, '0')
