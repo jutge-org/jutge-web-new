@@ -3,10 +3,13 @@
 import { useEffect, useState } from 'react'
 import { notFound } from 'next/navigation'
 
+import { AccessDeniedGate } from '@/components/AccessDeniedGate'
+import { useAuth } from '@/components/AuthProvider'
 import { SupervisorGate } from '@/components/ClientGates'
 import { SupervisionPageShell } from '@/components/supervision/SupervisionPageShell'
 import { SupervisionStudentView, SupervisionStudentViewLoading } from '@/components/supervision/SupervisionStudentView'
 import {
+    fetchAdminSupervisionStudentPageData,
     fetchExamSupervisionStudentPageData,
     fetchSupervisionStudentPageData,
     type SupervisionStudentPageData,
@@ -23,16 +26,28 @@ export default function SupervisionStudentPage() {
 }
 
 function SupervisionStudentPageContent() {
+    const { user, loading: authLoading } = useAuth()
     const routeContext = useSupervisionParams()
     const [data, setData] = useState<SupervisionStudentPageData | null | undefined>(undefined)
+    const adminDenied = routeContext.scope === 'admin' && !authLoading && !user?.administrator
 
     useEffect(() => {
+        if (adminDenied) {
+            return
+        }
+
         const request =
             routeContext.scope === 'exam'
                 ? fetchExamSupervisionStudentPageData(routeContext.email)
-                : fetchSupervisionStudentPageData(routeContext.courseKey, routeContext.email)
+                : routeContext.scope === 'admin'
+                  ? fetchAdminSupervisionStudentPageData(routeContext.email)
+                  : fetchSupervisionStudentPageData(routeContext.courseKey, routeContext.email)
         void request.then(setData)
-    }, [routeContext.courseKey, routeContext.email, routeContext.scope])
+    }, [adminDenied, routeContext.courseKey, routeContext.email, routeContext.scope])
+
+    if (adminDenied) {
+        return <AccessDeniedGate />
+    }
 
     if (data === null) {
         notFound()

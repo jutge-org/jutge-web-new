@@ -20,6 +20,7 @@ import {
     examSupervisionSubmissionId,
     supervisionProblemHref,
     supervisionSubmissionHref,
+    supervisionApiCourseKey,
     supervisionSubmissionRouteId,
     type SupervisionContext,
 } from '@/lib/supervision'
@@ -53,7 +54,7 @@ import {
 
 function tutorSubmissionParams(ctx: SupervisionContext, problem_id: string, submission_id: string) {
     return {
-        course_key: ctx.courseKey,
+        course_key: supervisionApiCourseKey(ctx),
         email: ctx.email,
         problem_id,
         submission_id,
@@ -93,7 +94,7 @@ function getSupervisedSubmissionsForProblems(client: JutgeApiClient, ctx: Superv
         return client.tutor.examSupervision.submissions.getForAbstractProblems({ email: ctx.email, problem_nms })
     }
     return client.tutor.normalSupervision.submissions.getForAbstractProblems({
-        course_key: ctx.courseKey,
+        course_key: supervisionApiCourseKey(ctx),
         email: ctx.email,
         problem_nms,
     })
@@ -510,7 +511,7 @@ export async function fetchSupervisionProblemStatus(
                       problem_nm,
                   })
                 : client.tutor.normalSupervision.statuses.getForAbstractProblem({
-                      course_key: ctx.courseKey,
+                      course_key: supervisionApiCourseKey(ctx),
                       email: ctx.email,
                       problem_nm,
                   }),

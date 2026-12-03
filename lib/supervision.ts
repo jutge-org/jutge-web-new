@@ -23,13 +23,19 @@ export type SupervisionStudentOption = {
     name: string
 }
 
-export type SupervisionScope = 'course' | 'exam'
+export type SupervisionScope = 'course' | 'exam' | 'admin'
+
+/** URL segment for administrator supervision (API `course_key` is empty). */
+export const ADMIN_SUPERVISION_ROUTE_KEY = '_admin'
 
 /** Storage key for the last student supervised on a live exam (no course). */
 export const EXAM_SUPERVISION_ROSTER_KEY = 'live-exam'
 
 /** Accordion section id for the submissions card on exam supervision student pages. */
 export const EXAM_SUPERVISION_SUBMISSIONS_ACCORDION_KEY = 'submissions'
+
+/** Accordion section id for the problems card on administrator supervision student pages. */
+export const ADMIN_SUPERVISION_PROBLEMS_ACCORDION_KEY = 'admin-problems'
 
 export type SupervisionContext = {
     courseKey: string
@@ -87,7 +93,25 @@ export function normalizeSupervisionEmail(email: string): string {
 export function supervisionHref(courseKey: string, email: string, scope: SupervisionScope = 'course'): string {
     const segment = normalizeSupervisionEmail(email)
     if (scope === 'exam') return `/supervision/${segment}`
+    if (scope === 'admin') return `/supervision/${ADMIN_SUPERVISION_ROUTE_KEY}/${segment}`
     return `/supervision/${courseKey}/${segment}`
+}
+
+export function adminSupervisionHref(email: string): string {
+    return supervisionHref(ADMIN_SUPERVISION_ROUTE_KEY, email, 'admin')
+}
+
+export function isAdminSupervisionScope(ctx: SupervisionContext): boolean {
+    return supervisionScopeOf(ctx) === 'admin'
+}
+
+/** `course_key` sent to `tutor.normalSupervision` (empty for administrator supervision). */
+export function supervisionApiCourseKey(ctx: SupervisionContext): string {
+    return isAdminSupervisionScope(ctx) ? '' : ctx.courseKey
+}
+
+export function adminSupervisionContext(email: string): SupervisionContext {
+    return { scope: 'admin', courseKey: ADMIN_SUPERVISION_ROUTE_KEY, email }
 }
 
 export function examSupervisionContext(email: string): SupervisionContext {
@@ -306,6 +330,13 @@ export function supervisionBaseBreadcrumbs(ctx: SupervisionContext, courseTitle?
     if (supervisionScopeOf(ctx) === 'exam') {
         return [
             { title: 'Supervision', url: '/supervision' },
+            { title: studentLabel, url: studentUrl },
+        ]
+    }
+    if (supervisionScopeOf(ctx) === 'admin') {
+        return [
+            { title: 'Supervision', url: '/supervision' },
+            { title: 'Administrator', url: '/supervision' },
             { title: studentLabel, url: studentUrl },
         ]
     }

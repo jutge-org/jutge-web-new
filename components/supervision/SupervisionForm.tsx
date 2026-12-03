@@ -16,15 +16,19 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useSupervisionCoursePreference } from '@/hooks/use-supervision-course-preference'
 import { useSupervisionStudentPreference } from '@/hooks/use-supervision-student-preference'
+import { Input } from '@/components/ui/input'
 import {
+    adminSupervisionHref,
     EXAM_SUPERVISION_ROSTER_KEY,
     supervisionHref,
     type SupervisionCourseOption,
     type SupervisionStudentOption,
 } from '@/lib/supervision'
 import { includesForSearch } from '@/lib/utils'
-import { ChevronsUpDownIcon, EyeIcon } from 'lucide-react'
+import { fetchSupervisionStudentProfile } from '@/lib/data/supervision'
+import { ChevronsUpDownIcon, CrownIcon, EyeIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
 type SupervisionFormProps = {
@@ -241,12 +245,12 @@ export function SupervisionForm({ userId, courses }: SupervisionFormProps) {
     const studentPlaceholder = loadingCourses
         ? 'Loading courses…'
         : !courseKey
-          ? 'Select a course first'
-          : loadingStudents
-            ? 'Loading students…'
-            : students.length === 0
-              ? 'No students in this course'
-              : 'Select a student…'
+            ? 'Select a course first'
+            : loadingStudents
+                ? 'Loading students…'
+                : students.length === 0
+                    ? 'No students in this course'
+                    : 'Select a student…'
 
     const superviseHref = courseKey && studentEmail ? supervisionHref(courseKey, studentEmail) : null
 
@@ -313,6 +317,92 @@ type ExamSupervisionFormProps = {
     students: SupervisionStudentOption[] | null
 }
 
+export function AdminSupervisionForm() {
+    const router = useRouter()
+    const [email, setEmail] = useState('')
+    const [checking, setChecking] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+    const trimmedEmail = email.trim()
+    const emailLooksValid = trimmedEmail.includes('@')
+    const errorId = 'admin-supervision-email-error'
+
+    async function handleSupervise() {
+        if (!emailLooksValid || checking) {
+            return
+        }
+
+        setChecking(true)
+        setError(null)
+
+        const profile = await fetchSupervisionStudentProfile('', trimmedEmail, 'admin')
+        setChecking(false)
+
+        if (!profile) {
+            setError('No student found with this email.')
+            return
+        }
+
+        router.push(adminSupervisionHref(trimmedEmail))
+    }
+
+    return (
+        <section className="flex justify-center rounded-xl border border-border bg-card shadow-xs">
+            <form
+                className="mb-3 w-full max-w-4xl px-6 py-4"
+                onSubmit={(event) => {
+                    event.preventDefault()
+                    void handleSupervise()
+                }}
+            >
+                <ProfileFormRow label="Student email" htmlFor="admin-supervision-email">
+                    <Input
+                        id="admin-supervision-email"
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        spellCheck={false}
+                        value={email}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? errorId : undefined}
+                        onChange={(event) => {
+                            setEmail(event.target.value)
+                            if (error) {
+                                setError(null)
+                            }
+                        }}
+                        placeholder="student@example.com"
+                    />
+                </ProfileFormRow>
+                {error ? (
+                    <div className="grid gap-2 py-1 sm:grid-cols-[10rem_1fr] sm:gap-4">
+                        <div className="hidden sm:block" />
+                        <p id={errorId} role="alert" className="text-sm text-destructive">
+                            {error}
+                        </p>
+                    </div>
+                ) : null}
+                <div className="grid gap-3 pt-2 sm:grid-cols-[10rem_1fr] sm:gap-4">
+                    <div className="hidden sm:block" />
+                    <div className="min-w-0">
+                        <SmoothButton
+                            type="button"
+                            color="accent"
+                            variant="candy"
+                            disabled={!emailLooksValid}
+                            loading={checking}
+                            className="w-full gap-2"
+                            prefix={<CrownIcon className="size-4" aria-hidden />}
+                            onClick={() => void handleSupervise()}
+                        >
+                            Supervise
+                        </SmoothButton>
+                    </div>
+                </div>
+            </form>
+        </section>
+    )
+}
+
 export function ExamSupervisionForm({ userId, students }: ExamSupervisionFormProps) {
     const loadingStudents = students === null
     const studentOptions = students ?? []
@@ -324,8 +414,8 @@ export function ExamSupervisionForm({ userId, students }: ExamSupervisionFormPro
     const studentPlaceholder = loadingStudents
         ? 'Loading participants…'
         : studentOptions.length === 0
-          ? 'No participants in this exam'
-          : 'Select a participant…'
+            ? 'No participants in this exam'
+            : 'Select a participant…'
 
     const superviseHref = studentEmail ? supervisionHref('', studentEmail, 'exam') : null
 

@@ -11,8 +11,8 @@ export type SessionUser = {
     tutor: boolean
 }
 
-export function canAccessSupervision(user: Pick<SessionUser, 'instructor' | 'tutor'>): boolean {
-    return user.instructor || user.tutor
+export function canAccessSupervision(user: Pick<SessionUser, 'instructor' | 'tutor' | 'administrator'>): boolean {
+    return user.instructor || user.tutor || user.administrator
 }
 
 export function profileToSessionUser(profile: Profile): SessionUser {

@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-02T12:16:19.409Z
+ * This file has been automatically generated at 2026-12-03T07:36:57.080Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -4104,7 +4104,7 @@ class Module_tutor_examctl {
 
 /**
  *
- * Supervision of students enrolled in a course.
+ * Supervision of students enrolled in a course. Tutors must pass a course key and may only access students enrolled in courses they tutorize. Administrators may pass an empty course key on submissions and status endpoints to supervise any student by email across all problems and submissions (including exam-linked data); course listing endpoints still require a course key.
  *
  */
 class Module_tutor_normalSupervision {
@@ -4142,7 +4142,7 @@ class Module_tutor_normalSupervision_courses {
      * Returns courses where the user is enrolled as a tutor.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCoursesKeys(): Promise<string[]> {
         const [output, ofiles] = await this.root.execute("tutor.normalSupervision.courses.getCoursesKeys", null)
@@ -4155,7 +4155,7 @@ class Module_tutor_normalSupervision_courses {
      * Returns name and email for each student enrolled in the given course. Gated to courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getEnrolledStudents(course_key: string): Promise<EnrolledStudent[]> {
         const [output, ofiles] = await this.root.execute(
@@ -4171,7 +4171,7 @@ class Module_tutor_normalSupervision_courses {
      * Returns name and email for each tutor enrolled in the given course. Gated to courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getEnrolledTutors(course_key: string): Promise<EnrolledStudent[]> {
         const [output, ofiles] = await this.root.execute(
@@ -4187,7 +4187,7 @@ class Module_tutor_normalSupervision_courses {
      * Returns all submissions for all problems in all lists of the course, from all enrolled students. Each submission includes the student user uid, email, time, problem id, verdict, compiler id, and programming language. Gated to courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCourseSubmissions(course_key: string): Promise<CourseSubmission[]> {
         const [output, ofiles] = await this.root.execute(
@@ -4216,7 +4216,7 @@ class Module_tutor_normalSupervision_profile {
      * Returns the public profile for the given email. Gated to students enrolled in courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async get(email: string): Promise<PublicProfile> {
         const [output, ofiles] = await this.root.execute("tutor.normalSupervision.profile.get", email)
@@ -4229,7 +4229,7 @@ class Module_tutor_normalSupervision_profile {
      * Returns the avatar for the given email. Gated to students enrolled in courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAvatar(email: string): Promise<Download> {
         const [output, ofiles] = await this.root.execute("tutor.normalSupervision.profile.getAvatar", email)
@@ -4253,7 +4253,7 @@ class Module_tutor_normalSupervision_statuses {
      * Get statuses for all abstract problems in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAll(data: { course_key: string; email: string }): Promise<Record<string, AbstractStatus>> {
         const [output, ofiles] = await this.root.execute("tutor.normalSupervision.statuses.getAll", data)
@@ -4264,7 +4264,7 @@ class Module_tutor_normalSupervision_statuses {
      * Get status for an abstract problem in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getForAbstractProblem(data: {
         course_key: string
@@ -4279,7 +4279,7 @@ class Module_tutor_normalSupervision_statuses {
      * Get status for a problem in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getForProblem(data: { course_key: string; email: string; problem_id: string }): Promise<Status> {
         const [output, ofiles] = await this.root.execute("tutor.normalSupervision.statuses.getForProblem", data)
@@ -4303,7 +4303,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get index of all submissions for an abstract problem in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async indexForAbstractProblem(data: {
         course_key: string
@@ -4321,7 +4321,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get index of all submissions for a problem in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async indexForProblem(data: {
         course_key: string
@@ -4336,7 +4336,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get all submissions for a list of abstract problems in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getForAbstractProblems(data: {
         course_key: string
@@ -4354,7 +4354,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get all submissions for a supervised student in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAll(data: { course_key: string; email: string }): Promise<TutorSubmission[]> {
         const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getAll", data)
@@ -4365,7 +4365,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async get(data: {
         course_key: string
@@ -4381,7 +4381,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get code for a submission as a string in base64.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCodeAsB64(data: {
         course_key: string
@@ -4397,7 +4397,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get compilation errors for a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCompilationErrors(data: {
         course_key: string
@@ -4416,7 +4416,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get code metrics for a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCodeMetrics(data: {
         course_key: string
@@ -4432,7 +4432,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get partial scoring for a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getScoring(data: {
         course_key: string
@@ -4448,7 +4448,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get list of awards ids for a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAwards(data: {
         course_key: string
@@ -4464,7 +4464,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get analysis of a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAnalysis(data: {
         course_key: string
@@ -4480,7 +4480,7 @@ class Module_tutor_normalSupervision_submissions {
      * Get a (public) testcase analysis of a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getTestcaseAnalysis(data: {
         course_key: string

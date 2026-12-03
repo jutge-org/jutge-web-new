@@ -6,7 +6,7 @@ export async function withSupervisorClient<T>(fn: (client: JutgeApiClient) => Pr
         throw new Error('Forbidden')
     }
     const profile = await jutge.student.profile.get()
-    if (!profile.instructor && !profile.tutor) {
+    if (!profile.instructor && !profile.tutor && !profile.administrator) {
         throw new Error('Forbidden')
     }
     return fn(jutge)

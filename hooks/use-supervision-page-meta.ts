@@ -35,6 +35,16 @@ export function useSupervisionPageMeta(context: SupervisionContext): Supervision
                 return
             }
 
+            if (context.scope === 'admin') {
+                const profile = await fetchSupervisionStudentProfile(context.courseKey, context.email, 'admin')
+                if (cancelled) return
+                setMeta({
+                    studentName: profile?.name ?? undefined,
+                    courseTitle: 'Administrator supervision',
+                })
+                return
+            }
+
             const client = await getCurrentClient()
             const [profile, courseResult] = await Promise.all([
                 fetchSupervisionStudentProfile(context.courseKey, context.email),

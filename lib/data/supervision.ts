@@ -3,6 +3,8 @@ import { buildCourseRow, courseIconUrl, listTitleFromKey } from '@/lib/courses'
 import { tutorExamCtlToRunningExam } from '@/lib/data/liveExam'
 import { withExamControllerClient, withSupervisorClient } from '@/lib/supervisor/client'
 import {
+    ADMIN_SUPERVISION_ROUTE_KEY,
+    adminSupervisionContext,
     buildSupervisionLastSubmissionsByProblemNm,
     type SupervisionContext,
     type SupervisionCourseOption,
@@ -91,6 +93,8 @@ export type SupervisionStudentPageData = {
     supervisionContext: SupervisionContext
     /** Live exam supervision only: all submissions for the supervised student. */
     submissionRows?: SubmissionRow[]
+    /** Administrator supervision only: abstract problems that have a status for the student. */
+    statusProblemItems?: CourseListItemRow[]
 }
 
 export async function fetchSupervisionStudentPageData(
@@ -151,6 +155,75 @@ export async function fetchSupervisionStudentProfile(
         return await withSupervisorClient((client) => client.tutor.normalSupervision.profile.get(email))
     } catch {
         return null
+    }
+}
+
+export async function fetchAdminSupervisionStudentPageData(email: string): Promise<SupervisionStudentPageData | null> {
+    let profile: PublicProfile
+    let submissions: TutorSubmission[]
+    let statuses: Record<string, AbstractStatus>
+    try {
+        ;[profile, submissions, statuses] = await Promise.all([
+            withSupervisorClient((client) => client.tutor.normalSupervision.profile.get(email)),
+            withSupervisorClient((client) =>
+                client.tutor.normalSupervision.submissions.getAll({ course_key: '', email }),
+            ),
+            withSupervisorClient((client) =>
+                client.tutor.normalSupervision.statuses.getAll({ course_key: '', email }),
+            ),
+        ])
+    } catch {
+        return null
+    }
+
+    const [languages, preferredLanguageId, abstractProblems, tables] = await Promise.all([
+        fetchLanguages(),
+        getPreferredLanguageId(),
+        fetchAbstractProblemsDict(),
+        jutge.tables.get(),
+    ])
+    const problemTitles = abstractProblemsToTitleMap(abstractProblems, preferredLanguageId)
+    const problemIconUrls = abstractProblemsToIconUrlMap(abstractProblems)
+    const supervisionContext = adminSupervisionContext(email)
+    supervisionContext.studentName = profile.name
+    const byNm = new Map(Object.values(abstractProblems).map((problem) => [problem.problem_nm, problem]))
+    const statusProblemNms = Object.keys(statuses).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+    const statusProblemItems: CourseListItemRow[] = statusProblemNms.map((problem_nm) => {
+        const abstractProblem = byNm.get(problem_nm)
+        if (abstractProblem) {
+            return { kind: 'problem', ...abstractProblemToRow(abstractProblem, preferredLanguageId) }
+        }
+        return {
+            kind: 'problem',
+            problem_nm,
+            title: problemTitles.get(problem_nm) ?? problem_nm,
+            iconUrl: problemIconUrls.get(problem_nm) ?? null,
+            language_ids: [],
+            driver_id: null,
+            author: null,
+            created_at: '',
+            updated_at: '',
+        }
+    })
+
+    return {
+        profile,
+        submissions,
+        courseKey: ADMIN_SUPERVISION_ROUTE_KEY,
+        courseTitle: 'Administrator supervision',
+        lists: [],
+        languages,
+        statuses,
+        lastSubmissions: buildSupervisionLastSubmissionsByProblemNm(submissions, supervisionContext),
+        supervisionContext: { ...supervisionContext, studentName: profile.name },
+        submissionRows: buildSupervisionSubmissionRows(
+            submissions,
+            tables,
+            problemTitles,
+            problemIconUrls,
+            supervisionContext,
+        ),
+        statusProblemItems,
     }
 }
 

@@ -31,7 +31,9 @@ export function SupervisionPageShell({
     const [fetchedProfile, setFetchedProfile] = useState<PublicProfile | null | undefined>(undefined)
     const profile = profileProp !== undefined ? profileProp : fetchedProfile
     const course = {
-        title: courseTitle?.trim() || (context.scope === 'exam' ? 'Exam' : context.courseKey),
+        title:
+            courseTitle?.trim() ||
+            (context.scope === 'exam' ? 'Exam' : context.scope === 'admin' ? 'Administrator supervision' : context.courseKey),
     }
 
     useEffect(() => {
