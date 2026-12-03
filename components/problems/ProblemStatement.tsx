@@ -29,7 +29,7 @@ import {
     STATEMENT_FONT_TIMES_NEW_ROMAN,
     type StatementEtBookPreference,
 } from '@/lib/statementEtBook'
-import { rewriteStatementHtmlForDisplay } from '@/lib/statementHtml'
+import { useStatementHtmlForDisplay } from '@/hooks/use-statement-html-for-display'
 import { cn } from '@/lib/utils'
 
 type ProblemStatementProps = {
@@ -103,10 +103,7 @@ export function ProblemStatement({ problemId, shortHtmlStatement, templates }: P
         }
     }
 
-    shortHtmlStatement = rewriteStatementHtmlForDisplay(shortHtmlStatement)
-
-    // hack to get correct HTML statement for games, because they contain <html> and <body> tags
-    shortHtmlStatement = shortHtmlStatement.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? shortHtmlStatement
+    const displayHtmlStatement = useStatementHtmlForDisplay(shortHtmlStatement, { extractBody: true })
 
     return (
         <TooltipProvider>
@@ -248,7 +245,7 @@ export function ProblemStatement({ problemId, shortHtmlStatement, templates }: P
                             statementEtBook === STATEMENT_FONT_PALATINO && 'statement-section--palatino',
                         )}
                         style={{ '--statement-scale': fontScale } as CSSProperties}
-                        dangerouslySetInnerHTML={{ __html: shortHtmlStatement }}
+                        dangerouslySetInnerHTML={{ __html: displayHtmlStatement }}
                     />
                 </CardContent>
             </Card>

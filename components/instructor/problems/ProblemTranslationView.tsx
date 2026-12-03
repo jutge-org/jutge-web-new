@@ -20,7 +20,9 @@ import { useParams } from 'next/navigation'
 import { all } from 'radash'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { useTheme } from 'next-themes'
 import { type JSX, useEffect, useState } from 'react'
+import { rewriteStatementHtmlForDisplay } from '@/lib/statementHtml'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -71,6 +73,7 @@ interface ProblemFormProps {
 }
 
 function EditProblemForm({ info }: ProblemFormProps) {
+    const { resolvedTheme } = useTheme()
     const [statement, setStatement] = useState<JSX.Element | null>(null)
     const [isStatementDialogOpen, setIsStatementDialogOpen] = useState(false)
 
@@ -197,7 +200,11 @@ function EditProblemForm({ info }: ProblemFormProps) {
         setStatement(
             <div
                 className="h-96 w-full overflow-y-auto rounded-lg border p-4"
-                dangerouslySetInnerHTML={{ __html: htmlStatement }}
+                dangerouslySetInnerHTML={{
+                    __html: rewriteStatementHtmlForDisplay(htmlStatement, {
+                        darkMode: resolvedTheme === 'dark',
+                    }),
+                }}
             />,
         )
         setIsStatementDialogOpen(true)

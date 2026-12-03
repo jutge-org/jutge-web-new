@@ -27,7 +27,9 @@ import {
 import dayjs from 'dayjs'
 import { useSearchParams } from 'next/navigation'
 import { usePublicPathname } from '@/hooks/usePublicPathname'
+import { useTheme } from 'next-themes'
 import { JSX, useEffect, useMemo, useState } from 'react'
+import { rewriteStatementHtmlForDisplay } from '@/lib/statementHtml'
 import {
     Area,
     AreaChart,
@@ -912,6 +914,7 @@ function CompactProblemStats({ problem_nm }: { problem_nm: string }) {
 
 function Result(props: ResultProps) {
     const { reducedMotion } = useAppearancePreferences()
+    const { resolvedTheme } = useTheme()
     const motionReduced = isMotionReduced(reducedMotion)
     const [statement, setStatement] = useState<JSX.Element | null>(null)
     const [isStatementDialogOpen, setIsStatementDialogOpen] = useState(false)
@@ -937,7 +940,11 @@ function Result(props: ResultProps) {
         setStatement(
             <div
                 className="border rounded-lg p-4 w-full h-96 overflow-y-auto"
-                dangerouslySetInnerHTML={{ __html: htmlStatement }}
+                dangerouslySetInnerHTML={{
+                    __html: rewriteStatementHtmlForDisplay(htmlStatement, {
+                        darkMode: resolvedTheme === 'dark',
+                    }),
+                }}
             />,
         )
         setIsStatementDialogOpen(true)
