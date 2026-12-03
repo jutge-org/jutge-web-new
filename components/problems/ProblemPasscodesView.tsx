@@ -1,25 +1,23 @@
 'use client'
 
 import type { ColDef, GetRowIdParams, ICellRendererParams, ValueGetterParams } from 'ag-grid-community'
-import { CirclePlusIcon, EyeIcon, EyeOffIcon, PlusIcon, SearchIcon, TrashIcon } from 'lucide-react'
+import { EyeIcon, EyeOffIcon, PlusIcon, SearchIcon, TrashIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { AgTableFull } from '@/components/administrator/AgTable'
 import { useConfirmDialog } from '@/components/administrator/ConfirmDialog'
+import { AddPasscodeDialog } from '@/components/problems/AddPasscodeDialog'
 import { ProblemIconImage } from '@/components/problems/ProblemIconImage'
 import { ProblemPasscodesHelpDialog } from '@/components/problems/ProblemPasscodesHelpDialog'
 import { SearchInput } from '@/components/SearchInput'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { addStudentPasscodeAction, removeStudentPasscodeAction } from '@/lib/data/passcodesActions'
+import { removeStudentPasscodeAction } from '@/lib/data/passcodesActions'
 import { fetchStudentPasscodes, type StudentPasscode } from '@/lib/data/passcodes'
 import { includesForSearch } from '@/lib/utils'
 
@@ -312,112 +310,5 @@ export function ProblemPasscodesView() {
             <AddPasscodeDialog open={addOpen} onOpenChange={setAddOpen} onAdded={handleAdded} />
             <ConfirmDialog />
         </TooltipProvider>
-    )
-}
-
-function AddPasscodeDialog({
-    open,
-    onOpenChange,
-    onAdded,
-}: {
-    open: boolean
-    onOpenChange: (open: boolean) => void
-    onAdded: (problemNm: string) => Promise<void>
-}) {
-    const [problemNm, setProblemNm] = useState('')
-    const [passcode, setPasscode] = useState('')
-    const [errorMessage, setErrorMessage] = useState<string | null>(null)
-    const [adding, setAdding] = useState(false)
-
-    function reset() {
-        setProblemNm('')
-        setPasscode('')
-        setErrorMessage(null)
-        setAdding(false)
-    }
-
-    const trimmedProblem = problemNm.trim()
-    const trimmedPasscode = passcode.trim()
-    const canAdd = trimmedProblem.length > 0 && trimmedPasscode.length > 0 && !adding
-
-    async function handleSubmit(event: FormEvent) {
-        event.preventDefault()
-        if (!canAdd) return
-
-        setErrorMessage(null)
-        setAdding(true)
-        const result = await addStudentPasscodeAction({
-            problem_nm: trimmedProblem,
-            passcode: trimmedPasscode,
-        })
-        if (!result.ok) {
-            setAdding(false)
-            setErrorMessage(result.error)
-            return
-        }
-
-        reset()
-        await onAdded(trimmedProblem)
-    }
-
-    return (
-        <Dialog
-            open={open}
-            onOpenChange={(next) => {
-                if (!next) reset()
-                onOpenChange(next)
-            }}
-        >
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Add passcode</DialogTitle>
-                    <DialogDescription>
-                        Store a problem passcode for your account. The problem must exist and the passcode must match.
-                    </DialogDescription>
-                </DialogHeader>
-                <form
-                    className="flex flex-col gap-4"
-                    autoComplete="off"
-                    data-form-type="other"
-                    onSubmit={(event) => void handleSubmit(event)}
-                >
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="problem-passcode-problem">Problem</Label>
-                        <Input
-                            id="problem-passcode-problem"
-                            name="problem_nm"
-                            type="text"
-                            value={problemNm}
-                            onChange={(event) => setProblemNm(event.target.value)}
-                            placeholder="P12345"
-                            autoComplete="off"
-                            spellCheck={false}
-                            autoFocus
-                        />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="problem-passcode-value">Passcode</Label>
-                        <Input
-                            id="problem-passcode-value"
-                            name="problem_passcode"
-                            type="text"
-                            value={passcode}
-                            onChange={(event) => setPasscode(event.target.value)}
-                            autoComplete="off"
-                            spellCheck={false}
-                        />
-                    </div>
-                    {errorMessage ? (
-                        <p className="text-sm text-destructive" role="alert">
-                            {errorMessage}
-                        </p>
-                    ) : null}
-                    <Button type="submit" disabled={!canAdd}>
-                        {adding ? <Spinner /> : <CirclePlusIcon aria-hidden />}
-                        Add passcode
-                    </Button>
-                </form>
-            </DialogContent>
-        </Dialog>
     )
 }

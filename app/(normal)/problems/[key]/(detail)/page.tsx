@@ -1,24 +1,29 @@
 'use client'
 
 import { notFound, useParams } from 'next/navigation'
+import { useState } from 'react'
 
 import { useAuth } from '@/components/AuthProvider'
 import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
 import { PageTitle } from '@/components/general/PageTitle'
 import { ProblemDetail } from '@/components/problems/ProblemDetail'
+import { ProblemNotFoundView } from '@/components/problems/ProblemNotFoundView'
 import { QuizProblemUnsupportedCard } from '@/components/problems/QuizProblemUnsupportedCard'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import { useProblemAssets } from '@/hooks/useProblemAssets'
 import { useProblemShell } from '@/hooks/useProblemShell'
-import { isQuizProblem } from '@/lib/problems'
+import { isQuizProblem, parseProblemKey } from '@/lib/problems'
 import { problemBaseBreadcrumbs, problemLoadedBreadcrumbs } from '@/lib/problemBreadcrumbs'
 
 export default function ProblemPage() {
     const { user, loading: authLoading } = useAuth()
+    const site = useSiteMode()
     const params = useParams<{ key: string }>()
     const key = params.key
     const authenticated = !authLoading && user !== null
+    const [reloadKey, setReloadKey] = useState(0)
 
-    const shell = useProblemShell({ key, isAuthenticated: authenticated, includeAssets: false })
+    const shell = useProblemShell({ key, isAuthenticated: authenticated, includeAssets: false, reloadKey })
     const { assets, assetsLoading } = useProblemAssets(
         shell.detail?.problem.problem_id,
         shell.detail?.problem.abstract_problem.driver_id,
@@ -26,6 +31,17 @@ export default function ProblemPage() {
     const detailData = shell.detail && assets ? { ...shell.detail, ...assets } : shell.detail
 
     if (shell.detail === null) {
+        const parsed = parseProblemKey(key)
+        if (authenticated && site.kind === 'normal' && parsed.kind !== 'invalid') {
+            return (
+                <ProblemNotFoundView
+                    problemNm={parsed.problem_nm}
+                    onPasscodeAdded={() => {
+                        setReloadKey((current) => current + 1)
+                    }}
+                />
+            )
+        }
         notFound()
     }
 

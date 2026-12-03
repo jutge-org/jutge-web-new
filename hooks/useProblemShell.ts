@@ -32,12 +32,15 @@ type UseProblemShellOptions = {
      * Use on pages that hide those widgets (submission routes).
      */
     includeAssets?: boolean
+    /** Bump to refetch problem detail (e.g. after storing a passcode). */
+    reloadKey?: number
 }
 
 export function useProblemShell({
     key,
     isAuthenticated,
     includeAssets = true,
+    reloadKey = 0,
 }: UseProblemShellOptions): ProblemShellState {
     const { loading: authLoading } = useAuth()
     const [detail, setDetail] = useState<ProblemDetailData | null | undefined>(undefined)
@@ -91,7 +94,7 @@ export function useProblemShell({
         return () => {
             cancelled = true
         }
-    }, [authLoading, includeAssets, key])
+    }, [authLoading, includeAssets, key, reloadKey])
 
     const problemId = detail?.problem.problem_id
     const problemNmForStatus = detail?.problem.problem_nm
