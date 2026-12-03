@@ -155,6 +155,7 @@ export function SupervisionStudentView({ data }: SupervisionStudentViewProps) {
                                         statuses={data.statuses}
                                         lastSubmissions={data.lastSubmissions}
                                         supervisionContext={data.supervisionContext}
+                                        columnFilters
                                     />
                                 )}
                             </CardContent>
@@ -223,6 +224,7 @@ export function SupervisionStudentView({ data }: SupervisionStudentViewProps) {
                                 <SubmissionsList
                                     rows={data.submissionRows ?? []}
                                     showToolbar={false}
+                                    columnFilters
                                     emptyMessage={
                                         scope === 'admin'
                                             ? 'This student has not submitted any solution yet.'

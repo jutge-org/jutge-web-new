@@ -25,6 +25,7 @@ type CourseListItemsTableProps = {
     lastSubmissions?: Record<string, LastSubmissionInfo>
     supervisionContext?: SupervisionContext
     preferredLanguageId?: string | null
+    columnFilters?: boolean
 }
 
 function isProblemRow(row: CourseListItemRow): row is Extract<CourseListItemRow, { kind: 'problem' }> {
@@ -41,6 +42,7 @@ export function CourseListItemsTable({
     lastSubmissions,
     supervisionContext,
     preferredLanguageId = null,
+    columnFilters = false,
 }: CourseListItemsTableProps) {
     const colDefs = useMemo(
         () => [
@@ -50,8 +52,8 @@ export function CourseListItemsTable({
                           field: 'status',
                           headerName: 'Status',
                           width: 100,
-                          sortable: false,
-                          filter: false,
+                          sortable: columnFilters,
+                          filter: columnFilters,
                           cellRenderer: (params: { data: CourseListItemRow }) => {
                               if (!isProblemRow(params.data)) return ''
                               const data = statuses[params.data.problem_nm]
@@ -64,6 +66,10 @@ export function CourseListItemsTable({
                               }
                               return ''
                           },
+                          valueGetter: (params: { data: CourseListItemRow }) => {
+                              if (!isProblemRow(params.data)) return ''
+                              return statuses[params.data.problem_nm]?.status ?? ''
+                          },
                       },
                   ]
                 : []),
@@ -72,8 +78,8 @@ export function CourseListItemsTable({
                 field: 'problem_nm',
                 headerName: 'Problem',
                 width: 112,
-                sortable: false,
-                filter: false,
+                sortable: columnFilters,
+                filter: columnFilters,
                 headerClass: 'ag-problem-column-header',
                 cellStyle: { display: 'flex', justifyContent: 'center', alignItems: 'center' },
                 cellRenderer: (params: { data: CourseListItemRow }) => {
@@ -110,8 +116,8 @@ export function CourseListItemsTable({
             {
                 field: 'title',
                 flex: 1,
-                sortable: false,
-                filter: false,
+                sortable: columnFilters,
+                filter: columnFilters,
                 cellRenderer: (params: { data: CourseListItemRow }) => {
                     if (!isProblemRow(params.data)) {
                         return <span className="text-muted-foreground">{params.data.description}</span>
@@ -125,8 +131,8 @@ export function CourseListItemsTable({
                           field: 'last_submission_id',
                           headerName: 'Last sub',
                           width: 112,
-                          sortable: false,
-                          filter: false,
+                          sortable: columnFilters,
+                          filter: columnFilters,
                           cellRenderer: (params: { data: CourseListItemRow }) => {
                               if (!isProblemRow(params.data)) return ''
                               const submission = lastSubmissions[params.data.problem_nm]
@@ -137,6 +143,10 @@ export function CourseListItemsTable({
                                   </Link>
                               )
                           },
+                          valueGetter: (params: { data: CourseListItemRow }) => {
+                              if (!isProblemRow(params.data)) return ''
+                              return lastSubmissions[params.data.problem_nm]?.submission_id ?? ''
+                          },
                       },
                   ]
                 : []),
@@ -144,8 +154,8 @@ export function CourseListItemsTable({
                 field: 'language_ids',
                 headerName: 'Languages',
                 width: 200,
-                sortable: false,
-                filter: false,
+                sortable: columnFilters,
+                filter: columnFilters,
                 cellStyle: { display: 'flex', alignItems: 'center' },
                 cellRenderer: (params: { data: CourseListItemRow }) => {
                     if (!isProblemRow(params.data)) return ''
@@ -171,8 +181,8 @@ export function CourseListItemsTable({
                 field: 'driver_id',
                 headerName: 'Type',
                 width: 90,
-                sortable: false,
-                filter: false,
+                sortable: columnFilters,
+                filter: columnFilters,
                 cellRenderer: (params: { data: CourseListItemRow }) => {
                     if (!isProblemRow(params.data)) return ''
                     return params.data.driver_id ? (
@@ -183,7 +193,7 @@ export function CourseListItemsTable({
                 },
             },
         ],
-        [languages, lastSubmissions, preferredLanguageId, statuses, supervisionContext],
+        [columnFilters, languages, lastSubmissions, preferredLanguageId, statuses, supervisionContext],
     )
 
     const showSupervisionTableTooltips = supervisionContext?.scope === 'exam'

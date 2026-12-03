@@ -47,6 +47,8 @@ type SubmissionsListProps =
           showHelp?: boolean
           showAnnotationColumn?: boolean
           showToolbar?: boolean
+          /** Column header filters when the toolbar is hidden (defaults to same as `showToolbar`). */
+          columnFilters?: boolean
           loading?: boolean
           onRefreshPending?: () => Promise<SubmissionRow[]>
           emptyMessage?: string
@@ -77,6 +79,8 @@ export function SubmissionsList(props: SubmissionsListProps) {
     } = props
     const showAnnotationColumn = props.variant === 'problem' ? true : (props.showAnnotationColumn ?? true)
     const showToolbar = props.variant === 'problem' ? true : (props.showToolbar ?? true)
+    const enableColumnFilters =
+        props.variant === 'problem' ? showToolbar : (props.columnFilters ?? showToolbar)
     const tutorLatestLimit = props.variant === 'problem' ? undefined : props.tutorLatestLimit
     const toolbarLeadingActions = props.variant === 'problem' ? undefined : props.toolbarLeadingActions
     const problemNm = props.variant === 'problem' ? props.problemNm : undefined
@@ -178,7 +182,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                           headerName: 'Student',
                           ...(evenControllerColumns ? { flex: 1, minWidth: 160 } : { width: 220 }),
                           sortable: true,
-                          filter: showToolbar,
+                          filter: enableColumnFilters,
                           cellRenderer: (params: { data: SubmissionRow }) =>
                               params.data.studentEmail ? (
                                   <EmailAddressText email={params.data.studentEmail} className="text-sm" />
@@ -193,7 +197,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                       headerName: 'Language',
                       width: 120,
                       sortable: true,
-                      filter: showToolbar,
+                      filter: enableColumnFilters,
                       hide: !columnVisibility.language_id,
                       cellRenderer: (params: { data: ProblemSubmissionRow }) => (
                           <Tooltip>
@@ -219,7 +223,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                             ? { width: 120 }
                             : { width: 130 }),
                       sortable: true,
-                      filter: showToolbar,
+                      filter: enableColumnFilters,
                       hide: !columnVisibility.problem_id,
                       cellStyle: { display: 'flex', alignItems: 'center' },
                       cellRenderer: (params: { data: SubmissionRow }) => (
@@ -249,7 +253,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 headerName: evenControllerColumns || liveSingleStudentTable ? 'Sub' : 'Submission',
                 width: evenControllerColumns || liveSingleStudentTable ? 84 : 130,
                 sortable: true,
-                filter: showToolbar,
+                filter: enableColumnFilters,
                 hide: !columnVisibility.submission_id,
                 cellRenderer: (params: { data: SubmissionRow }) => (
                     <Link href={params.data.submissionHref} className="text-sm hover:text-primary hover:underline">
@@ -264,7 +268,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                     ? { flex: 2, minWidth: 220 }
                     : { width: evenControllerColumns ? 200 : showAnnotationColumn ? 160 : 120 }),
                 sortable: true,
-                filter: showToolbar,
+                filter: enableColumnFilters,
                 hide: !columnVisibility.verdict,
                 cellStyle: { display: 'flex', alignItems: 'center' },
                 cellRenderer: (params: { data: SubmissionRow }) => (
@@ -305,7 +309,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 headerName: 'Compiler',
                 width: evenControllerColumns || liveSingleStudentTable ? 100 : 120,
                 sortable: true,
-                filter: showToolbar,
+                filter: enableColumnFilters,
                 hide: !columnVisibility.compiler_id,
                 cellStyle: { display: 'flex', alignItems: 'center' },
                 cellRenderer: (params: { data: SubmissionRow }) => (
@@ -325,7 +329,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                 headerName: 'Time',
                 ...(evenControllerColumns || liveSingleStudentTable ? { flex: 1, minWidth: 132 } : { width: 180 }),
                 sortable: true,
-                filter: true,
+                filter: enableColumnFilters,
                 hide: !columnVisibility.time_inMs,
                 sort: 'desc',
                 cellRenderer: (params: { data: SubmissionRow }) => (
@@ -345,7 +349,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                           headerName: 'Annotation',
                           flex: 1,
                           sortable: true,
-                          filter: true,
+                          filter: enableColumnFilters,
                           hide: !columnVisibility.annotation,
                           cellRenderer: (params: { data: SubmissionRow }) =>
                               params.data.annotation ? (
@@ -361,6 +365,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
             evenControllerColumns,
             liveSingleStudentTable,
             narrowProblemColumn,
+            enableColumnFilters,
             showAnnotationColumn,
             showStudentEmail,
             variant,
