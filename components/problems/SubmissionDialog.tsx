@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import Dropzone from 'shadcn-dropzone'
 import { filesize } from 'filesize'
-import { CloudUploadIcon, SendIcon, TrashIcon } from 'lucide-react'
+import { CheckIcon, CloudUploadIcon, SendIcon, TrashIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { submitSolutionAction } from '@/lib/data/submissionsActions'
@@ -18,7 +18,11 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { getCompilerStatus } from '@/lib/documentation'
 import { pickPreferredId } from '@/lib/problems'
-import { buildSubmissionHref } from '@/lib/submissions'
+import {
+    buildSubmissionHref,
+    fileExtensionMatchesCompiler,
+    submissionExtensionMismatchMessage,
+} from '@/lib/submissions'
 import type { Compiler } from '@/lib/jutge_api_client'
 
 type SubmissionDialogProps = {
@@ -47,6 +51,17 @@ export function SubmissionDialog({
         [compilers],
     )
     const compilerIds = useMemo(() => activeCompilers.map((compiler) => compiler.compiler_id), [activeCompilers])
+    const selectedCompiler = useMemo(
+        () => activeCompilers.find((compiler) => compiler.compiler_id === compilerId),
+        [activeCompilers, compilerId],
+    )
+    const extensionMismatchMessage = useMemo(() => {
+        if (!file || !selectedCompiler || fileExtensionMatchesCompiler(file.name, selectedCompiler)) {
+            return null
+        }
+        return submissionExtensionMismatchMessage(file.name, selectedCompiler)
+    }, [file, selectedCompiler])
+    const hasExtensionMismatch = extensionMismatchMessage !== null
 
     useEffect(() => {
         if (open && activeCompilers.length > 0) {
@@ -153,7 +168,10 @@ export function SubmissionDialog({
 
                     <div className="grid min-w-0 gap-1.5">
                         <Label htmlFor="submission-compiler">Compiler</Label>
-                        <Select value={compilerId} onValueChange={setCompilerId}>
+                        <Select
+                            value={compilerId}
+                            onValueChange={setCompilerId}
+                        >
                             <SelectTrigger id="submission-compiler" className="w-full min-w-0">
                                 <SelectValue placeholder="Select a compiler" />
                             </SelectTrigger>
@@ -178,19 +196,35 @@ export function SubmissionDialog({
                     </div>
 
                     {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
-                </div>
 
-                <SmoothButton
-                    type="button"
-                    variant="candy"
-                    color="blue"
-                    onClick={handleSubmit}
-                    disabled={pending || !file}
-                    className="mt-4 w-full min-w-0"
-                >
-                    <SendIcon className="size-4" aria-hidden />
-                    {pending ? 'Submitting…' : 'Submit'}
-                </SmoothButton>
+                    <div className="flex min-w-0 flex-col gap-2">
+                        <div
+                            className="h-10 shrink-0 text-sm leading-5 text-amber-700 dark:text-amber-300"
+                            aria-live="polite"
+                        >
+                            {hasExtensionMismatch ? (
+                                <p role="alert" className="line-clamp-2">
+                                    {extensionMismatchMessage}
+                                </p>
+                            ) : null}
+                        </div>
+                        <SmoothButton
+                            type="button"
+                            variant="candy"
+                            color={hasExtensionMismatch ? 'green' : 'blue'}
+                            onClick={handleSubmit}
+                            disabled={pending || !file}
+                            className="w-full min-w-0"
+                        >
+                            {hasExtensionMismatch ? (
+                                <CheckIcon className="size-4" aria-hidden />
+                            ) : (
+                                <SendIcon className="size-4" aria-hidden />
+                            )}
+                            {pending ? 'Submitting…' : hasExtensionMismatch ? 'Submit anyway' : 'Submit'}
+                        </SmoothButton>
+                    </div>
+                </div>
             </DialogContent>
         </Dialog>
     )

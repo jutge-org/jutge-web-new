@@ -1,5 +1,5 @@
 import { parseProblemKey } from '@/lib/problems'
-import type { AllTables, Submission } from '@/lib/jutge_api_client'
+import type { AllTables, Compiler, Submission } from '@/lib/jutge_api_client'
 import { includesForSearch } from '@/lib/utils'
 
 export type SubmissionsDefaultColumnField =
@@ -351,4 +351,45 @@ export function buildProblemSubmissionRow(
         languageTitle: languageTitles.get(submission.problem_id) ?? language_id,
         languageHref: `/problems/${submission.problem_id}`,
     }
+}
+
+export function filenameExtension(filename: string): string {
+    const base = filename.replace(/\\/g, '/').split('/').pop() ?? filename
+    const lastDot = base.lastIndexOf('.')
+    if (lastDot <= 0) {
+        return ''
+    }
+    return base.slice(lastDot + 1)
+}
+
+const COMPILER_EXTENSION_ALTERNATIVES: Record<string, readonly string[]> = {
+    // we will complete this list as we add more compilers and need more alternatives
+    cc: ['cpp', 'CC', 'c++', 'hpp', 'hh', 'h'],
+    ts: ['js'],
+}
+
+export function fileExtensionMatchesCompiler(filename: string, compiler: Compiler | undefined): boolean {
+    if (!compiler) {
+        return true
+    }
+    const expected = compiler.extension.trim().toLowerCase()
+    if (!expected) {
+        return true
+    }
+    const actual = filenameExtension(filename).toLowerCase()
+    if (actual === expected) {
+        return true
+    }
+    const alternatives = COMPILER_EXTENSION_ALTERNATIVES[expected]
+    return alternatives?.some((alt) => alt.toLowerCase() === actual) ?? false
+}
+
+export function submissionExtensionMismatchMessage(filename: string, compiler: Compiler): string {
+    const fileExt = filenameExtension(filename)
+    const expected = compiler.extension
+    const language = compiler.language.replace(/_/g, ' ')
+    if (!fileExt) {
+        return `The file has no extension; ${language} submissions usually use .${expected}.`
+    }
+    return `The file extension (.${fileExt}) does not match with ${language} programming language (.${expected} suggested).`
 }
