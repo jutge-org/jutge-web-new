@@ -11,11 +11,13 @@ import { parseProblemKey } from '@/lib/problems'
 import { buildSubmissionNavLinks } from '@/lib/submissions'
 import { fetchProblemShell, resolveProblemId } from '@/lib/data/problemDetail'
 import { fetchSubmissionDetail } from '@/lib/data/submissions'
+import type { SubmissionSourceDownload } from '@/lib/submissionSourceDownload'
 
 type PageData = {
     code: string
     codeExtension: string
     codeFilename: string
+    codeDownload: SubmissionSourceDownload | null
     codeHref: string
     title: string
     submissionId: string
@@ -85,6 +87,7 @@ function ProblemSubmissionCodeViewPageContent({ isAdministrator }: { isAdministr
                 code: submissionDetail.code,
                 codeExtension: submissionDetail.codeExtension ?? '',
                 codeFilename: submissionDetail.codeFilename,
+                codeDownload: submissionDetail.codeDownload,
                 codeHref,
                 title,
                 submissionId: submission_id,
@@ -110,6 +113,7 @@ function ProblemSubmissionCodeViewPageContent({ isAdministrator }: { isAdministr
             code={pageData.code}
             codeExtension={pageData.codeExtension}
             codeFilename={pageData.codeFilename}
+            download={pageData.codeDownload ?? undefined}
             codeHref={pageData.codeHref}
             title={pageData.title}
             submissionId={pageData.submissionId}

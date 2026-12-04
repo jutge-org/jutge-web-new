@@ -21,6 +21,7 @@ import {
     fetchSupervisionSubmissionTestcaseAnalysis,
 } from '@/lib/data/supervisionSubmissions'
 import type { SubmissionTestcaseAnalysisData } from '@/lib/data/submissions'
+import type { SubmissionSourceDownload } from '@/lib/submissionSourceDownload'
 import {
     supervisionProblemSubmissionsHref,
     supervisionSubmissionCodeHref,
@@ -56,6 +57,7 @@ function SupervisionSubmissionTestcaseAnalysisPageContent() {
               code: string
               codeExtension: string | null
               codeFilename: string
+              download?: SubmissionSourceDownload
               problemId: string
           }
         | null
@@ -89,6 +91,7 @@ function SupervisionSubmissionTestcaseAnalysisPageContent() {
                 code: detail.code,
                 codeExtension: detail.codeExtension,
                 codeFilename: detail.codeFilename,
+                download: detail.codeDownload ?? undefined,
                 problemId: detail.submission.problem_id,
             })
         })
@@ -168,6 +171,7 @@ function SupervisionSubmissionTestcaseAnalysisPageContent() {
                                 codeExtension={submissionCode.codeExtension}
                                 codeFilename={submissionCode.codeFilename}
                                 codeHref={codeHref}
+                                download={submissionCode.download}
                             />
                         ) : null}
                     </div>
