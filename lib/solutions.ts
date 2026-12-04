@@ -6,9 +6,50 @@ export function isMakeSolutionProglang(proglang: string): boolean {
     return proglang === MAKE_SOLUTION_PROGLANG
 }
 
+/** When several compilers share a language, pick this one for downloads and editor filenames. */
+const PREFERRED_COMPILER_BY_LANGUAGE: Record<string, string> = {
+    Java: 'JDK',
+    Python: 'Python3',
+}
+
+function isDefunctCompiler(compiler: Compiler): boolean {
+    return compiler.status === 'Defunct'
+}
+
 export function extensionForProglang(proglang: string, compilers: Compiler[]): string | null {
-    const compiler = compilers.find((entry) => entry.language === proglang)
-    return compiler?.extension ?? null
+    const matching = compilers.filter((entry) => entry.language === proglang)
+    if (matching.length === 0) {
+        return null
+    }
+    if (matching.length === 1) {
+        return matching[0].extension
+    }
+
+    const active = matching.filter((compiler) => !isDefunctCompiler(compiler))
+    const pool = active.length > 0 ? active : matching
+
+    const preferredId = PREFERRED_COMPILER_BY_LANGUAGE[proglang]
+    if (preferredId) {
+        const preferred = pool.find((compiler) => compiler.compiler_id === preferredId)
+        if (preferred) {
+            return preferred.extension
+        }
+    }
+
+    const extensionCounts = new Map<string, number>()
+    for (const compiler of pool) {
+        extensionCounts.set(compiler.extension, (extensionCounts.get(compiler.extension) ?? 0) + 1)
+    }
+
+    let bestExtension = pool[0].extension
+    let bestCount = 0
+    for (const [extension, count] of extensionCounts) {
+        if (count > bestCount) {
+            bestCount = count
+            bestExtension = extension
+        }
+    }
+    return bestExtension
 }
 
 export function solutionFilename(problem_nm: string, proglang: string, extension: string | null): string {
