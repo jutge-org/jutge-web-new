@@ -365,6 +365,7 @@ export function filenameExtension(filename: string): string {
 const COMPILER_EXTENSION_ALTERNATIVES: Record<string, readonly string[]> = {
     // we will complete this list as we add more compilers and need more alternatives
     cc: ['cpp', 'CC', 'c++', 'hpp', 'hh', 'h'],
+    py: ['py3', 'codon'],
     ts: ['js'],
 }
 
