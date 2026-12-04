@@ -24,6 +24,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { FONT_SCALE_STEP, MAX_FONT_SCALE, MIN_FONT_SCALE, SOURCE_CODE_FONT_SCALE_KEY } from '@/lib/fontScale'
 import { DEFAULT_HLJS_THEME, formatHljsThemeLabel, HLJS_THEMES, type HljsThemeSelection } from '@/lib/hljsThemes'
+import { blobFromSubmissionSourceDownload, type SubmissionSourceDownload } from '@/lib/submissionSourceDownload'
 import { includesForSearch } from '@/lib/utils'
 
 type SubmissionSourceCodeCardProps = {
@@ -31,6 +32,7 @@ type SubmissionSourceCodeCardProps = {
     codeExtension: string | null
     codeFilename: string
     codeHref: string
+    download?: SubmissionSourceDownload
 }
 
 export function SubmissionSourceCodeCard({
@@ -38,6 +40,7 @@ export function SubmissionSourceCodeCard({
     codeExtension,
     codeFilename,
     codeHref,
+    download,
 }: SubmissionSourceCodeCardProps) {
     const [fontScale, setFontScale] = useFontScalePreference(SOURCE_CODE_FONT_SCALE_KEY)
     const [highlightTheme, setHighlightTheme] = useHljsThemePreference()
@@ -79,6 +82,11 @@ export function SubmissionSourceCodeCard({
 
     function downloadCode() {
         try {
+            if (download) {
+                saveAs(blobFromSubmissionSourceDownload(download), download.filename)
+                return
+            }
+
             saveAs(new Blob([code], { type: 'text/plain;charset=utf-8' }), codeFilename)
         } catch {
             toast.error('Failed to download')

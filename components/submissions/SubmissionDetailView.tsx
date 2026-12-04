@@ -271,6 +271,7 @@ function SubmissionDetailViewLoaded({
                         codeExtension={source.codeExtension}
                         codeFilename={source.codeFilename}
                         codeHref={codeHref}
+                        download={source.download}
                     />
                 ) : null}
 

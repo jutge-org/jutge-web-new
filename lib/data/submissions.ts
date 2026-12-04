@@ -7,6 +7,7 @@ import {
 } from '@/lib/codeMetrics'
 import { CIRCUITS_COMPILER_ID, parseCircuitTracesJson, parseCircuitTracesSvg, type CircuitTrace } from '@/lib/circuits'
 import { decodeSubmissionCodeBase64, MAKE_PRO2_COMPILER_ID } from '@/lib/makePro2SourceCode'
+import { submissionSourceDownloadForCompiler, type SubmissionSourceDownload } from '@/lib/submissionSourceDownload'
 import { isGraphicProblem, parseProblemKey } from '@/lib/problems'
 import {
     buildLastSubmissionsByProblemNm,
@@ -166,6 +167,7 @@ export type SubmissionSourceContent = {
     code: string
     codeExtension: string | null
     codeFilename: string
+    download?: SubmissionSourceDownload
 }
 
 export const EMPTY_SUBMISSION_SECTIONS: SubmissionDetailSections = {
@@ -182,6 +184,7 @@ export type SubmissionDetailData = SubmissionDetailCore &
         code: string | null
         codeExtension: string | null
         codeFilename: string | null
+        codeDownload: SubmissionSourceDownload | null
         codeMetrics: SubmissionCodeMetricsData | null
         awards: AwardRow[]
         debugInformation: DebugInformation | null
@@ -472,11 +475,13 @@ export async function fetchSubmissionSource(
 
     const defaultExtension = tables.compilers[submission.compiler_id]?.extension ?? 'txt'
     const decoded = decodeSubmissionCodeBase64(codeB64, submission.compiler_id, defaultExtension)
+    const codeFilename = `${submission.submission_id}.${defaultExtension}`
 
     return {
         code: decoded.code,
         codeExtension: decoded.extension,
-        codeFilename: `${submission.submission_id}.${defaultExtension}`,
+        codeFilename,
+        download: submissionSourceDownloadForCompiler(codeB64, submission.compiler_id, codeFilename),
     }
 }
 
@@ -528,6 +533,7 @@ export async function fetchSubmissionDetail(
         code: source?.code ?? null,
         codeExtension: source?.codeExtension ?? null,
         codeFilename: source?.codeFilename ?? null,
+        codeDownload: source?.download ?? null,
         codeMetrics,
         awards: [],
         debugInformation: null,

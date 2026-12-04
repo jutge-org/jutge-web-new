@@ -15,11 +15,13 @@ import {
 } from '@/lib/data/supervisionSubmissions'
 import { parseProblemKey } from '@/lib/problems'
 import { buildSupervisionSubmissionNavLinks, supervisionSubmissionCodeHref } from '@/lib/supervision'
+import type { SubmissionSourceDownload } from '@/lib/submissionSourceDownload'
 
 type PageData = {
     code: string
     codeExtension: string
     codeFilename: string
+    codeDownload: SubmissionSourceDownload | null
     codeHref: string
     title: string
     submissionId: string
@@ -98,6 +100,7 @@ function SupervisionSubmissionCodePageContent() {
                         code: submissionDetail.code,
                         codeExtension: submissionDetail.codeExtension ?? '',
                         codeFilename: submissionDetail.codeFilename,
+                        codeDownload: submissionDetail.codeDownload,
                         codeHref,
                         title,
                         submissionId: submission_id,
@@ -133,6 +136,7 @@ function SupervisionSubmissionCodePageContent() {
             code={pageData.code}
             codeExtension={pageData.codeExtension}
             codeFilename={pageData.codeFilename}
+            download={pageData.codeDownload ?? undefined}
             codeHref={pageData.codeHref}
             title={`${studentLabel} — ${pageData.title}`}
             submissionId={pageData.submissionId}

@@ -17,6 +17,7 @@ import {
     fetchSubmissionTestcaseAnalysis,
     type SubmissionTestcaseAnalysisData,
 } from '@/lib/data/submissions'
+import type { SubmissionSourceDownload } from '@/lib/submissionSourceDownload'
 
 export default function ProblemSubmissionTestcaseAnalysisPage() {
     return (
@@ -42,6 +43,7 @@ function ProblemSubmissionTestcaseAnalysisPageContent({ isAdministrator }: { isA
               code: string
               codeExtension: string | null
               codeFilename: string
+              download?: SubmissionSourceDownload
           }
         | null
         | undefined
@@ -82,6 +84,7 @@ function ProblemSubmissionTestcaseAnalysisPageContent({ isAdministrator }: { isA
                 code: detail.code,
                 codeExtension: detail.codeExtension,
                 codeFilename: detail.codeFilename,
+                download: detail.codeDownload ?? undefined,
             })
         })()
 
@@ -144,6 +147,7 @@ function ProblemSubmissionTestcaseAnalysisPageContent({ isAdministrator }: { isA
                                 codeExtension={submissionCode.codeExtension}
                                 codeFilename={submissionCode.codeFilename}
                                 codeHref={codeHref}
+                                download={submissionCode.download}
                             />
                         ) : null}
                     </div>

@@ -38,6 +38,7 @@ import { registerCustomMonacoLanguages } from '@/lib/monaco/registerCustomLangua
 import { ensureMonacoThemeRegistered } from '@/lib/monaco/registerThemes'
 import { resolveMonacoEditorTheme, type MonacoThemeSelection } from '@/lib/monaco/themes'
 import type { SubmissionNavLinks } from '@/lib/submissions'
+import { blobFromSubmissionSourceDownload, type SubmissionSourceDownload } from '@/lib/submissionSourceDownload'
 import { cn } from '@/lib/utils'
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
@@ -76,6 +77,7 @@ type SubmissionCodeEditorProps = {
     codeExtension: string | null
     codeFilename: string
     codeHref: string
+    download?: SubmissionSourceDownload
     title: string
     submissionId: string
     verdict: string
@@ -89,6 +91,7 @@ export function SubmissionCodeEditor({
     code,
     codeExtension,
     codeFilename,
+    download,
     title,
     submissionId,
     verdict,
@@ -205,6 +208,11 @@ export function SubmissionCodeEditor({
 
     function downloadCode() {
         try {
+            if (download) {
+                saveAs(blobFromSubmissionSourceDownload(download), download.filename)
+                return
+            }
+
             saveAs(new Blob([code], { type: 'text/plain;charset=utf-8' }), codeFilename)
         } catch {
             toast.error('Failed to download')

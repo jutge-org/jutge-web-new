@@ -8,6 +8,7 @@ import {
     type SubmissionCodeMetricsData,
 } from '@/lib/codeMetrics'
 import { decodeSubmissionCodeBase64 } from '@/lib/makePro2SourceCode'
+import { submissionSourceDownloadForCompiler } from '@/lib/submissionSourceDownload'
 import { isGraphicProblem, parseProblemKey } from '@/lib/problems'
 import {
     buildProblemSubmissionRow,
@@ -364,13 +365,15 @@ export async function fetchSupervisionSubmissionSource(
 
     const defaultExtension = tables.compilers[submission.compiler_id]?.extension ?? 'txt'
     const decoded = decodeSubmissionCodeBase64(codeB64, submission.compiler_id, defaultExtension)
+    const codeFilename = `${
+        isExamSupervision(ctx) ? examSupervisionSubmissionId(tutorSubmission) : submission.submission_id
+    }.${defaultExtension}`
 
     return {
         code: decoded.code,
         codeExtension: decoded.extension,
-        codeFilename: `${
-            isExamSupervision(ctx) ? examSupervisionSubmissionId(tutorSubmission) : submission.submission_id
-        }.${defaultExtension}`,
+        codeFilename,
+        download: submissionSourceDownloadForCompiler(codeB64, submission.compiler_id, codeFilename),
     }
 }
 
@@ -434,6 +437,7 @@ export async function fetchSupervisionSubmissionDetail(
         code: source?.code ?? null,
         codeExtension: source?.codeExtension ?? null,
         codeFilename: source?.codeFilename ?? null,
+        codeDownload: source?.download ?? null,
         codeMetrics,
         awards: [],
         debugInformation: null,
