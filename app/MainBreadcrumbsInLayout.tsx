@@ -219,6 +219,8 @@ function MainNavAdministratorSubItemIcon({ href }: { href: string }) {
             return <AudioLinesIcon aria-hidden />
         case '/administrator/ranking':
             return <TrophyIcon aria-hidden />
+        case '/administrator/jutgeai':
+            return <BotIcon aria-hidden />
         default:
             return null
     }

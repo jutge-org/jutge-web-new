@@ -1,5 +1,5 @@
 import jutge from '@/lib/jutge'
-import type { JutgeApiClient } from '@/lib/jutge_api_client'
+import type { GetInstructorAiUsageInput, JutgeApiClient } from '@/lib/jutge_api_client'
 
 export async function withAdminClient<T>(fn: (client: JutgeApiClient) => Promise<T>): Promise<T> {
     if (!jutge.meta?.token) {
@@ -181,4 +181,25 @@ export async function fetchProblemPopularityBuckets() {
 
 export async function fetchAdminHeatmapCalendar(data: { start: string; end: string }) {
     return withAdminClient((c) => c.admin.stats.getHeatmapCalendarOfSubmissions(data))
+}
+
+export type AdminInstructorAiUsageQuery = {
+    from?: string
+    to?: string
+    user_id?: string
+    include_entries?: boolean
+}
+
+function buildAdminInstructorAiUsageInput(data: AdminInstructorAiUsageQuery): GetInstructorAiUsageInput {
+    const input: Partial<GetInstructorAiUsageInput> & Pick<GetInstructorAiUsageInput, 'include_entries'> = {
+        include_entries: data.include_entries ?? false,
+    }
+    if (data.from) input.from = data.from
+    if (data.to) input.to = data.to
+    if (data.user_id) input.user_id = data.user_id
+    return input as GetInstructorAiUsageInput
+}
+
+export async function fetchAdminInstructorAiUsage(data: AdminInstructorAiUsageQuery = {}) {
+    return withAdminClient((c) => c.admin.jutgeai.getInstructorAiUsage(buildAdminInstructorAiUsageInput(data)))
 }

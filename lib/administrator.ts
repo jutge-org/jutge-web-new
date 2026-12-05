@@ -1,5 +1,14 @@
 export type AdministratorTab =
-    'dashboard' | 'queue' | 'exams' | 'users' | 'instructors' | 'courses' | 'statistics' | 'heatmaps' | 'ranking'
+    | 'dashboard'
+    | 'queue'
+    | 'exams'
+    | 'users'
+    | 'instructors'
+    | 'courses'
+    | 'statistics'
+    | 'heatmaps'
+    | 'ranking'
+    | 'jutgeai'
 
 export type AdministratorNavItem = {
     tab: AdministratorTab
@@ -17,6 +26,7 @@ export const administratorNavItems: AdministratorNavItem[] = [
     { tab: 'statistics', label: 'Statistics', href: '/administrator/statistics' },
     { tab: 'heatmaps', label: 'Heatmaps', href: '/administrator/heatmaps' },
     { tab: 'ranking', label: 'Ranking', href: '/administrator/ranking' },
+    { tab: 'jutgeai', label: 'JutgeAI', href: '/administrator/jutgeai' },
 ]
 
 export function administratorTabFromPathname(pathname: string): AdministratorTab {
@@ -74,6 +84,11 @@ export const administratorIndexItems = [
         href: '/administrator/ranking',
         label: 'Ranking',
         description: 'Top users by problems solved',
+    },
+    {
+        href: '/administrator/jutgeai',
+        label: 'JutgeAI',
+        description: 'Instructor LLM usage and estimated costs',
     },
 ] as const
 

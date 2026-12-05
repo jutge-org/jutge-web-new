@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-03T11:28:37.292Z
+ * This file has been automatically generated at 2026-12-05T12:55:27.294Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -1243,6 +1243,78 @@ export type InstructorEntry = {
 }
 
 export type InstructorEntries = InstructorEntry[]
+
+export type LlmUsageAuditEntry = {
+    id: string
+    created_at: Iso8601Date
+    model: string
+    label: string
+    duration: number
+    input_tokens: number
+    output_tokens: number
+    finish_reason: string
+}
+
+export type InstructorAiUsageByModel = {
+    model: string
+    requests: number
+    input_tokens: number
+    output_tokens: number
+    estimated_text_cost_usd: number | null
+}
+
+export type InstructorAiUsageByLabel = {
+    label: string
+    requests: number
+    input_tokens: number
+    output_tokens: number
+    estimated_text_cost_usd: number | null
+}
+
+export type InstructorAiUsageRow = {
+    user_id: string
+    username: string
+    name: string
+    email: string
+    requests: number
+    input_tokens: number
+    output_tokens: number
+    image_requests: number // Requests with finish_reason `image` (output_tokens counts images generated).
+    estimated_text_cost_usd: number // Sum of text-model costs from OpenRouter prices at report time.
+    first_request_at: Iso8601Date | null
+    last_request_at: Iso8601Date | null
+    by_model: InstructorAiUsageByModel[]
+    by_label: InstructorAiUsageByLabel[]
+    entries: LlmUsageAuditEntry[] // Full audit log lines, newest first. Only present when include_entries is true.
+}
+
+export type InstructorAiUsageTotals = {
+    instructor_count: number // All instructors on the platform (or the single user when user_id is set).
+    instructors_with_usage: number // Instructors with at least one audit row in this report.
+    requests: number
+    input_tokens: number
+    output_tokens: number
+    image_requests: number
+    estimated_text_cost_usd: number
+}
+
+export type InstructorAiUsageReport = {
+    generated_at: string // ISO timestamp when this report was built.
+    from: string | null
+    to: string | null
+    prices_fetched_at: string // When OpenRouter text model prices were fetched for cost estimates.
+    models_without_pricing: string[] // Known text models for which OpenRouter returned no pricing (cost estimates exclude these).
+    models_in_usage_without_pricing: string[] // Models that appear in the audit log but have no text token pricing in this report.
+    instructors: InstructorAiUsageRow[]
+    totals: InstructorAiUsageTotals
+}
+
+export type GetInstructorAiUsageInput = {
+    from: string // Inclusive ISO date/time lower bound on created_at.
+    to: string // Exclusive ISO date/time upper bound on created_at.
+    user_id: string // Return only this instructor (must have instructor flag).
+    include_entries: boolean // Include per-request audit rows under each instructor (can be large).
+}
 
 export type AdminCourseInstructor = {
     username: string | null
@@ -5968,6 +6040,7 @@ class Module_admin {
     private readonly root: JutgeApiClient
 
     readonly instructors: Module_admin_instructors
+    readonly jutgeai: Module_admin_jutgeai
     readonly courses: Module_admin_courses
     readonly users: Module_admin_users
     readonly dashboard: Module_admin_dashboard
@@ -5979,6 +6052,7 @@ class Module_admin {
     constructor(root: JutgeApiClient) {
         this.root = root
         this.instructors = new Module_admin_instructors(root)
+        this.jutgeai = new Module_admin_jutgeai(root)
         this.courses = new Module_admin_courses(root)
         this.users = new Module_admin_users(root)
         this.dashboard = new Module_admin_dashboard(root)
@@ -6031,6 +6105,32 @@ class Module_admin_instructors {
      */
     async remove(email: string): Promise<void> {
         const [output, ofiles] = await this.root.execute("admin.instructors.remove", email)
+        return output
+    }
+}
+
+/**
+ *
+ * No description yet
+ *
+ */
+class Module_admin_jutgeai {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * Audit AI usage per instructor.
+     *
+     * Returns an usage report for instructors with at least one JutgeAI audit row in the selected period (or ever, if no dates). Includes identity, totals, estimated text cost (OpenRouter prices), breakdowns by model and label, and optional raw audit entries. Sorted by estimated cost, then output tokens.
+     *
+     * 🗂️ Domains: jutge
+     * 🔐 Authentication: admin
+     */
+    async getInstructorAiUsage(data: GetInstructorAiUsageInput): Promise<InstructorAiUsageReport> {
+        const [output, ofiles] = await this.root.execute("admin.jutgeai.getInstructorAiUsage", data)
         return output
     }
 }
