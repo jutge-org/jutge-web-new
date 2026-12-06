@@ -86,7 +86,11 @@ export function AboutInfoCard({
 }: AboutInfoCardProps) {
     const tags = aboutInfoCardTags(badge)
     const heading = href ? (
-        <ExternalLink href={href} className="group/title inline-flex items-start gap-1.5">
+        <ExternalLink
+            href={href}
+            icon={!externalLinkIcon}
+            className="group/title inline-flex items-start gap-1.5"
+        >
             <span
                 className={cn(
                     referenceLinkClassName,

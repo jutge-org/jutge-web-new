@@ -184,7 +184,7 @@ export type PublicationItem = {
 
 export const publications: PublicationItem[] = [
     {
-        html: `Francesc Madrid, Xavier Casas, Miquel Torner, Jordi Petit, and Jordi Cortadella. An Online Learning Platform for Digital Circuits. In <cite>41st Conference on Design of Circuits and Integrated Systems (DCIS 2026)</cite>, 2026.`,
+        html: `Francesc Madrid, Xavier Casas, Miquel Torner, Jordi Petit, and Jordi Cortadella. <a href="https://doi.org/10.1109/DCIS71832.2026.11813444">An Online Learning Platform for Digital Circuits</a>. In <cite>2026 41st Conference on Design of Circuits and Integrated Systems (DCIS)</cite>, pages 1–5, 2026.`,
     },
     {
         html: `J. Petit, S. Roura, J. Carmona, J. Cortadella, A. Duch, O. Gimenez, A. Mani, J. Mas, E. Rodriguez-Carbonella, A. Rubio, J. de San Pedro, and D. Venkataramani. <a href="http://ieeexplore.ieee.org/document/7968379">Jutge.org: Characteristics and experiences</a>. IEEE Transactions on Learning Technologies, PP(99), 2017.`,
