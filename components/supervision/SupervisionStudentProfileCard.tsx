@@ -1,8 +1,11 @@
 'use client'
 
-import { BookOpenIcon, EyeIcon, MailIcon } from 'lucide-react'
+import { BookOpenIcon, ClipboardIcon, EyeIcon, MailIcon } from 'lucide-react'
+import { toast } from 'sonner'
 
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { PublicProfile } from '@/lib/jutge_api_client'
 import type { SupervisionCourseOption } from '@/lib/supervision'
 import { cn } from '@/lib/utils'
@@ -27,6 +30,13 @@ function useSupervisionHeaderClassName() {
 export function SupervisionStudentProfileCard({ profile, course }: SupervisionStudentProfileCardProps) {
     const className = useSupervisionHeaderClassName()
 
+    function copyEmail() {
+        void navigator.clipboard.writeText(profile.email).then(
+            () => toast.success('Copied to clipboard'),
+            () => toast.error('Could not copy to clipboard'),
+        )
+    }
+
     return (
         <div className={className}>
             <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -36,8 +46,25 @@ export function SupervisionStudentProfileCard({ profile, course }: SupervisionSt
                 </h1>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-0.5 text-right text-sm text-muted-foreground">
-                <p className="my-0 flex items-center justify-end gap-2">
+                <p className="my-0 flex items-center justify-end gap-1">
                     <MailIcon className="size-3 shrink-0" aria-hidden />
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    className="size-5 shrink-0 p-0 text-muted-foreground"
+                                    aria-label="Copy email to clipboard"
+                                    onClick={copyEmail}
+                                >
+                                    <ClipboardIcon className="size-3" aria-hidden />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top">Copy to clipboard</TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                     <span className="min-w-0 break-all">{profile.email}</span>
                 </p>
                 <p className="my-0 flex items-center justify-end gap-2">
