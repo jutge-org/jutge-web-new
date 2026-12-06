@@ -4,6 +4,7 @@ import { HelpCircleIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { ExternalLink } from '@/components/ExternalLink'
+import SmoothButton from '@/components/smoothui/smooth-button'
 import { Button } from '@/components/ui/button'
 import {
     Dialog,
@@ -78,21 +79,20 @@ export function PyWebHelpDialog() {
                                 sample from the sample programs menu.
                             </li>
                             <li>
-                                When the program calls <strong className="font-medium text-foreground">input()</strong>,
-                                a dialog asks for the next line.
+                                When the program calls <strong className="font-medium text-foreground">input()</strong> or <strong className="font-medium text-foreground">yogi</strong> functions,
+                                type in the terminal and press Enter.
+                            </li>
+                            <li>Press <kbd className="bg-white text-black rounded-sm px-1.5 py-0.5 mx-1">Ctrl+D</kbd> to end the input.
                             </li>
                         </ul>
                     </HelpSection>
                 </div>
                 <DialogFooter className="mx-0 mb-0 shrink-0 flex-col gap-2 px-6 py-6 sm:flex-col">
-                    <Button variant="outline" className="w-full" asChild>
-                        <ExternalLink href={SKULPT_GITHUB_URL}>Open Skulpt on GitHub</ExternalLink>
-                    </Button>
                     <DialogClose asChild>
-                        <Button type="button" className="w-full">
+                        <SmoothButton type="button" color="blue" variant="candy" size="xs" className="w-full">
                             <XIcon className="size-4" />
                             Close
-                        </Button>
+                        </SmoothButton>
                     </DialogClose>
                 </DialogFooter>
             </DialogContent>

@@ -4,7 +4,6 @@ import {
     ClipboardIcon,
     EraserIcon,
     FolderCodeIcon,
-    SquareIcon,
     PencilIcon,
     PlayIcon,
     RotateCcwIcon,
@@ -12,17 +11,18 @@ import {
 import { useTheme } from 'next-themes'
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
+import { FitAddon } from '@xterm/addon-fit'
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type RefObject } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Spinner } from '@/components/ui/spinner'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PyWebHelpDialog } from '@/components/interpreters/PyWebHelpDialog'
+import { useXTerm } from '@/components/instructor/XTerm'
 import { pyWebDemos } from '@/lib/pyweb/demos'
 import {
     PyWebStdinEof,
@@ -43,20 +43,20 @@ const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
 
 const CANVAS_ID = 'pyweb-canvas'
 
-type BlockTone = 'banner' | 'stdout' | 'input' | 'stderr' | 'eof'
+const ANSI_RESET = '\x1b[0m'
+const ANSI_STDOUT = '\x1b[38;2;22;163;74m'
+const ANSI_STDOUT_DARK = '\x1b[38;2;74;222;128m'
+const ANSI_STDERR = '\x1b[38;2;220;38;38m'
+const ANSI_INPUT = '\x1b[38;2;37;99;235m'
+const ANSI_INPUT_DARK = '\x1b[38;2;96;165;250m'
+const ANSI_DIM = '\x1b[2m'
 
-type Block = {
-    id: number
-    tone: BlockTone
-    text: string
-}
+const YOGI_IMPORT = /\bimport\s+yogi\b/
 
-const toneClass: Record<BlockTone, string> = {
-    banner: 'text-muted-foreground',
-    stdout: 'text-green-600 dark:text-green-400',
-    input: 'text-blue-600 dark:text-blue-400',
-    stderr: 'text-destructive',
-    eof: 'rounded-sm bg-foreground px-1.5 text-background',
+type OutputTone = 'stdout' | 'stderr' | 'eof' | 'dim'
+
+function codeImportsYogi(source: string): boolean {
+    return YOGI_IMPORT.test(source)
 }
 
 type ToolbarIconButtonProps = ComponentProps<typeof Button> & {
@@ -87,36 +87,75 @@ export function PyWebView() {
     const { resolvedTheme } = useTheme()
     const [mounted, setMounted] = useState(false)
     const [code, setCode] = useState(initialCode)
-    const [blocks, setBlocks] = useState<Block[]>([])
     const [runtimeStatus, setRuntimeStatus] = useState<'loading' | 'ready' | 'error'>('loading')
     const [runtimeError, setRuntimeError] = useState<string | null>(null)
     const [attempt, setAttempt] = useState(0)
     const [running, setRunning] = useState(false)
-    const [inputValue, setInputValue] = useState('')
 
     const appliedCodeParam = useRef(codeParam)
-    const nextBlockId = useRef(1)
     const runningRef = useRef(false)
     const mountedRef = useRef(true)
-    const logRef = useRef<HTMLDivElement>(null)
-    const inputRef = useRef<HTMLInputElement>(null)
     const stdinQueue = useRef<string[]>([])
     const stdinEofPending = useRef(false)
     const stdinWaiters = useRef<Array<{ resolve: (line: string) => void; reject: (error: unknown) => void }>>([])
-    const appendRef = useRef<(tone: BlockTone, text: string) => void>(() => { })
+    const stdinLineBuffer = useRef('')
+    const terminalInstanceRef = useRef<import('@xterm/xterm').Terminal | null>(null)
+    const writeOutputRef = useRef<(tone: OutputTone, text: string) => void>(() => {})
+    const darkThemeRef = useRef(false)
+
+    const terminalOptions = useMemo(
+        () =>
+            ({
+                disableStdin: true,
+                cursorBlink: true,
+                cursorStyle: 'block',
+                convertEol: true,
+                fontSize: 14,
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                scrollback: 8000,
+            }) as const,
+        [],
+    )
+
+    const { instance: terminal, ref: terminalContainerRef } = useXTerm({ options: terminalOptions })
 
     const editorTheme = mounted && resolvedTheme === 'dark' ? 'vs-dark' : 'vs'
+    darkThemeRef.current = mounted && resolvedTheme === 'dark'
 
-    appendRef.current = (tone, text) => {
-        if (!mountedRef.current || !text) return
-        setBlocks((prev) => {
-            const last = prev[prev.length - 1]
-            if (last && last.tone === tone && tone === 'stdout') {
-                return [...prev.slice(0, -1), { ...last, text: last.text + text }]
-            }
-            const id = nextBlockId.current++
-            return [...prev, { id, tone, text }]
-        })
+    useEffect(() => {
+        terminalInstanceRef.current = terminal
+    }, [terminal])
+
+    useEffect(() => {
+        if (!terminal || !mounted) return
+        const dark = resolvedTheme === 'dark'
+        darkThemeRef.current = dark
+        terminal.options.theme = {
+            background: dark ? 'oklch(0.205 0 0)' : 'oklch(1 0 0)',
+            foreground: dark ? 'oklch(0.985 0 0)' : 'oklch(0.145 0 0)',
+            cursor: dark ? 'oklch(0.985 0 0)' : 'oklch(0.145 0 0)',
+            selectionBackground: dark ? 'oklch(0.4 0 0)' : 'oklch(0.85 0 0)',
+        }
+    }, [terminal, mounted, resolvedTheme])
+
+    writeOutputRef.current = (tone, text) => {
+        const term = terminalInstanceRef.current
+        if (!mountedRef.current || !text || !term) return
+        const dark = resolvedTheme === 'dark'
+        let prefix = ''
+        if (tone === 'stdout') prefix = dark ? ANSI_STDOUT_DARK : ANSI_STDOUT
+        else if (tone === 'stderr') prefix = ANSI_STDERR
+        else if (tone === 'eof' || tone === 'dim') prefix = ANSI_DIM
+        const suffix = ANSI_RESET
+        term.write(`${prefix}${text}${suffix}`)
+    }
+
+    function syncStdinAcceptance() {
+        const term = terminalInstanceRef.current
+        if (!term) return
+        const waiting = stdinWaiters.current.length > 0
+        term.options.disableStdin = !waiting
+        if (waiting) term.focus()
     }
 
     useEffect(() => {
@@ -132,11 +171,6 @@ export function PyWebView() {
         appliedCodeParam.current = codeParam
         setCode(initialCode)
     }, [codeParam, initialCode])
-
-    useEffect(() => {
-        const log = logRef.current
-        if (log) log.scrollTop = log.scrollHeight
-    }, [blocks])
 
     useEffect(() => {
         let cancelled = false
@@ -157,15 +191,77 @@ export function PyWebView() {
         }
     }, [attempt])
 
+    useEffect(() => {
+        if (!terminal) return
+
+        const fitAddon = new FitAddon()
+        terminal.loadAddon(fitAddon)
+
+        const fit = () => {
+            try {
+                fitAddon.fit()
+            } catch {
+                // Panel may have zero size while hidden.
+            }
+        }
+
+        fit()
+        const parent = terminalContainerRef.current?.parentElement ?? null
+        const resizeObserver = parent ? new ResizeObserver(() => fit()) : null
+        if (parent) resizeObserver?.observe(parent)
+        window.addEventListener('resize', fit)
+
+        const echoInputChar = (char: string) => {
+            const blue = darkThemeRef.current ? ANSI_INPUT_DARK : ANSI_INPUT
+            terminal.write(`${blue}${char}${ANSI_RESET}`)
+        }
+
+        const onData = (data: string) => {
+            if (terminal.options.disableStdin) return
+            for (const char of data) {
+                if (char === '\r' || (char === '\n' && stdinLineBuffer.current.length > 0)) {
+                    const line = stdinLineBuffer.current
+                    stdinLineBuffer.current = ''
+                    terminal.write('\r\n')
+                    deliverStdinLine(line)
+                    syncStdinAcceptance()
+                } else if (char === '\x04') {
+                    stdinLineBuffer.current = ''
+                    terminal.write('^D\r\n')
+                    deliverStdinEof()
+                    syncStdinAcceptance()
+                } else if (char === '\x7f' || char === '\b') {
+                    if (stdinLineBuffer.current.length > 0) {
+                        stdinLineBuffer.current = stdinLineBuffer.current.slice(0, -1)
+                        terminal.write('\b \b')
+                    }
+                } else if (char === '\t' || char >= ' ') {
+                    stdinLineBuffer.current += char
+                    echoInputChar(char)
+                }
+            }
+        }
+
+        const dataDisposable = terminal.onData(onData)
+
+        return () => {
+            dataDisposable.dispose()
+            resizeObserver?.disconnect()
+            window.removeEventListener('resize', fit)
+        }
+    }, [terminal, terminalContainerRef])
+
     function clearCanvas() {
         const canvas = document.getElementById(CANVAS_ID)
         if (canvas) canvas.innerHTML = ''
     }
 
     function clearOutput() {
-        setBlocks([])
         stdinQueue.current = []
         stdinEofPending.current = false
+        stdinLineBuffer.current = ''
+        terminalInstanceRef.current?.clear()
+        syncStdinAcceptance()
         clearCanvas()
     }
 
@@ -181,7 +277,6 @@ export function PyWebView() {
     }
 
     function deliverStdinLine(line: string) {
-        appendRef.current('input', `${line}\n`)
         const waiter = stdinWaiters.current.shift()
         if (waiter) {
             waiter.resolve(line)
@@ -191,7 +286,7 @@ export function PyWebView() {
     }
 
     function deliverStdinEof() {
-        appendRef.current('eof', '⟨End of file⟩\n')
+        writeOutputRef.current('eof', '⟨End of file⟩\n')
         const waiter = stdinWaiters.current.shift()
         if (waiter) {
             waiter.reject(new PyWebStdinEof())
@@ -209,23 +304,12 @@ export function PyWebView() {
         }
         return new Promise((resolve, reject) => {
             stdinWaiters.current.push({ resolve, reject })
+            syncStdinAcceptance()
         })
     }
 
-    function submitTerminalInput() {
-        deliverStdinLine(inputValue)
-        setInputValue('')
-        inputRef.current?.focus()
-    }
-
-    function submitTerminalEof() {
-        deliverStdinEof()
-        setInputValue('')
-        inputRef.current?.focus()
-    }
-
     function askInput(prompt: string): Promise<string> {
-        appendRef.current('stdout', prompt)
+        writeOutputRef.current('stdout', prompt)
         return takeStdinLine()
     }
 
@@ -236,17 +320,26 @@ export function PyWebView() {
         stdinQueue.current = []
         stdinEofPending.current = false
         stdinWaiters.current = []
+        stdinLineBuffer.current = ''
+        syncStdinAcceptance()
         try {
+            writeOutputRef.current('dim', '⟨Running program⟩\n')
+            if (codeImportsYogi(code)) {
+                writeOutputRef.current('dim', '⟨Press Ctrl+D to end input⟩\n')
+            }
             await runProgram(code, {
                 canvasId: CANVAS_ID,
-                output: (text) => appendRef.current('stdout', text),
+                output: (text) => writeOutputRef.current('stdout', text),
                 input: askInput,
             })
-            appendRef.current('eof', '⟨End of program⟩\n')
+            writeOutputRef.current('eof', '⟨End of program⟩\n')
         } catch (error) {
-            appendRef.current('stderr', `${error instanceof Error ? error.message : String(error)}\n`)
+            writeOutputRef.current('stderr', `${error instanceof Error ? error.message : String(error)}\n`)
         } finally {
             runningRef.current = false
+            stdinWaiters.current = []
+            stdinLineBuffer.current = ''
+            syncStdinAcceptance()
             if (mountedRef.current) setRunning(false)
         }
     }
@@ -367,27 +460,11 @@ export function PyWebView() {
                 <ResizableHandle withHandle />
                 <ResizablePanel defaultSize={50} minSize={20} className="flex min-h-0 flex-col">
                     {hideTurtle ? (
-                        <OutputPane
-                            logRef={logRef}
-                            blocks={blocks}
-                            inputRef={inputRef}
-                            inputValue={inputValue}
-                            onInputChange={setInputValue}
-                            onInputSubmit={submitTerminalInput}
-                            onInputEof={submitTerminalEof}
-                        />
+                        <OutputPane terminalRef={terminalContainerRef} />
                     ) : (
                         <ResizablePanelGroup orientation="vertical" className="h-full">
                             <ResizablePanel defaultSize={45} minSize={15} className="flex min-h-0 flex-col">
-                                <OutputPane
-                                    logRef={logRef}
-                                    blocks={blocks}
-                                    inputRef={inputRef}
-                                    inputValue={inputValue}
-                                    onInputChange={setInputValue}
-                                    onInputSubmit={submitTerminalInput}
-                                    onInputEof={submitTerminalEof}
-                                />
+                                <OutputPane terminalRef={terminalContainerRef} />
                             </ResizablePanel>
                             <ResizableHandle withHandle />
                             <ResizablePanel defaultSize={55} minSize={15} className="flex min-h-0 flex-col">
@@ -407,93 +484,18 @@ export function PyWebView() {
 }
 
 type OutputPaneProps = {
-    logRef: RefObject<HTMLDivElement | null>
-    blocks: Block[]
-    inputRef: RefObject<HTMLInputElement | null>
-    inputValue: string
-    onInputChange: (value: string) => void
-    onInputSubmit: () => void
-    onInputEof: () => void
+    terminalRef: RefObject<HTMLDivElement | null>
 }
 
-function OutputPane({ logRef, blocks, inputRef, inputValue, onInputChange, onInputSubmit, onInputEof }: OutputPaneProps) {
+function OutputPane({ terminalRef }: OutputPaneProps) {
     return (
-        <div className="flex min-h-0 flex-1 flex-col">
-            <ConsolePane logRef={logRef} blocks={blocks} />
-            <div className="flex shrink-0 items-center gap-2 border-t border-border px-3 py-2">
-                <Input
-                    ref={inputRef}
-                    id="pyweb-input"
-                    value={inputValue}
-                    aria-label="Program input"
-                    placeholder="Type input here and press Enter"
-                    className="font-mono text-sm"
-                    onChange={(event) => onInputChange(event.target.value)}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Enter') {
-                            event.preventDefault()
-                            onInputSubmit()
-                        }
-                    }}
-                />
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="icon"
-                                className="shrink-0"
-                                aria-label="Submit input"
-                                onClick={onInputSubmit}
-                            >
-                                <span aria-hidden>⏎</span>
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="max-w-xs flex-col items-start gap-1 text-left">
-                            <p className="font-medium">Enter</p>
-                            <p className="text-background/80">
-                                Sends the current line to the running program, the same as pressing Enter in the input
-                                field.
-                            </p>
-                        </TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="icon"
-                                className="shrink-0"
-                                aria-label="End of input (EOF)"
-                                onClick={onInputEof}
-                            >
-                                <SquareIcon aria-hidden />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="max-w-xs flex-col items-start gap-1 text-left">
-                            <p className="font-medium">End of file (EOF)</p>
-                            <p className="text-background/80">
-                                Tells the program there is no more input.
-                            </p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
-            </div>
-        </div>
-    )
-}
-
-function ConsolePane({ logRef, blocks }: { logRef: RefObject<HTMLDivElement | null>; blocks: Block[] }) {
-    return (
-        <div ref={logRef} role="log" aria-label="Program output" className="min-h-0 flex-1 overflow-auto">
-            <pre id="pyweb-console" className="px-4 py-3 font-mono text-sm leading-6 whitespace-pre-wrap break-words">
-                {blocks.map((block) => (
-                    <span key={block.id} className={toneClass[block.tone]}>
-                        {block.text}
-                    </span>
-                ))}
-            </pre>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden border-border">
+            <div
+                ref={terminalRef}
+                className="h-full min-h-0 w-full px-2 py-2"
+                role="log"
+                aria-label="Program output and input. Press Ctrl+D for end of file."
+            />
         </div>
     )
 }
