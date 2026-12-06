@@ -7,6 +7,8 @@ import { filesize } from 'filesize'
 import { CheckIcon, CloudUploadIcon, SendIcon, TrashIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
+import { PageSpinner } from '@/components/ClientGates'
+import { fetchSubmissionCompilers } from '@/lib/data/problemDetail'
 import { submitSolutionAction } from '@/lib/data/submissionsActions'
 import { ProblemIdLabel } from '@/components/problems/ProblemIdLabel'
 import SmoothButton from '@/components/smoothui/smooth-button'
@@ -45,10 +47,30 @@ export function SubmissionDialog({
     const [annotation, setAnnotation] = useState('')
     const [compilerId, setCompilerId] = useState('')
     const [errorMessage, setErrorMessage] = useState<string | null>(null)
+    const [submissionCompilers, setSubmissionCompilers] = useState<Compiler[] | null>(null)
     const [pending, startTransition] = useTransition()
+
+    useEffect(() => {
+        if (!open) {
+            setSubmissionCompilers(null)
+            return
+        }
+
+        let cancelled = false
+        void fetchSubmissionCompilers(problemId).then((loaded) => {
+            if (!cancelled) setSubmissionCompilers(loaded)
+        })
+
+        return () => {
+            cancelled = true
+        }
+    }, [open, problemId])
+
+    const compilersLoading = open && submissionCompilers === null
+    const compilerList = submissionCompilers ?? (compilersLoading ? [] : compilers)
     const activeCompilers = useMemo(
-        () => compilers.filter((compiler) => !getCompilerStatus(compiler).defunct),
-        [compilers],
+        () => compilerList.filter((compiler) => !getCompilerStatus(compiler).defunct),
+        [compilerList],
     )
     const compilerIds = useMemo(() => activeCompilers.map((compiler) => compiler.compiler_id), [activeCompilers])
     const selectedCompiler = useMemo(
@@ -168,21 +190,24 @@ export function SubmissionDialog({
 
                     <div className="grid min-w-0 gap-1.5">
                         <Label htmlFor="submission-compiler">Compiler</Label>
-                        <Select
-                            value={compilerId}
-                            onValueChange={setCompilerId}
-                        >
-                            <SelectTrigger id="submission-compiler" className="w-full min-w-0">
-                                <SelectValue placeholder="Select a compiler" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {activeCompilers.map((compiler) => (
-                                    <SelectItem key={compiler.compiler_id} value={compiler.compiler_id}>
-                                        {compiler.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        {compilersLoading ? (
+                            <div className="flex h-9 items-center justify-center rounded-md border border-input">
+                                <PageSpinner />
+                            </div>
+                        ) : (
+                            <Select value={compilerId} onValueChange={setCompilerId} disabled={activeCompilers.length === 0}>
+                                <SelectTrigger id="submission-compiler" className="w-full min-w-0">
+                                    <SelectValue placeholder="Select a compiler" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {activeCompilers.map((compiler) => (
+                                        <SelectItem key={compiler.compiler_id} value={compiler.compiler_id}>
+                                            {compiler.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
                     </div>
 
                     <div className="grid min-w-0 gap-1.5">

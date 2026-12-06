@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-05T12:55:27.294Z
+ * This file has been automatically generated at 2026-12-06T17:17:12.019Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -307,6 +307,10 @@ export type AbstractProblemSuppl = {
 }
 
 export type AbstractProblemSuppls = Record<string, AbstractProblemSuppl>
+
+export type AvailableCompilers = {
+    compiler_ids: string[]
+}
 
 export type ProblemSuppl = {
     compilers_with_ac: string[]
@@ -2463,6 +2467,19 @@ class Module_problems {
      */
     async getAbstractProblemSuppl(problem_nm: string): Promise<AbstractProblemSuppl> {
         const [output, ofiles] = await this.root.execute("problems.getAbstractProblemSuppl", problem_nm)
+        return output
+    }
+
+    /**
+     * Get available compilers for an abstract problem.
+     *
+     * Returns compiler ids usable for the problem.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getAvailableCompilers(problem_nm: string): Promise<AvailableCompilers> {
+        const [output, ofiles] = await this.root.execute("problems.getAvailableCompilers", problem_nm)
         return output
     }
 

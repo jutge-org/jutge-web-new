@@ -70,7 +70,7 @@ export function useSupervisionProblemShell({
             setDetail(data)
 
             if (!includeAssets) {
-                void fetchProblemEnrichment(problemId, data.problem.abstract_problem.compilers).then((enrichment) => {
+                void fetchProblemEnrichment(problemId).then((enrichment) => {
                     if (cancelled || !enrichment) return
                     setDetail((current) => (current ? { ...current, ...enrichment } : current))
                 })

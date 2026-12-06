@@ -9,14 +9,6 @@ import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
@@ -47,8 +39,8 @@ type Block = {
 
 const toneClass: Record<BlockTone, string> = {
     banner: 'text-muted-foreground',
-    stdout: 'text-foreground',
-    input: 'text-primary',
+    stdout: 'text-green-600 dark:text-green-400',
+    input: 'text-blue-600 dark:text-blue-400',
     stderr: 'text-destructive',
 }
 
@@ -85,8 +77,6 @@ export function PyWebView() {
     const [runtimeError, setRuntimeError] = useState<string | null>(null)
     const [attempt, setAttempt] = useState(0)
     const [running, setRunning] = useState(false)
-    const [inputOpen, setInputOpen] = useState(false)
-    const [inputPrompt, setInputPrompt] = useState('')
     const [inputValue, setInputValue] = useState('')
 
     const appliedCodeParam = useRef(codeParam)
@@ -95,7 +85,8 @@ export function PyWebView() {
     const mountedRef = useRef(true)
     const logRef = useRef<HTMLDivElement>(null)
     const inputRef = useRef<HTMLInputElement>(null)
-    const inputResolver = useRef<((value: string) => void) | null>(null)
+    const stdinQueue = useRef<string[]>([])
+    const stdinWaiters = useRef<Array<(value: string) => void>>([])
     const appendRef = useRef<(tone: BlockTone, text: string) => void>(() => {})
 
     const editorTheme = mounted && resolvedTheme === 'dark' ? 'vs-dark' : 'vs'
@@ -157,6 +148,7 @@ export function PyWebView() {
 
     function clearOutput() {
         setBlocks([])
+        stdinQueue.current = []
         clearCanvas()
     }
 
@@ -171,26 +163,33 @@ export function PyWebView() {
         clearOutput()
     }
 
-    function settleInput(value: string) {
-        const resolve = inputResolver.current
-        if (!resolve) return
-        inputResolver.current = null
-        setInputOpen(false)
+    function deliverStdinLine(line: string) {
+        appendRef.current('input', `${line}\n`)
+        const waiter = stdinWaiters.current.shift()
+        if (waiter) {
+            waiter(line)
+            return
+        }
+        stdinQueue.current.push(line)
+    }
+
+    function takeStdinLine(): Promise<string> {
+        const queued = stdinQueue.current.shift()
+        if (queued !== undefined) return Promise.resolve(queued)
+        return new Promise((resolve) => {
+            stdinWaiters.current.push(resolve)
+        })
+    }
+
+    function submitTerminalInput() {
+        deliverStdinLine(inputValue)
         setInputValue('')
-        resolve(value)
+        inputRef.current?.focus()
     }
 
     function askInput(prompt: string): Promise<string> {
         appendRef.current('stdout', prompt)
-        setInputPrompt(prompt)
-        setInputValue('')
-        setInputOpen(true)
-        return new Promise((resolve) => {
-            inputResolver.current = (value) => {
-                appendRef.current('input', `${value}\n`)
-                resolve(value)
-            }
-        })
+        return takeStdinLine()
     }
 
     async function run() {
@@ -328,11 +327,25 @@ export function PyWebView() {
                 <ResizableHandle withHandle />
                 <ResizablePanel defaultSize={50} minSize={20} className="flex min-h-0 flex-col">
                     {hideTurtle ? (
-                        <ConsolePane logRef={logRef} blocks={blocks} />
+                        <OutputPane
+                            logRef={logRef}
+                            blocks={blocks}
+                            inputRef={inputRef}
+                            inputValue={inputValue}
+                            onInputChange={setInputValue}
+                            onInputSubmit={submitTerminalInput}
+                        />
                     ) : (
                         <ResizablePanelGroup orientation="vertical" className="h-full">
                             <ResizablePanel defaultSize={45} minSize={15} className="flex min-h-0 flex-col">
-                                <ConsolePane logRef={logRef} blocks={blocks} />
+                                <OutputPane
+                                    logRef={logRef}
+                                    blocks={blocks}
+                                    inputRef={inputRef}
+                                    inputValue={inputValue}
+                                    onInputChange={setInputValue}
+                                    onInputSubmit={submitTerminalInput}
+                                />
                             </ResizablePanel>
                             <ResizableHandle withHandle />
                             <ResizablePanel defaultSize={55} minSize={15} className="flex min-h-0 flex-col">
@@ -347,46 +360,43 @@ export function PyWebView() {
                     )}
                 </ResizablePanel>
             </ResizablePanelGroup>
+        </div>
+    )
+}
 
-            <Dialog
-                open={inputOpen}
-                onOpenChange={(open) => {
-                    if (!open) settleInput('')
-                }}
-            >
-                <DialogContent
-                    onOpenAutoFocus={(event) => {
-                        event.preventDefault()
-                        inputRef.current?.focus()
+type OutputPaneProps = {
+    logRef: RefObject<HTMLDivElement | null>
+    blocks: Block[]
+    inputRef: RefObject<HTMLInputElement | null>
+    inputValue: string
+    onInputChange: (value: string) => void
+    onInputSubmit: () => void
+}
+
+function OutputPane({ logRef, blocks, inputRef, inputValue, onInputChange, onInputSubmit }: OutputPaneProps) {
+    return (
+        <div className="flex min-h-0 flex-1 flex-col">
+            <ConsolePane logRef={logRef} blocks={blocks} />
+            <div className="flex shrink-0 items-center gap-2 border-t border-border px-3 py-2">
+                <Input
+                    ref={inputRef}
+                    id="pyweb-input"
+                    value={inputValue}
+                    aria-label="Program input"
+                    placeholder="Type input here and press Enter"
+                    className="font-mono text-sm"
+                    onChange={(event) => onInputChange(event.target.value)}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                            event.preventDefault()
+                            onInputSubmit()
+                        }
                     }}
-                >
-                    <DialogHeader>
-                        <DialogTitle>Input</DialogTitle>
-                        <DialogDescription>{inputPrompt || 'Enter a value'}</DialogDescription>
-                    </DialogHeader>
-                    <Input
-                        ref={inputRef}
-                        id="pyweb-input"
-                        value={inputValue}
-                        aria-label={inputPrompt || 'Program input'}
-                        onChange={(event) => setInputValue(event.target.value)}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter') {
-                                event.preventDefault()
-                                settleInput(inputValue)
-                            }
-                        }}
-                    />
-                    <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => settleInput('')}>
-                            Cancel
-                        </Button>
-                        <Button type="button" onClick={() => settleInput(inputValue)}>
-                            OK
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                />
+                <Button type="button" variant="outline" size="default" className="h-8 shrink-0" aria-label="Enter" onClick={onInputSubmit}>
+                    Enter <span aria-hidden>⏎</span>
+                </Button>
+            </div>
         </div>
     )
 }

@@ -1,5 +1,5 @@
 import { getCurrentClient, getPreferredLanguageId, getProblemsApiClient, tryGetCurrentUser } from '@/lib/data/auth'
-import { isGraphicProblem, parseProblemCompilerIds, parseProblemKey, splitProblemId } from '@/lib/problems'
+import { isGraphicProblem, parseProblemKey, splitProblemId } from '@/lib/problems'
 import { resolveProblemIdFromAbstract } from '@/lib/problemVariants'
 import {
     type JutgeApiClient,
@@ -160,18 +160,29 @@ function emptyEnrichment(): ProblemDetailEnrichment {
     }
 }
 
+function problemNmFromProblemId(problemId: string): string {
+    const parsed = parseProblemKey(problemId)
+    if (parsed.kind === 'problem_id' || parsed.kind === 'problem_nm') {
+        return parsed.problem_nm
+    }
+    return splitProblemId(problemId).main
+}
+
+export function compilersForIds(allCompilers: Compiler[], compilerIds: string[]): Compiler[] {
+    const filtered =
+        compilerIds.length > 0
+            ? allCompilers.filter((compiler) => compilerIds.includes(compiler.compiler_id))
+            : allCompilers
+    return filtered.sort((a, b) => a.compiler_id.localeCompare(b.compiler_id))
+}
+
 function enrichmentFromSuppl(
     problemSuppl: ProblemSuppl,
     compilers: Compiler[],
     allowedCompilerIds: string[],
 ): ProblemDetailEnrichment {
-    const filteredCompilers =
-        allowedCompilerIds.length > 0
-            ? compilers.filter((compiler) => allowedCompilerIds.includes(compiler.compiler_id))
-            : compilers
-
     return {
-        compilers: filteredCompilers,
+        compilers: compilersForIds(compilers, allowedCompilerIds),
         officialSolutions: Object.entries(problemSuppl.official_solution_checks)
             .filter(([, checked]) => checked)
             .map(([proglang]) => proglang)
@@ -184,19 +195,33 @@ function enrichmentFromSuppl(
     }
 }
 
-export async function fetchProblemEnrichment(
-    problemId: string,
-    compilerIds: string | null,
-): Promise<ProblemDetailEnrichment | null> {
+export async function fetchProblemEnrichment(problemId: string): Promise<ProblemDetailEnrichment | null> {
     try {
         const client = await getProblemsApiClient()
-        const [problemSuppl, allCompilers] = await Promise.all([
+        const problemNm = problemNmFromProblemId(problemId)
+        const [problemSuppl, allCompilers, available] = await Promise.all([
             client.problems.getProblemSuppl(problemId),
             fetchCompilers(),
+            client.problems.getAvailableCompilers(problemNm),
         ])
-        return enrichmentFromSuppl(problemSuppl, allCompilers, parseProblemCompilerIds(compilerIds))
+        return enrichmentFromSuppl(problemSuppl, allCompilers, available.compiler_ids)
     } catch {
         return null
+    }
+}
+
+/** Compilers accepted for new submissions on this problem variant. */
+export async function fetchSubmissionCompilers(problemId: string): Promise<Compiler[]> {
+    try {
+        const client = await getProblemsApiClient()
+        const problemNm = problemNmFromProblemId(problemId)
+        const [available, allCompilers] = await Promise.all([
+            client.problems.getAvailableCompilers(problemNm),
+            fetchCompilers(),
+        ])
+        return compilersForIds(allCompilers, available.compiler_ids)
+    } catch {
+        return []
     }
 }
 
@@ -274,6 +299,7 @@ export async function fetchProblemDetail(
             abstractProblem,
             languages,
             allCompilers,
+            availableCompilerIds,
         ] = await Promise.all([
             client.problems.getProblem(problemId),
             includeAssets ? client.problems.getShortHtmlStatement(problemId) : Promise.resolve(''),
@@ -293,6 +319,9 @@ export async function fetchProblemDetail(
             fetchAbstractProblem(problemNm),
             includeAssets ? fetchLanguages() : Promise.resolve({} as Record<string, Language>),
             includeEnrichment ? fetchCompilers() : Promise.resolve([] as Compiler[]),
+            includeEnrichment
+                ? client.problems.getAvailableCompilers(problemNm).then((result) => result.compiler_ids)
+                : Promise.resolve([] as string[]),
         ])
 
         if (!abstractProblem) {
@@ -309,11 +338,7 @@ export async function fetchProblemDetail(
 
         const enrichment =
             includeEnrichment && problemSuppl
-                ? enrichmentFromSuppl(
-                      problemSuppl,
-                      allCompilers,
-                      parseProblemCompilerIds(problem.abstract_problem.compilers),
-                  )
+                ? enrichmentFromSuppl(problemSuppl, allCompilers, availableCompilerIds)
                 : emptyEnrichment()
 
         return {
