@@ -60,7 +60,7 @@ function ConfiguredApiEndpoints() {
     const statusByUrl = useApiEndpointStatuses(configuredApiBaseUrls)
 
     return (
-        <ul className="space-y-2">
+        <ul className="mt-3 space-y-2">
             {configuredApiEndpoints.map(({ label, url }) => {
                 const status = statusByUrl[url] ?? 'pending'
                 const indicator = apiConnectionStatusIndicator(status)
@@ -236,7 +236,12 @@ export function AboutVersion() {
                         />
                     </>
                 ) : null}
-                <AboutInfoCard icon={ServerIcon} iconAlign="top" title="API endpoints">
+                <AboutInfoCard
+                    icon={ServerIcon}
+                    iconClassName="-scale-x-100"
+                    iconAlign="top"
+                    title="API endpoints"
+                >
                     <ConfiguredApiEndpoints />
                 </AboutInfoCard>
             </TabsPanel>

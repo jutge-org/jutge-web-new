@@ -56,6 +56,7 @@ export function AboutTimelineGroup({ id, label, caption, prominent = false, chil
 
 type AboutInfoCardProps = {
     icon?: LucideIcon
+    iconClassName?: string
     iconAlign?: 'center' | 'top'
     media?: ReactNode
     title: ReactNode
@@ -74,6 +75,7 @@ function aboutInfoCardTags(badge?: string | string[]): string[] {
 
 export function AboutInfoCard({
     icon: Icon,
+    iconClassName,
     iconAlign = 'center',
     media,
     title,
@@ -124,7 +126,7 @@ export function AboutInfoCard({
                         className="flex size-11 shrink-0 items-center justify-center rounded-xl border-l-4 border-l-violet-500 bg-muted/80 text-violet-600 dark:text-violet-400"
                         aria-hidden
                     >
-                        <Icon className="size-5" />
+                        <Icon className={cn('size-5', iconClassName)} />
                     </span>
                 ) : null)}
             <div className="min-w-0 flex-1">
