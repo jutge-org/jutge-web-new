@@ -107,18 +107,20 @@ function VersionFacts({ facts }: { facts: { label: string; value: string; mono?:
     )
 }
 
-function ApiVersionHero({ api }: { api: ApiVersion }) {
+function VersionHero({ label, version, badge }: { label: string; version: string; badge?: string }) {
     return (
         <article className="overflow-hidden rounded-2xl border border-violet-500/25 bg-linear-to-br from-violet-500/10 via-card to-card px-6 py-6 shadow-md">
-            <p className="text-sm font-medium text-muted-foreground">Jutge API</p>
+            <p className="text-sm font-medium text-muted-foreground">{label}</p>
             <p className="mt-1 text-4xl font-bold tracking-tight text-violet-600 tabular-nums dark:text-violet-400">
-                {api.version}
+                {version}
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-                <Badge variant="secondary" className="rounded-sm font-normal">
-                    {api.mode}
-                </Badge>
-            </div>
+            {badge ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                    <Badge variant="secondary" className="rounded-sm font-normal">
+                        {badge}
+                    </Badge>
+                </div>
+            ) : null}
         </article>
     )
 }
@@ -181,21 +183,19 @@ export function AboutVersion() {
             </TabsList>
 
             <TabsPanel value="client" className={cn(smoothSegmentTabsPanelClassName, 'flex flex-col gap-4')}>
-                <AboutInfoCard
-                    icon={BoxIcon}
-                    iconAlign="top"
-                    title={`Jutge Web Client ${webBuildInfo.packageVersion}`}
+                <VersionHero
+                    label="Jutge Web Client"
+                    version={webBuildInfo.packageVersion}
                     badge={siteKindLabel(site.kind)}
-                >
-                    <VersionFacts
-                        facts={[
-                            { label: 'Built at', value: formatTimestamp(webBuildInfo.buildTime) },
-                            { label: 'Node environment', value: nodeEnv },
-                            { label: 'Git branch at build', value: webBuildInfo.gitBranch, mono: true },
-                            { label: 'Head commit at build', value: webBuildInfo.gitHash, mono: true },
-                        ]}
-                    />
-                </AboutInfoCard>
+                />
+                <VersionFacts
+                    facts={[
+                        { label: 'Built at', value: formatTimestamp(webBuildInfo.buildTime) },
+                        { label: 'Node environment', value: nodeEnv },
+                        { label: 'Git branch at build', value: webBuildInfo.gitBranch, mono: true },
+                        { label: 'Head commit at build', value: webBuildInfo.gitHash, mono: true },
+                    ]}
+                />
                 <AboutInfoCard
                     icon={FolderGit2Icon}
                     iconAlign="top"
@@ -215,7 +215,7 @@ export function AboutVersion() {
                 ) : apiVersion === null ? (
                     <p className="text-muted-foreground">Could not load API version. Please try again later.</p>
                 ) : (
-                    <ApiVersionHero api={apiVersion} />
+                    <VersionHero label="Jutge API" version={apiVersion.version} badge={apiVersion.mode} />
                 )}
                 {apiVersion ? (
                     <>
