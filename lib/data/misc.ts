@@ -1,5 +1,13 @@
 import jutge from '@/lib/jutge'
-import { type HomepageStats } from '@/lib/jutge_api_client'
+import { type ApiVersion, type HomepageStats } from '@/lib/jutge_api_client'
+
+export async function fetchApiVersion(): Promise<ApiVersion | null> {
+    try {
+        return await jutge.misc.getApiVersion()
+    } catch {
+        return null
+    }
+}
 
 export async function fetchHomepageStats(): Promise<HomepageStats | null> {
     try {

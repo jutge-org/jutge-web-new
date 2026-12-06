@@ -58,6 +58,7 @@ import {
     FileIcon,
     FilePenIcon,
     FileTextIcon,
+    GitBranchIcon,
     FolderGit2Icon,
     GavelIcon,
     HelpCircleIcon,
@@ -295,6 +296,8 @@ function MainNavAboutSubItemIcon({ href }: { href: string }) {
             return <ShoppingBagIcon aria-hidden />
         case '/about/credits':
             return <UsersIcon aria-hidden />
+        case '/about/version':
+            return <GitBranchIcon aria-hidden />
         default:
             return null
     }

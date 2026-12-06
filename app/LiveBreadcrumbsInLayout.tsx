@@ -51,6 +51,7 @@ import {
     Code2Icon,
     FileCodeIcon,
     FileTextIcon,
+    GitBranchIcon,
     FolderGit2Icon,
     GavelIcon,
     HelpCircleIcon,
@@ -169,6 +170,8 @@ function LiveNavAboutSubItemIcon({ href }: { href: string }) {
             return <ShoppingBagIcon aria-hidden />
         case '/about/credits':
             return <UsersIcon aria-hidden />
+        case '/about/version':
+            return <GitBranchIcon aria-hidden />
         default:
             return null
     }

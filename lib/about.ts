@@ -7,6 +7,7 @@ export type AboutTab =
     | 'gallery'
     | 'publications'
     | 'merchandising'
+    | 'version'
     | 'credits'
 
 export type AboutNavItem = {
@@ -25,6 +26,7 @@ export const aboutNavItems: AboutNavItem[] = [
     { tab: 'gallery', label: 'Gallery', href: '/about/gallery' },
     { tab: 'publications', label: 'Publications', href: '/about/publications' },
     { tab: 'merchandising', label: 'Merchandising', href: '/about/merchandising' },
+    { tab: 'version', label: 'Version', href: '/about/version' },
     { tab: 'credits', label: 'Credits', href: '/about/credits' },
 ]
 
@@ -64,6 +66,11 @@ export const aboutIndexItems = [
         href: '/about/merchandising',
         label: 'Merchandising',
         description: 'Stickers, t-shirts, and other Jutge.org merch',
+    },
+    {
+        href: '/about/version',
+        label: 'Version',
+        description: 'API and web client release information',
     },
     {
         href: '/about/credits',

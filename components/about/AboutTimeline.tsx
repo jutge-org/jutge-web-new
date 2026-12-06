@@ -56,10 +56,12 @@ export function AboutTimelineGroup({ id, label, caption, prominent = false, chil
 
 type AboutInfoCardProps = {
     icon?: LucideIcon
+    iconAlign?: 'center' | 'top'
     media?: ReactNode
     title: ReactNode
     badge?: string | string[]
     href?: string
+    externalLinkIcon?: boolean
     description?: ReactNode
     children?: ReactNode
     hover?: boolean
@@ -72,10 +74,12 @@ function aboutInfoCardTags(badge?: string | string[]): string[] {
 
 export function AboutInfoCard({
     icon: Icon,
+    iconAlign = 'center',
     media,
     title,
     badge,
     href,
+    externalLinkIcon = true,
     description,
     children,
     hover,
@@ -92,7 +96,9 @@ export function AboutInfoCard({
             >
                 {title}
             </span>
-            <ExternalLinkIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            {externalLinkIcon ? (
+                <ExternalLinkIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            ) : null}
         </ExternalLink>
     ) : (
         <span className="text-pretty font-semibold tracking-tight text-foreground">{title}</span>
@@ -103,7 +109,8 @@ export function AboutInfoCard({
     return (
         <article
             className={cn(
-                'group relative flex items-center gap-4 rounded-2xl border border-border bg-card px-5 py-4 shadow-sm transition-[box-shadow,border-color,background-color] duration-200 ease-out',
+                'group relative flex gap-4 rounded-2xl border border-border bg-card px-5 py-4 shadow-sm transition-[box-shadow,border-color,background-color] duration-200 ease-out',
+                iconAlign === 'top' ? 'items-start' : 'items-center',
                 shouldHover && 'hover:border-primary/25 hover:bg-accent/40 hover:shadow-lg',
             )}
         >
@@ -124,7 +131,7 @@ export function AboutInfoCard({
                             <li key={tag}>
                                 <Badge
                                     variant="secondary"
-                                    className="font-normal text-muted-foreground rounded-sm px-1 text-xs"
+                                    className="font-normal text-muted-foreground rounded-sm px-1 text-xs mb-4"
                                 >
                                     {tag}
                                 </Badge>
