@@ -1,6 +1,6 @@
 {
     "name": "jutge-open-web",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "private": true,
     "scripts": {
         "update-jutge-client": "cd lib ; rm -f jutge_api_client.ts ; jutge clients typescript",
