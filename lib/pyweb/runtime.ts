@@ -2,17 +2,40 @@ const CODE_PARAM_LIMIT = 5000
 
 const SKULPT_SCRIPT = '/api/skulpt/skulpt.min.js'
 const SKULPT_STDLIB_SCRIPT = '/api/skulpt/skulpt-stdlib.js'
+const PYWEB_MODULES_PATH = '/pyweb/'
+const PYWEB_SYSPATH = 'pyweb'
+
+/** Top-level modules served from `public/pyweb/`, e.g. `mytest.py` for `import mytest`. */
+const PYWEB_MODULE_FILE = /^[A-Za-z_][A-Za-z0-9_]*\.py$/
+
+/** Reject an in-flight or queued `input()` with Python `EOFError` in Skulpt. */
+export class PyWebStdinEof extends Error {
+    override readonly name = 'PyWebStdinEof'
+}
 
 type SkulptApi = {
+    abstr: {
+        buildNativeClass: (
+            name: string,
+            spec: { constructor: (...args: unknown[]) => void; base: unknown },
+        ) => new () => unknown
+    }
+    builtin: {
+        Exception: new (...args: unknown[]) => unknown
+    }
     configure: (options: {
         output: (text: string) => void
         inputfun: (prompt: string) => Promise<string>
         inputfunTakesPrompt: boolean
+        read: (filename: string) => string | unknown
+        syspath?: string[]
     }) => void
     pre?: string
+    builtinFiles?: { files: Record<string, string> }
     TurtleGraphics?: { target?: string }
     misceval: {
         asyncToPromise: (fn: () => unknown) => Promise<unknown>
+        promiseToSuspension: (promise: Promise<unknown>) => unknown
     }
     importMainWithBody: (filename: string, dumpJs: boolean, body: string, canSuspend: boolean) => unknown
 }
@@ -30,6 +53,21 @@ export type PyWebRunHandlers = {
 }
 
 let skulptPromise: Promise<SkulptApi> | null = null
+
+/** Bundled Skulpt 1.2 omits `Sk.builtin.EOFError`; build it once like `IOError`. */
+let pyWebSkulptEofError: (new () => unknown) | null = null
+
+function skulptStdinEofError(Sk: SkulptApi): unknown {
+    if (!pyWebSkulptEofError) {
+        pyWebSkulptEofError = Sk.abstr.buildNativeClass('EOFError', {
+            constructor: function EOFError(this: unknown, ...args: unknown[]) {
+                Sk.builtin.Exception.apply(this, args)
+            },
+            base: Sk.builtin.Exception,
+        })
+    }
+    return new pyWebSkulptEofError()
+}
 
 function loadScript(src: string): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -66,6 +104,47 @@ async function loadSkulptScripts(): Promise<SkulptApi> {
     return Sk
 }
 
+function resolvePyWebModuleFilename(filename: string): string | null {
+    if (filename.includes('..')) return null
+    let name = filename
+    if (name.startsWith('./')) {
+        name = name.slice(2)
+    } else if (name.startsWith(`${PYWEB_SYSPATH}/`)) {
+        name = name.slice(PYWEB_SYSPATH.length + 1)
+    }
+    if (name.includes('/')) return null
+    return PYWEB_MODULE_FILE.test(name) ? name : null
+}
+
+function readBuiltinSkulptFile(Sk: SkulptApi, filename: string): string {
+    const source = Sk.builtinFiles?.files[filename]
+    if (source === undefined) {
+        throw `File not found: '${filename}'`
+    }
+    return source
+}
+
+function readPyWebModuleFile(Sk: SkulptApi, filename: string): unknown {
+    const url = `${PYWEB_MODULES_PATH}${filename}`
+    const promise = fetch(url).then((response) => {
+        if (!response.ok) {
+            throw new Error(`File not found: '${filename}'`)
+        }
+        return response.text()
+    })
+    return Sk.misceval.promiseToSuspension(promise)
+}
+
+function createSkulptRead(Sk: SkulptApi): (filename: string) => string | unknown {
+    return (filename) => {
+        const pywebModule = resolvePyWebModuleFilename(filename)
+        if (pywebModule) {
+            return readPyWebModuleFile(Sk, pywebModule)
+        }
+        return readBuiltinSkulptFile(Sk, filename)
+    }
+}
+
 export function loadSkulpt(): Promise<SkulptApi> {
     if (typeof window === 'undefined') {
         return Promise.reject(new Error('Skulpt runs in the browser'))
@@ -87,8 +166,16 @@ export async function runProgram(code: string, handlers: PyWebRunHandlers): Prom
     Sk.pre = 'pyweb-console'
     Sk.configure({
         output: handlers.output,
-        inputfun: handlers.input,
+        inputfun: (prompt) =>
+            handlers.input(prompt).catch((error: unknown) => {
+                if (error instanceof PyWebStdinEof) {
+                    throw skulptStdinEofError(Sk)
+                }
+                throw error
+            }),
         inputfunTakesPrompt: true,
+        read: createSkulptRead(Sk),
+        syspath: [PYWEB_SYSPATH],
     })
     const graphics = Sk.TurtleGraphics ?? {}
     graphics.target = handlers.canvasId

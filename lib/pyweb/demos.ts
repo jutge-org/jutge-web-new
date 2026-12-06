@@ -84,4 +84,23 @@ while a != b:
 print("The greatest common divisor of the two numbers is", a)
 `,
     },
+    {
+        name: 'Yogi: Sum two numbers',
+        code: `
+import yogi
+a = yogi.read(int)
+b = yogi.read(int)
+print(a + b)
+`,
+    },
+    {
+        name: 'Yogi: Sum all numbers',
+        code: `
+import yogi
+s = 0
+for x in yogi.tokens(int):
+    s += x
+print(s)
+`,
+    },
 ]
