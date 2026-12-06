@@ -3,7 +3,7 @@
 import { Prose } from '@/components/documentation/Prose'
 import type { ProfileForAdmin } from '@/lib/jutge_api_client'
 import dayjs from 'dayjs'
-import { XIcon } from 'lucide-react'
+import { UserIcon, XIcon } from 'lucide-react'
 import { JSX, useState } from 'react'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -45,9 +45,12 @@ export const useProfileDialog = (): [(profile: ProfileForAdmin) => Promise<Profi
 
         return (
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent onCloseAutoFocus={cancelAction}>
+                <DialogContent className="sm:max-w-2xl" onCloseAutoFocus={cancelAction}>
                     <DialogHeader>
-                        <DialogTitle>{profile?.name}</DialogTitle>
+                        <DialogTitle className="flex items-center gap-2">
+                            <UserIcon className="size-4 shrink-0" aria-hidden />
+                            {profile?.name}
+                        </DialogTitle>
                         <DialogDescription className="hidden">{profile?.name}</DialogDescription>
                     </DialogHeader>
                     {profile ? (
@@ -103,7 +106,7 @@ function Item({ label, value }: { label: string; value: unknown }) {
     return (
         <div className="flex flex-row gap-4">
             <div className="w-36 text-right font-bold">{label}</div>
-            <div className="line-clamp-1">{value ? String(value) : '—'}</div>
+            <p className="min-w-0 flex-1 break-words">{value ? String(value) : '—'}</p>
         </div>
     )
 }

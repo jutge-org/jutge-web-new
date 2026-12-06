@@ -22,8 +22,8 @@ import {
     SnailIcon,
     TriangleAlertIcon,
 } from 'lucide-react'
-import { useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import {
     adminFatalizeIEs,
@@ -36,9 +36,15 @@ import {
     fetchTablesVerdicts,
 } from '@/lib/administrator/client'
 import { parseProblemKey } from '@/lib/problems'
-import { buildSubmissionHref } from '@/lib/submissions'
+import { adminSupervisionContext, supervisionSubmissionHref } from '@/lib/supervision'
 import { cn } from '@/lib/utils'
-import { Compiler, SubmissionQueueItem, SubmissionQueueItems, Verdict } from '@/lib/jutge_api_client'
+import {
+    Compiler,
+    ProfileForAdmin,
+    SubmissionQueueItem,
+    SubmissionQueueItems,
+    Verdict,
+} from '@/lib/jutge_api_client'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import {
     DropdownMenu,
@@ -56,6 +62,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 export default function QueueView() {
     //
 
+    const router = useRouter()
     const searchParams = useSearchParams()
     const defaultView = searchParams.get('view') || 'queue'
 
@@ -64,25 +71,38 @@ export default function QueueView() {
     const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({})
     const [view, setView] = useState(defaultView)
     const [speed, setSpeed] = useState('5')
+    const [profileCacheVersion, setProfileCacheVersion] = useState(0)
     const pollTickRef = useRef(0)
     const pausePollingUntilRef = useRef(0)
+    const profileByUserIdRef = useRef(new Map<string, ProfileForAdmin>())
 
     const isMobile = useIsMobile()
     const { profile } = useAuth()
     const preferredLanguageId = profile?.language_id ?? null
     const [runProfileDialog, ProfileDialogComponent] = useProfileDialog()
 
+    const bumpProfileCache = useCallback(() => {
+        setProfileCacheVersion((value) => value + 1)
+    }, [])
+
     const pauseQueuePolling = useCallback(() => {
         pausePollingUntilRef.current = Date.now() + 60_000
     }, [])
 
+    const resolveQueueUserProfile = useCallback(
+        async (item: Pick<SubmissionQueueItem, 'user_id' | 'user__name'>) => {
+            return fetchQueueUserProfile(item, profileByUserIdRef.current)
+        },
+        [],
+    )
+
     const openUserProfile = useCallback(
-        async (userId: string) => {
+        async (item: SubmissionQueueItem) => {
             try {
-                const profiles = await fetchAdminUserProfiles(userId)
-                const match = profiles.find((p) => p.user_id === userId) ?? profiles[0]
+                pauseQueuePolling()
+                const match = await resolveQueueUserProfile(item)
                 if (match) {
-                    pauseQueuePolling()
+                    bumpProfileCache()
                     await runProfileDialog(match)
                 } else {
                     toast.error('Could not load user profile.')
@@ -91,8 +111,43 @@ export default function QueueView() {
                 toast.error('Could not load user profile.')
             }
         },
-        [pauseQueuePolling, runProfileDialog],
+        [bumpProfileCache, pauseQueuePolling, resolveQueueUserProfile, runProfileDialog],
     )
+
+    const openAdminSubmission = useCallback(
+        async (item: SubmissionQueueItem) => {
+            pauseQueuePolling()
+            const userProfile = await resolveQueueUserProfile(item)
+            if (!userProfile?.email) {
+                toast.error('Could not open submission.')
+                return
+            }
+            bumpProfileCache()
+            router.push(queueAdminSubmissionHref(item, userProfile.email))
+        },
+        [bumpProfileCache, pauseQueuePolling, resolveQueueUserProfile, router],
+    )
+
+    useEffect(() => {
+        let cancelled = false
+        const seenUserIds = new Set<string>()
+
+        for (const row of rows) {
+            if (seenUserIds.has(row.user_id) || profileByUserIdRef.current.has(row.user_id)) {
+                continue
+            }
+            seenUserIds.add(row.user_id)
+            void resolveQueueUserProfile(row).then((resolved) => {
+                if (resolved && !cancelled) {
+                    bumpProfileCache()
+                }
+            })
+        }
+
+        return () => {
+            cancelled = true
+        }
+    }, [rows, bumpProfileCache, resolveQueueUserProfile])
 
     useEffect(() => {
         let cancelled = false
@@ -157,12 +212,14 @@ export default function QueueView() {
                 filter: true,
                 width: 115,
                 cellRenderer: (p: { data: SubmissionQueueItem }) => (
-                    <Link
-                        href={buildSubmissionHref(p.data.problem_id, p.data.submission_id)}
+                    <QueueSubmissionLink
+                        row={p.data}
+                        label={p.data.submission_uid}
                         className={referenceLinkClassName}
-                    >
-                        {p.data.submission_uid}
-                    </Link>
+                        profileByUserId={profileByUserIdRef.current}
+                        profileCacheVersion={profileCacheVersion}
+                        onOpenSubmission={() => void openAdminSubmission(p.data)}
+                    />
                 ),
             },
             {
@@ -172,12 +229,14 @@ export default function QueueView() {
                 filter: true,
                 width: 90,
                 cellRenderer: (p: { data: SubmissionQueueItem }) => (
-                    <Link
-                        href={buildSubmissionHref(p.data.problem_id, p.data.submission_id)}
+                    <QueueSubmissionLink
+                        row={p.data}
+                        label={p.data.submission_id}
                         className={referenceLinkClassName}
-                    >
-                        {p.data.submission_id}
-                    </Link>
+                        profileByUserId={profileByUserIdRef.current}
+                        profileCacheVersion={profileCacheVersion}
+                        onOpenSubmission={() => void openAdminSubmission(p.data)}
+                    />
                 ),
             },
             {
@@ -190,7 +249,7 @@ export default function QueueView() {
                     <button
                         type="button"
                         className={referenceLinkClassName}
-                        onClick={() => void openUserProfile(p.data.user_id)}
+                        onClick={() => void openUserProfile(p.data)}
                     >
                         {p.data.user_id}
                     </button>
@@ -209,7 +268,7 @@ export default function QueueView() {
                             <button
                                 type="button"
                                 className={referenceLinkClassName}
-                                onClick={() => void openUserProfile(p.data.user_id)}
+                                onClick={() => void openUserProfile(p.data)}
                             >
                                 {p.data.user__name}
                             </button>
@@ -286,16 +345,22 @@ export default function QueueView() {
                     }
 
                     return (
-                        <Link
-                            href={buildSubmissionHref(p.data.problem_id, p.data.submission_id)}
+                        <QueueSubmissionLink
+                            row={p.data}
+                            label={
+                                <>
+                                    {devIcon(p.data.compiler_id, compilers)}
+                                    <span className={cn(klass)} aria-hidden>
+                                        {emoji}
+                                    </span>
+                                </>
+                            }
                             className={cn(referenceLinkClassName, 'flex flex-row items-center gap-2')}
-                            aria-label={`Submission ${p.data.submission_id}`}
-                        >
-                            {devIcon(p.data.compiler_id, compilers)}
-                            <span className={cn(klass)} aria-hidden>
-                                {emoji}
-                            </span>
-                        </Link>
+                            ariaLabel={`Submission ${p.data.submission_id}`}
+                            profileByUserId={profileByUserIdRef.current}
+                            profileCacheVersion={profileCacheVersion}
+                            onOpenSubmission={() => void openAdminSubmission(p.data)}
+                        />
                     )
                 },
             },
@@ -315,7 +380,16 @@ export default function QueueView() {
                     ),
             },
         ],
-        [compilers, isMobile, openUserProfile, pauseQueuePolling, preferredLanguageId, verdicts],
+        [
+            compilers,
+            isMobile,
+            openAdminSubmission,
+            openUserProfile,
+            pauseQueuePolling,
+            preferredLanguageId,
+            profileCacheVersion,
+            verdicts,
+        ],
     )
 
     useEffect(() => {
@@ -477,6 +551,79 @@ export default function QueueView() {
             </TooltipProvider>
             <ProfileDialogComponent />
         </>
+    )
+}
+
+async function fetchQueueUserProfile(
+    item: Pick<SubmissionQueueItem, 'user_id' | 'user__name'>,
+    cache: Map<string, ProfileForAdmin>,
+): Promise<ProfileForAdmin | null> {
+    const cached = cache.get(item.user_id)
+    if (cached) {
+        return cached
+    }
+
+    const searches = [item.user__name?.trim(), item.user_id].filter(
+        (search): search is string => Boolean(search) && search.length >= 3,
+    )
+
+    for (const search of searches) {
+        try {
+            const profiles = await fetchAdminUserProfiles(search)
+            const match = profiles.find((profile) => profile.user_id === item.user_id)
+            if (match) {
+                cache.set(item.user_id, match)
+                return match
+            }
+        } catch {
+            // Try the next search string.
+        }
+    }
+
+    return null
+}
+
+function queueAdminSubmissionHref(item: SubmissionQueueItem, email: string): string {
+    return supervisionSubmissionHref(
+        adminSupervisionContext(email),
+        item.problem_id,
+        item.submission_id,
+    )
+}
+
+function QueueSubmissionLink({
+    row,
+    label,
+    className,
+    ariaLabel,
+    profileByUserId,
+    profileCacheVersion,
+    onOpenSubmission,
+}: {
+    row: SubmissionQueueItem
+    label: ReactNode
+    className?: string
+    ariaLabel?: string
+    profileByUserId: Map<string, ProfileForAdmin>
+    profileCacheVersion: number
+    onOpenSubmission: () => void
+}) {
+    void profileCacheVersion
+    const email = profileByUserId.get(row.user_id)?.email
+    const href = email ? queueAdminSubmissionHref(row, email) : null
+
+    if (href) {
+        return (
+            <Link href={href} className={className} aria-label={ariaLabel} onClick={onOpenSubmission}>
+                {label}
+            </Link>
+        )
+    }
+
+    return (
+        <button type="button" className={className} aria-label={ariaLabel} onClick={onOpenSubmission}>
+            {label}
+        </button>
     )
 }
 
