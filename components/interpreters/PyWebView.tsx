@@ -7,6 +7,7 @@ import {
     PencilIcon,
     PlayIcon,
     RotateCcwIcon,
+    SquareIcon,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import dynamic from 'next/dynamic'
@@ -26,10 +27,12 @@ import { useXTerm } from '@/components/instructor/XTerm'
 import { pyWebDemos } from '@/lib/pyweb/demos'
 import {
     PyWebStdinEof,
+    PyWebStop,
     decodeCodeParam,
     decodeSolutionParam,
     loadSkulpt,
     runProgram,
+    stopActiveProgram,
 } from '@/lib/pyweb/runtime'
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
@@ -63,13 +66,25 @@ type ToolbarIconButtonProps = ComponentProps<typeof Button> & {
     label: string
 }
 
-function ToolbarIconButton({ label, children, ...props }: ToolbarIconButtonProps) {
+function ToolbarIconButton({ label, children, disabled, className, ...props }: ToolbarIconButtonProps) {
+    const button = (
+        <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label={label}
+            disabled={disabled}
+            className={disabled ? `pointer-events-none ${className ?? ''}` : className}
+            {...props}
+        >
+            {children}
+        </Button>
+    )
+
     return (
         <Tooltip>
             <TooltipTrigger asChild>
-                <Button type="button" variant="outline" size="icon-sm" aria-label={label} {...props}>
-                    {children}
-                </Button>
+                {disabled ? <span className="inline-flex cursor-not-allowed">{button}</span> : button}
             </TooltipTrigger>
             <TooltipContent side="top">{label}</TooltipContent>
         </Tooltip>
@@ -313,6 +328,21 @@ export function PyWebView() {
         return takeStdinLine()
     }
 
+    function rejectStdinWaiters(error: unknown) {
+        const waiters = stdinWaiters.current.splice(0)
+        for (const waiter of waiters) {
+            waiter.reject(error)
+        }
+        stdinLineBuffer.current = ''
+        syncStdinAcceptance()
+    }
+
+    function stopRun() {
+        if (!runningRef.current) return
+        stopActiveProgram()
+        rejectStdinWaiters(new PyWebStop())
+    }
+
     async function run() {
         if (runningRef.current || runtimeStatus !== 'ready') return
         runningRef.current = true
@@ -334,7 +364,11 @@ export function PyWebView() {
             })
             writeOutputRef.current('eof', '⟨End of program⟩\n')
         } catch (error) {
-            writeOutputRef.current('stderr', `${error instanceof Error ? error.message : String(error)}\n`)
+            if (error instanceof PyWebStop) {
+                writeOutputRef.current('dim', '⟨Stopped⟩\n')
+            } else {
+                writeOutputRef.current('stderr', `${error instanceof Error ? error.message : String(error)}\n`)
+            }
         } finally {
             runningRef.current = false
             stdinWaiters.current = []
@@ -374,6 +408,9 @@ export function PyWebView() {
                                     disabled={runtimeStatus !== 'ready' || running}
                                 >
                                     {running ? <Spinner /> : <PlayIcon />}
+                                </ToolbarIconButton>
+                                <ToolbarIconButton label="Stop" onClick={stopRun} disabled={!running}>
+                                    <SquareIcon />
                                 </ToolbarIconButton>
                             </ButtonGroup>
                             <ButtonGroup>

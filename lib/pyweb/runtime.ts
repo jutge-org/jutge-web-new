@@ -13,6 +13,23 @@ export class PyWebStdinEof extends Error {
     override readonly name = 'PyWebStdinEof'
 }
 
+/** Cooperative stop requested from the PyWeb UI. */
+export class PyWebStop extends Error {
+    override readonly name = 'PyWebStop'
+}
+
+type SkulptSuspension = {
+    resume: () => unknown
+    data: { type?: string }
+}
+
+let requestProgramStop: (() => void) | null = null
+
+/** Request the active PyWeb run to stop as soon as Skulpt can yield. */
+export function stopActiveProgram(): void {
+    requestProgramStop?.()
+}
+
 type SkulptApi = {
     abstr: {
         buildNativeClass: (
@@ -23,18 +40,25 @@ type SkulptApi = {
     builtin: {
         Exception: new (...args: unknown[]) => unknown
     }
+    execLimit: number
     configure: (options: {
         output: (text: string) => void
         inputfun: (prompt: string) => Promise<string>
         inputfunTakesPrompt: boolean
         read: (filename: string) => string | unknown
         syspath?: string[]
+        killableWhile?: boolean
+        killableFor?: boolean
+        breakpoints?: (filename: string, lineno: number, colno: number) => boolean
     }) => void
     pre?: string
     builtinFiles?: { files: Record<string, string> }
     TurtleGraphics?: { target?: string }
     misceval: {
-        asyncToPromise: (fn: () => unknown) => Promise<unknown>
+        asyncToPromise: (
+            fn: () => unknown,
+            suspHandlers?: Record<string, (susp: SkulptSuspension) => Promise<unknown> | null>,
+        ) => Promise<unknown>
         promiseToSuspension: (promise: Promise<unknown>) => unknown
     }
     importMainWithBody: (filename: string, dumpJs: boolean, body: string, canSuspend: boolean) => unknown
@@ -161,8 +185,24 @@ export function loadSkulpt(): Promise<SkulptApi> {
     return skulptPromise
 }
 
+function skulptSuspensionStopHandler(stopRequested: () => boolean) {
+    return (susp: SkulptSuspension): Promise<unknown> | null => {
+        if (!stopRequested()) return null
+        return Promise.reject(new PyWebStop())
+    }
+}
+
 export async function runProgram(code: string, handlers: PyWebRunHandlers): Promise<void> {
     const Sk = await loadSkulpt()
+    let stopRequested = false
+    const defaultExecLimit = Sk.execLimit
+
+    const stop = () => {
+        stopRequested = true
+        Sk.execLimit = 0
+    }
+    requestProgramStop = stop
+
     Sk.pre = 'pyweb-console'
     Sk.configure({
         output: handlers.output,
@@ -171,16 +211,35 @@ export async function runProgram(code: string, handlers: PyWebRunHandlers): Prom
                 if (error instanceof PyWebStdinEof) {
                     throw skulptStdinEofError(Sk)
                 }
+                if (error instanceof PyWebStop) {
+                    throw error
+                }
                 throw error
             }),
         inputfunTakesPrompt: true,
         read: createSkulptRead(Sk),
         syspath: [PYWEB_SYSPATH],
+        killableWhile: true,
+        killableFor: true,
+        breakpoints: () => stopRequested,
     })
     const graphics = Sk.TurtleGraphics ?? {}
     graphics.target = handlers.canvasId
     Sk.TurtleGraphics = graphics
-    await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, code, true))
+
+    try {
+        const suspHandlers = {
+            'Sk.yield': skulptSuspensionStopHandler(() => stopRequested),
+            'Sk.delay': skulptSuspensionStopHandler(() => stopRequested),
+        }
+        await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, code, true), suspHandlers)
+    } catch (error) {
+        if (stopRequested) throw new PyWebStop()
+        throw error
+    } finally {
+        requestProgramStop = null
+        Sk.execLimit = defaultExecLimit
+    }
 }
 
 export function decodeCodeParam(value: string | null): string {
