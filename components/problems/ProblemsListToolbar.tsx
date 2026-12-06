@@ -1,6 +1,6 @@
 'use client'
 
-import { BinocularsIcon, Columns3Icon, FolderLockIcon, FolderPenIcon, PlusIcon } from 'lucide-react'
+import { BinocularsIcon, Columns3Icon, FolderLockIcon, FolderPenIcon, PlusIcon, RefreshCwIcon } from 'lucide-react'
 import Link from 'next/link'
 
 import { useAuth } from '@/components/AuthProvider'
@@ -25,6 +25,7 @@ import {
     type ProblemsListFilter,
     type ProblemsListFilterCounts,
 } from '@/lib/problems'
+import { cn } from '@/lib/utils'
 
 type ProblemsListToolbarProps = {
     searchQuery: string
@@ -41,6 +42,8 @@ type ProblemsListToolbarProps = {
     listFilter?: ProblemsListFilter
     onListFilterChange?: (value: ProblemsListFilter) => void
     listFilterCounts?: ProblemsListFilterCounts
+    onRefresh?: () => void
+    refreshing?: boolean
 }
 
 const TOGGLEABLE_COLUMNS: ProblemsColumnField[] = ['problem_nm', 'title', 'author', 'language_ids', 'driver_id']
@@ -60,6 +63,8 @@ export function ProblemsListToolbar({
     listFilter,
     onListFilterChange,
     listFilterCounts,
+    onRefresh,
+    refreshing = false,
 }: ProblemsListToolbarProps) {
     const { user } = useAuth()
     const passcodesVisible = showPasscodes ?? user !== null
@@ -172,6 +177,24 @@ export function ProblemsListToolbar({
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top">Manage problem passcodes</TooltipContent>
+                    </Tooltip>
+                ) : null}
+                {onRefresh ? (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                className="shrink-0"
+                                onClick={onRefresh}
+                                disabled={refreshing}
+                                aria-label="Refresh problems"
+                            >
+                                <RefreshCwIcon className={cn('size-4', refreshing && 'animate-spin')} aria-hidden />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">Refresh problems</TooltipContent>
                     </Tooltip>
                 ) : null}
                 {showHelp ? <ProblemsHelpDialog /> : null}

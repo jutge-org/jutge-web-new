@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { CoursesList } from '@/components/courses/CoursesList'
 import { CoursesNav } from '@/components/courses/CoursesNav'
@@ -47,35 +47,50 @@ export function CoursesTabPage({ activeTab, userId }: CoursesTabPageProps) {
     const [progressLoading, setProgressLoading] = useState(false)
     // Bumped after enroll/archive/etc. router.refresh() does not re-run this client fetch.
     const [reloadToken, setReloadToken] = useState(0)
+    const [refreshing, setRefreshing] = useState(false)
+
+    const handleRefresh = useCallback(() => {
+        if (refreshing) {
+            return
+        }
+        setRefreshing(true)
+        setReloadToken((token) => token + 1)
+    }, [refreshing])
 
     useEffect(() => {
         let cancelled = false
 
         void (async () => {
-            const coursesData = await fetchCoursesData(jutge)
-            if (cancelled) {
-                return
-            }
-
-            // Show the cards straight away; progress is a second, slower pass.
-            setData(coursesData)
-
-            // Archived courses are still enrolled, so both tabs can show progress.
-            const courseKeys = [...coursesData.enrolled, ...coursesData.archived].map((course) => course.course_key)
-            if (courseKeys.length === 0) {
-                setProgress(undefined)
-                return
-            }
-
-            setProgressLoading(true)
             try {
-                const coursesProgress = await fetchCoursesProgress(jutge, courseKeys)
-                if (!cancelled) {
-                    setProgress(coursesProgress)
+                const coursesData = await fetchCoursesData(jutge)
+                if (cancelled) {
+                    return
+                }
+
+                // Show the cards straight away; progress is a second, slower pass.
+                setData(coursesData)
+
+                // Archived courses are still enrolled, so both tabs can show progress.
+                const courseKeys = [...coursesData.enrolled, ...coursesData.archived].map((course) => course.course_key)
+                if (courseKeys.length === 0) {
+                    setProgress(undefined)
+                    return
+                }
+
+                setProgressLoading(true)
+                try {
+                    const coursesProgress = await fetchCoursesProgress(jutge, courseKeys)
+                    if (!cancelled) {
+                        setProgress(coursesProgress)
+                    }
+                } finally {
+                    if (!cancelled) {
+                        setProgressLoading(false)
+                    }
                 }
             } finally {
                 if (!cancelled) {
-                    setProgressLoading(false)
+                    setRefreshing(false)
                 }
             }
         })()
@@ -98,6 +113,8 @@ export function CoursesTabPage({ activeTab, userId }: CoursesTabPageProps) {
                 progress={tabHasProgress ? progress : undefined}
                 progressLoading={tabHasProgress && progressLoading}
                 onCoursesChanged={() => setReloadToken((token) => token + 1)}
+                onRefresh={handleRefresh}
+                refreshing={refreshing}
             />
         </CoursesStudentShell>
     )

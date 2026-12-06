@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { notFound, useParams } from 'next/navigation'
 
 import { AuthedGate } from '@/components/ClientGates'
@@ -43,6 +43,19 @@ function ProblemSubmissionsPageContent({ isAdministrator }: { isAdministrator: b
         }
     }, [shell.detail, shell.problem_nm])
 
+    const refreshRows = useCallback(async () => {
+        if (!shell.problem_nm || !shell.detail) {
+            return rows ?? []
+        }
+
+        const languageTitles = new Map(
+            shell.detail.languageVariants.map((variant) => [variant.problem_id, variant.title]),
+        )
+        const nextRows = await fetchProblemSubmissionsData(jutge, shell.problem_nm, languageTitles)
+        setRows(nextRows)
+        return nextRows
+    }, [rows, shell.detail, shell.problem_nm])
+
     const shellLoading = shell.detail === undefined
     const submissionsLoading = shell.detail !== null && shell.detail !== undefined && rows === null
 
@@ -78,14 +91,20 @@ function ProblemSubmissionsPageContent({ isAdministrator }: { isAdministrator: b
                     showTestcases={false}
                 >
                     {submissionsLoading ? (
-                        <SubmissionsList rows={[]} variant="problem" problemNm={problemNm} loading />
+                        <SubmissionsList rows={[]} variant="problem" problemNm={problemNm} loading showHelp />
                     ) : (
-                        <SubmissionsList rows={rows ?? []} variant="problem" problemNm={problemNm} />
+                        <SubmissionsList
+                            rows={rows ?? []}
+                            variant="problem"
+                            problemNm={problemNm}
+                            onRefreshPending={refreshRows}
+                            showHelp
+                        />
                     )}
                 </ProblemDetail>
             ) : (
                 <ProblemDetail loading pageKey={key} showStatement={false} showTestcases={false}>
-                    <SubmissionsList rows={[]} variant="problem" problemNm={problemNm} loading />
+                    <SubmissionsList rows={[]} variant="problem" problemNm={problemNm} loading showHelp />
                 </ProblemDetail>
             )}
         </div>

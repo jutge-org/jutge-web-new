@@ -6,7 +6,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { AuthedGate, PageSpinner } from '@/components/ClientGates'
 import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
-import { PageTitle } from '@/components/general/PageTitle'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { useSiteMode } from '@/components/SiteModeProvider'
@@ -126,13 +125,9 @@ function SubmissionsPageLayout({
     }
     toolbarLeadingActions?: React.ReactNode
 }) {
-    const site = useSiteMode()
-    const showPageTitle = site.kind === 'normal'
-
     return (
         <div className="flex flex-col gap-6">
             <MainBreadcrumbs breadcrumbs={[{ title: 'Submissions', url: '/submissions' }]} />
-            <PageTitle section="/submissions" authenticated hidden={!showPageTitle} />
             <SubmissionsList
                 rows={rows ?? []}
                 showHelp={showHelp}

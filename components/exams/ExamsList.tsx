@@ -21,9 +21,11 @@ import { cn } from '@/lib/utils'
 
 type ExamsListProps = {
     rows: ExamRow[]
+    onRefresh?: () => void
+    refreshing?: boolean
 }
 
-export function ExamsList({ rows }: ExamsListProps) {
+export function ExamsList({ rows, onRefresh, refreshing = false }: ExamsListProps) {
     const [searchQuery, setSearchQuery] = useState('')
     const [typeFilter, setTypeFilter] = useState<ExamsTypeFilter>('all')
     const [statusFilter, setStatusFilter] = useState<ExamsStatusFilter>('all')
@@ -45,17 +47,33 @@ export function ExamsList({ rows }: ExamsListProps) {
 
     if (rows.length === 0) {
         return (
-            <Empty className="rounded-2xl border border-dashed">
-                <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                        <PenLineIcon aria-hidden />
-                    </EmptyMedia>
-                    <EmptyTitle>No exams yet</EmptyTitle>
-                    <EmptyDescription>
-                        Exams and contests linked to your account will appear here when they are scheduled.
-                    </EmptyDescription>
-                </EmptyHeader>
-            </Empty>
+            <div className="flex flex-col gap-6">
+                <ExamsListToolbar
+                    searchQuery=""
+                    onSearchQueryChange={() => {}}
+                    typeFilter="all"
+                    onTypeFilterChange={() => {}}
+                    statusFilter="all"
+                    onStatusFilterChange={() => {}}
+                    sortField="date"
+                    onSortFieldChange={() => {}}
+                    showHelp
+                    onRefresh={onRefresh}
+                    refreshing={refreshing}
+                    disabled
+                />
+                <Empty className="rounded-2xl border border-dashed">
+                    <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                            <PenLineIcon aria-hidden />
+                        </EmptyMedia>
+                        <EmptyTitle>No exams yet</EmptyTitle>
+                        <EmptyDescription>
+                            Exams and contests linked to your account will appear here when they are scheduled.
+                        </EmptyDescription>
+                    </EmptyHeader>
+                </Empty>
+            </div>
         )
     }
 
@@ -75,6 +93,8 @@ export function ExamsList({ rows }: ExamsListProps) {
                 visibleCount={visibleCount}
                 totalCount={rows.length}
                 showHelp
+                onRefresh={onRefresh}
+                refreshing={refreshing}
             />
 
             {visibleCount === 0 ? (

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { AuthedGate } from '@/components/ClientGates'
 import { ExamsList } from '@/components/exams/ExamsList'
@@ -22,10 +22,37 @@ export default function ExamsPage() {
 
 function ExamsPageContent() {
     const [rows, setRows] = useState<ExamRow[] | null>(null)
+    const [reloadToken, setReloadToken] = useState(0)
+    const [refreshing, setRefreshing] = useState(false)
+
+    const handleRefresh = useCallback(() => {
+        if (refreshing) {
+            return
+        }
+        setRefreshing(true)
+        setReloadToken((token) => token + 1)
+    }, [refreshing])
 
     useEffect(() => {
-        void fetchExamsData(jutge).then(setRows)
-    }, [])
+        let cancelled = false
+
+        void (async () => {
+            try {
+                const nextRows = await fetchExamsData(jutge)
+                if (!cancelled) {
+                    setRows(nextRows)
+                }
+            } finally {
+                if (!cancelled) {
+                    setRefreshing(false)
+                }
+            }
+        })()
+
+        return () => {
+            cancelled = true
+        }
+    }, [reloadToken])
 
     if (!rows) {
         return (
@@ -42,7 +69,7 @@ function ExamsPageContent() {
             <MainBreadcrumbs breadcrumbs={[{ title: 'Exams', url: '/exams' }]} />
             <PageTitle section="/exams" authenticated />
             <ExamsReminderAlert />
-            <ExamsList rows={rows} />
+            <ExamsList rows={rows} onRefresh={handleRefresh} refreshing={refreshing} />
         </div>
     )
 }

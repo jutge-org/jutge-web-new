@@ -387,7 +387,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                         showHelp={showHelp}
                         showAnnotationColumn={showAnnotationColumn}
                         tutorLatestLimit={tutorLatestLimit}
-                        onRefresh={tutorLatestLimit ? handleRefresh : undefined}
+                        onRefresh={onRefreshPending ? handleRefresh : undefined}
                         refreshing={refreshing}
                         leadingActions={toolbarLeadingActions}
                     />
@@ -456,7 +456,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                     showHelp={showHelp}
                     showAnnotationColumn={showAnnotationColumn}
                     tutorLatestLimit={tutorLatestLimit}
-                    onRefresh={tutorLatestLimit ? handleRefresh : undefined}
+                    onRefresh={onRefreshPending ? handleRefresh : undefined}
                     refreshing={refreshing}
                     leadingActions={toolbarLeadingActions}
                 />

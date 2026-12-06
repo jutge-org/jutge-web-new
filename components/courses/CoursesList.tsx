@@ -248,6 +248,8 @@ type CoursesListProps = {
     progressLoading?: boolean
     /** Re-fetch the list. This page loads on the client, so router.refresh() does not re-run it. */
     onCoursesChanged?: () => void
+    onRefresh?: () => void
+    refreshing?: boolean
 }
 
 type CourseAction = CourseStudentAction
@@ -404,6 +406,8 @@ export function CoursesList({
     progress,
     progressLoading = false,
     onCoursesChanged,
+    onRefresh,
+    refreshing = false,
 }: CoursesListProps) {
     const router = useRouter()
     const [pendingKey, setPendingKey] = useState<string | null>(null)
@@ -534,6 +538,8 @@ export function CoursesList({
                     sortField={sortField}
                     onSortFieldChange={setSortField}
                     showHelp
+                    onRefresh={onRefresh}
+                    refreshing={refreshing}
                 />
                 <div
                     aria-busy="true"
@@ -551,15 +557,30 @@ export function CoursesList({
         const EmptyIcon = empty.icon
 
         return (
-            <Empty className="border border-dashed border-border bg-muted/20 py-12">
-                <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                        <EmptyIcon aria-hidden />
-                    </EmptyMedia>
-                    <EmptyTitle>{empty.title}</EmptyTitle>
-                    <EmptyDescription>{empty.description}</EmptyDescription>
-                </EmptyHeader>
-            </Empty>
+            <div className="flex flex-col gap-4">
+                <CoursesListToolbar
+                    searchQuery={searchQuery}
+                    onSearchQueryChange={setSearchQuery}
+                    officialFilter={officialFilter}
+                    onOfficialFilterChange={setOfficialFilter}
+                    instructorFilter={instructorFilter}
+                    onInstructorFilterChange={setInstructorFilter}
+                    sortField={sortField}
+                    onSortFieldChange={setSortField}
+                    showHelp
+                    onRefresh={onRefresh}
+                    refreshing={refreshing}
+                />
+                <Empty className="border border-dashed border-border bg-muted/20 py-12">
+                    <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                            <EmptyIcon aria-hidden />
+                        </EmptyMedia>
+                        <EmptyTitle>{empty.title}</EmptyTitle>
+                        <EmptyDescription>{empty.description}</EmptyDescription>
+                    </EmptyHeader>
+                </Empty>
+            </div>
         )
     }
 
@@ -578,6 +599,8 @@ export function CoursesList({
                     visibleCount={toolbarVisibleCount}
                     totalCount={toolbarTotalCount}
                     showHelp
+                    onRefresh={onRefresh}
+                    refreshing={refreshing}
                 />
 
                 <TooltipProvider>

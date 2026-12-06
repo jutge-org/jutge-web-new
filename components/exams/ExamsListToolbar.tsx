@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDownWideNarrowIcon, FunnelIcon, HelpCircleIcon } from 'lucide-react'
+import { ArrowDownWideNarrowIcon, FunnelIcon, HelpCircleIcon, RefreshCwIcon } from 'lucide-react'
 
 import { ExamsHelpDialog } from '@/components/exams/ExamsHelpDialog'
 import { SearchInput } from '@/components/SearchInput'
@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { ExamsSortField, ExamsStatusFilter, ExamsTypeFilter } from '@/lib/exams'
+import { cn } from '@/lib/utils'
 
 type ExamsListToolbarProps = {
     searchQuery: string
@@ -30,6 +31,8 @@ type ExamsListToolbarProps = {
     visibleCount?: number
     totalCount?: number
     showHelp?: boolean
+    onRefresh?: () => void
+    refreshing?: boolean
     disabled?: boolean
 }
 
@@ -45,6 +48,8 @@ export function ExamsListToolbar({
     visibleCount,
     totalCount,
     showHelp = false,
+    onRefresh,
+    refreshing = false,
     disabled = false,
 }: ExamsListToolbarProps) {
     const showCountBadge = visibleCount !== undefined && totalCount !== undefined
@@ -137,6 +142,24 @@ export function ExamsListToolbar({
                     aria-label="Search exams"
                     disabled={disabled}
                 />
+                {onRefresh ? (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                className="shrink-0"
+                                onClick={onRefresh}
+                                disabled={refreshing}
+                                aria-label="Refresh exams"
+                            >
+                                <RefreshCwIcon className={cn('size-4', refreshing && 'animate-spin')} aria-hidden />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">Refresh exams</TooltipContent>
+                    </Tooltip>
+                ) : null}
                 {showHelp ? (
                     disabled ? (
                         <Button type="button" variant="outline" size="icon" aria-label="About exams" disabled>

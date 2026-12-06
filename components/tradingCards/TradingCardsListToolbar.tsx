@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDownWideNarrowIcon, FunnelIcon } from 'lucide-react'
+import { ArrowDownWideNarrowIcon, FunnelIcon, RefreshCwIcon } from 'lucide-react'
 
 import { SearchInput } from '@/components/SearchInput'
 import { TradingCardsHelpDialog } from '@/components/tradingCards/TradingCardsHelpDialog'
@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { TradingCardsFamilyFilter, TradingCardsSortField } from '@/lib/tradingCards'
+import { cn } from '@/lib/utils'
 
 type TradingCardsListToolbarProps = {
     searchQuery: string
@@ -30,6 +31,8 @@ type TradingCardsListToolbarProps = {
     visibleCount?: number
     totalCount?: number
     showHelp?: boolean
+    onRefresh?: () => void
+    refreshing?: boolean
 }
 
 export function TradingCardsListToolbar({
@@ -43,6 +46,8 @@ export function TradingCardsListToolbar({
     visibleCount,
     totalCount,
     showHelp = false,
+    onRefresh,
+    refreshing = false,
 }: TradingCardsListToolbarProps) {
     const showCountBadge = visibleCount !== undefined && totalCount !== undefined
 
@@ -132,6 +137,24 @@ export function TradingCardsListToolbar({
                     aria-label="Search collectible cards"
                 />
                 <TradingCardsSubmitDialog />
+                {onRefresh ? (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                className="shrink-0"
+                                onClick={onRefresh}
+                                disabled={refreshing}
+                                aria-label="Refresh collectible cards"
+                            >
+                                <RefreshCwIcon className={cn('size-4', refreshing && 'animate-spin')} aria-hidden />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">Refresh collectible cards</TooltipContent>
+                    </Tooltip>
+                ) : null}
                 {showHelp ? <TradingCardsHelpDialog /> : null}
             </div>
         </TooltipProvider>

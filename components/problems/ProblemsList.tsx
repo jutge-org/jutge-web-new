@@ -35,6 +35,8 @@ type ProblemsListProps = {
     layout?: 'table' | 'cards'
     examProblemsByNm?: ReadonlyMap<string, RunningExamProblem>
     problemOrder?: readonly string[]
+    onRefresh?: () => void
+    refreshing?: boolean
 }
 
 export function ProblemsList({
@@ -50,6 +52,8 @@ export function ProblemsList({
     layout = 'table',
     examProblemsByNm,
     problemOrder,
+    onRefresh,
+    refreshing = false,
 }: ProblemsListProps) {
     const [searchQuery, setSearchQuery] = useState('')
     const [listFilter, setListFilter] = useState<ProblemsListFilter>(DEFAULT_PROBLEMS_LIST_FILTER)
@@ -112,6 +116,8 @@ export function ProblemsList({
                         listFilter={listFilter}
                         onListFilterChange={setListFilter}
                         listFilterCounts={listFilterCounts}
+                        onRefresh={onRefresh}
+                        refreshing={refreshing}
                     />
                 ) : null}
                 {layout === 'cards' ? (
@@ -147,6 +153,8 @@ export function ProblemsList({
                     listFilter={listFilter}
                     onListFilterChange={setListFilter}
                     listFilterCounts={listFilterCounts}
+                    onRefresh={onRefresh}
+                    refreshing={refreshing}
                 />
             ) : null}
 

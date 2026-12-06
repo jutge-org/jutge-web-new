@@ -20,6 +20,8 @@ import { cn } from '@/lib/utils'
 
 type TradingCardsListProps = {
     cards: TradingCardRow[]
+    onRefresh?: () => void
+    refreshing?: boolean
 }
 
 export function TradingCardThumbnail({ src }: { src: string }) {
@@ -91,7 +93,7 @@ export function TradingCardDialog({
     )
 }
 
-export function TradingCardsList({ cards }: TradingCardsListProps) {
+export function TradingCardsList({ cards, onRefresh, refreshing = false }: TradingCardsListProps) {
     const [selected, setSelected] = useState<TradingCardRow | null>(null)
     const [dialogOpen, setDialogOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
@@ -120,17 +122,31 @@ export function TradingCardsList({ cards }: TradingCardsListProps) {
 
     if (cards.length === 0) {
         return (
-            <Empty className="rounded-2xl border border-dashed">
-                <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                        <LayersIcon aria-hidden />
-                    </EmptyMedia>
-                    <EmptyTitle>No collectible cards yet</EmptyTitle>
-                    <EmptyDescription>
-                        Solve problems and complete challenges on Jutge.org to earn collectible cards.
-                    </EmptyDescription>
-                </EmptyHeader>
-            </Empty>
+            <div className="flex flex-col gap-6">
+                <TradingCardsListToolbar
+                    searchQuery=""
+                    onSearchQueryChange={() => {}}
+                    familyFilter="all"
+                    onFamilyFilterChange={() => {}}
+                    families={[]}
+                    sortField="date"
+                    onSortFieldChange={() => {}}
+                    showHelp
+                    onRefresh={onRefresh}
+                    refreshing={refreshing}
+                />
+                <Empty className="rounded-2xl border border-dashed">
+                    <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                            <LayersIcon aria-hidden />
+                        </EmptyMedia>
+                        <EmptyTitle>No collectible cards yet</EmptyTitle>
+                        <EmptyDescription>
+                            Solve problems and complete challenges on Jutge.org to earn collectible cards.
+                        </EmptyDescription>
+                    </EmptyHeader>
+                </Empty>
+            </div>
         )
     }
 
@@ -147,6 +163,8 @@ export function TradingCardsList({ cards }: TradingCardsListProps) {
                 visibleCount={visibleCards.length}
                 totalCount={cards.length}
                 showHelp
+                onRefresh={onRefresh}
+                refreshing={refreshing}
             />
 
             {visibleCards.length === 0 ? (

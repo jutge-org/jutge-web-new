@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDownWideNarrowIcon, FolderPenIcon, FunnelIcon, PlusIcon } from 'lucide-react'
+import { ArrowDownWideNarrowIcon, FolderPenIcon, FunnelIcon, PlusIcon, RefreshCwIcon } from 'lucide-react'
 import Link from 'next/link'
 
 import { useAuth } from '@/components/AuthProvider'
@@ -18,6 +18,7 @@ import { CoursesHelpDialog } from '@/components/courses/CoursesHelpDialog'
 import { SearchInput } from '@/components/SearchInput'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { CoursesInstructorFilter, CoursesOfficialFilter, CoursesSortField } from '@/lib/courses'
+import { cn } from '@/lib/utils'
 import { ButtonGroup } from '../ui/button-group'
 
 type CoursesListToolbarProps = {
@@ -32,6 +33,8 @@ type CoursesListToolbarProps = {
     visibleCount?: number
     totalCount?: number
     showHelp?: boolean
+    onRefresh?: () => void
+    refreshing?: boolean
 }
 
 export function CoursesListToolbar({
@@ -46,6 +49,8 @@ export function CoursesListToolbar({
     visibleCount,
     totalCount,
     showHelp = false,
+    onRefresh,
+    refreshing = false,
 }: CoursesListToolbarProps) {
     const { user } = useAuth()
     const showCountBadge = visibleCount !== undefined && totalCount !== undefined
@@ -154,6 +159,24 @@ export function CoursesListToolbar({
                             <TooltipContent side="top">Manage courses</TooltipContent>
                         </Tooltip>
                     </ButtonGroup>
+                ) : null}
+                {onRefresh ? (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                className="shrink-0"
+                                onClick={onRefresh}
+                                disabled={refreshing}
+                                aria-label="Refresh courses"
+                            >
+                                <RefreshCwIcon className={cn('size-4', refreshing && 'animate-spin')} aria-hidden />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">Refresh courses</TooltipContent>
+                    </Tooltip>
                 ) : null}
                 {showHelp ? <CoursesHelpDialog /> : null}
             </div>

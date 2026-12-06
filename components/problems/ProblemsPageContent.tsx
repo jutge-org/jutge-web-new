@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
 import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
 import { PageTitle } from '@/components/general/PageTitle'
@@ -68,16 +68,50 @@ export function ProblemsPageContent({
     const [languages, setLanguages] = useState<Record<string, Language>>({})
     const [statuses, setStatuses] = useState<Record<string, AbstractStatus> | undefined>(undefined)
     const [preferredLanguageId, setPreferredLanguageId] = useState<string | null>(null)
+    const [reloadToken, setReloadToken] = useState(0)
+    const [refreshing, setRefreshing] = useState(false)
+
+    const handleRefresh = useCallback(() => {
+        if (refreshing) {
+            return
+        }
+        setRefreshing(true)
+        setReloadToken((token) => token + 1)
+    }, [refreshing])
 
     useEffect(() => {
-        void getPreferredLanguageId().then(setPreferredLanguageId)
-        void fetchLanguages().then(setLanguages)
-        void fetchStudentProblemStatuses(jutge).then(setStatuses)
-    }, [])
+        let cancelled = false
 
-    useEffect(() => {
-        void fetchAllAbstractProblems(preferredLanguageId).then(setProblems)
-    }, [preferredLanguageId])
+        void (async () => {
+            try {
+                const [nextPreferredLanguageId, nextLanguages, nextStatuses] = await Promise.all([
+                    getPreferredLanguageId(),
+                    fetchLanguages(),
+                    fetchStudentProblemStatuses(jutge),
+                ])
+                if (cancelled) {
+                    return
+                }
+
+                setPreferredLanguageId(nextPreferredLanguageId)
+                setLanguages(nextLanguages)
+                setStatuses(nextStatuses)
+
+                const nextProblems = await fetchAllAbstractProblems(nextPreferredLanguageId)
+                if (!cancelled) {
+                    setProblems(nextProblems)
+                }
+            } finally {
+                if (!cancelled) {
+                    setRefreshing(false)
+                }
+            }
+        })()
+
+        return () => {
+            cancelled = true
+        }
+    }, [reloadToken])
 
     const loading = problems === null || statuses === undefined
 
@@ -95,6 +129,8 @@ export function ProblemsPageContent({
                     layout={layout}
                     examProblemsByNm={examProblemsByNm}
                     problemOrder={problemOrder}
+                    onRefresh={handleRefresh}
+                    refreshing={refreshing}
                 />
             ) : problems.length === 0 ? (
                 <p className="text-muted-foreground">Could not load problems. Please try again later.</p>
@@ -111,6 +147,8 @@ export function ProblemsPageContent({
                     layout={layout}
                     examProblemsByNm={examProblemsByNm}
                     problemOrder={problemOrder}
+                    onRefresh={handleRefresh}
+                    refreshing={refreshing}
                 />
             )}
         </ProblemsPageChrome>

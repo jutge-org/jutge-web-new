@@ -183,49 +183,43 @@ export function SubmissionsListToolbar({
                     className="w-64 shrink-0"
                     aria-label="Search submissions"
                 />
-                {tutorLatestLimit ? (
-                    <>
-                        <Select
-                            value={String(tutorLatestLimit.limit)}
-                            onValueChange={(value) => tutorLatestLimit.onLimitChange(Number(value))}
-                        >
-                            <SelectTrigger className="w-28" aria-label="Number of latest submissions to show">
-                                <ListIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                                <SelectValue>{latestLimitLabel}</SelectValue>
-                            </SelectTrigger>
-                            <SelectContent align="end">
-                                {TUTOR_EXAM_LATEST_SUBMISSION_LIMIT_OPTIONS.map((option) => (
-                                    <SelectItem key={option.value} value={String(option.value)}>
-                                        {option.label === 'All' ? 'All' : `Latest ${option.label}`}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        {onRefresh ? (
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="icon"
-                                        className="shrink-0"
-                                        onClick={onRefresh}
-                                        disabled={refreshing}
-                                        aria-label="Refresh submissions"
-                                    >
-                                        <RefreshCwIcon
-                                            className={cn('size-4', refreshing && 'animate-spin')}
-                                            aria-hidden
-                                        />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent side="top">Refresh submissions</TooltipContent>
-                            </Tooltip>
-                        ) : null}
-                    </>
-                ) : showHelp ? (
-                    <SubmissionsHelpDialog />
+                {onRefresh ? (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                className="shrink-0"
+                                onClick={onRefresh}
+                                disabled={refreshing}
+                                aria-label="Refresh submissions"
+                            >
+                                <RefreshCwIcon className={cn('size-4', refreshing && 'animate-spin')} aria-hidden />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">Refresh submissions</TooltipContent>
+                    </Tooltip>
                 ) : null}
+                {tutorLatestLimit ? (
+                    <Select
+                        value={String(tutorLatestLimit.limit)}
+                        onValueChange={(value) => tutorLatestLimit.onLimitChange(Number(value))}
+                    >
+                        <SelectTrigger className="w-28" aria-label="Number of latest submissions to show">
+                            <ListIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                            <SelectValue>{latestLimitLabel}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent align="end">
+                            {TUTOR_EXAM_LATEST_SUBMISSION_LIMIT_OPTIONS.map((option) => (
+                                <SelectItem key={option.value} value={String(option.value)}>
+                                    {option.label === 'All' ? 'All' : `Latest ${option.label}`}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                ) : null}
+                {showHelp ? <SubmissionsHelpDialog /> : null}
             </div>
         </TooltipProvider>
     )
