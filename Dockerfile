@@ -15,8 +15,16 @@ RUN bun install --frozen-lockfile
 FROM base AS builder
 WORKDIR /app
 
+# next.config.ts shells out to git when inlining build metadata for /about/version
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git \
+  && rm -rf /var/lib/apt/lists/*
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+# Copied .git is often owned by a different uid than root in the build container
+RUN git config --global --add safe.directory /app
 
 # Set environment variable for standalone build
 ENV DOCKER_BUILD=true
