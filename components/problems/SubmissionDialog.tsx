@@ -217,7 +217,10 @@ export function SubmissionDialog({
                                 >
                                     <SelectValue placeholder="Select a compiler" />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent
+                                    position="popper"
+                                    className="max-h-[min(24rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] [&_[data-radix-select-viewport]]:h-auto"
+                                >
                                     {activeCompilers.map((compiler) => (
                                         <SelectItem
                                             key={compiler.compiler_id}
