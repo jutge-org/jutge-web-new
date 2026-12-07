@@ -35,6 +35,15 @@ type SubmissionDialogProps = {
     defaultCompilerId?: string | null
 }
 
+function CompilerSelectOption({ compiler }: { compiler: Compiler }) {
+    return (
+        <span className="flex min-w-0 flex-col items-start gap-0.5 py-0.5 leading-snug">
+            <span className="font-semibold">{compiler.compiler_id}</span>
+            <span className="text-xs font-normal text-muted-foreground">{compiler.name}</span>
+        </span>
+    )
+}
+
 export function SubmissionDialog({
     open,
     onOpenChange,
@@ -143,7 +152,13 @@ export function SubmissionDialog({
                 <DialogHeader className="min-w-0">
                     <DialogTitle>New submission</DialogTitle>
                     <DialogDescription>
-                        Submit a solution for <ProblemIdLabel problemId={problemId} />.
+                        Submit a solution for{' '}
+                        <ProblemIdLabel
+                            problemId={problemId}
+                            className="font-semibold text-foreground"
+                            suffixClassName="font-normal"
+                        />
+                        .
                     </DialogDescription>
                 </DialogHeader>
 
@@ -196,13 +211,21 @@ export function SubmissionDialog({
                             </div>
                         ) : (
                             <Select value={compilerId} onValueChange={setCompilerId} disabled={activeCompilers.length === 0}>
-                                <SelectTrigger id="submission-compiler" className="w-full min-w-0">
+                                <SelectTrigger
+                                    id="submission-compiler"
+                                    className="min-h-8 w-full min-w-0 whitespace-normal data-[size=default]:h-auto items-start py-1.5 [&>svg]:self-center [&_[data-slot=select-value]]:h-auto [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:line-clamp-none [&_[data-slot=select-value]]:items-start [&_[data-slot=select-value]]:whitespace-normal"
+                                >
                                     <SelectValue placeholder="Select a compiler" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {activeCompilers.map((compiler) => (
-                                        <SelectItem key={compiler.compiler_id} value={compiler.compiler_id}>
-                                            {compiler.name}
+                                        <SelectItem
+                                            key={compiler.compiler_id}
+                                            value={compiler.compiler_id}
+                                            textValue={compiler.compiler_id}
+                                            className="items-start py-1.5"
+                                        >
+                                            <CompilerSelectOption compiler={compiler} />
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -216,7 +239,8 @@ export function SubmissionDialog({
                             id="submission-annotation"
                             value={annotation}
                             onChange={(e) => setAnnotation(e.target.value)}
-                            placeholder="Optional note for this submission"
+                            placeholder="Optional annotation for this submission"
+                            maxLength={80}
                         />
                     </div>
 

@@ -13,7 +13,7 @@ export function ProblemIdLabel({ problemId, className, suffixClassName }: Proble
     return (
         <span className={className}>
             {main}
-            {suffix ? <span className={cn('text-xs text-muted-foreground', suffixClassName)}> {suffix}</span> : null}
+            {suffix ? <span className={cn('text-xs text-muted-foreground', suffixClassName)}>_{suffix}</span> : null}
         </span>
     )
 }
