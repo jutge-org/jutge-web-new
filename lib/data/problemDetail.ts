@@ -225,6 +225,28 @@ export async function fetchSubmissionCompilers(problemId: string): Promise<Compi
     }
 }
 
+/** Sample and public test cases shown on the problem statement (empty when the problem uses a sample session). */
+export async function fetchProblemPublicTestcases(problemId: string): Promise<DecodedTestcase[]> {
+    try {
+        const client = await getProblemsApiClient()
+        const sampleSession = await fetchSampleSession(client, problemId)
+        if (sampleSession !== null) {
+            return []
+        }
+
+        const [problem, sampleTestcases, publicTestcases] = await Promise.all([
+            client.problems.getProblem(problemId),
+            client.problems.getSampleTestcases(problemId),
+            client.problems.getPublicTestcases(problemId),
+        ])
+
+        const outputAsImage = isGraphicProblem(problem.abstract_problem.driver_id)
+        return [...sampleTestcases, ...publicTestcases].map((testcase) => decodeTestcase(testcase, outputAsImage))
+    } catch {
+        return []
+    }
+}
+
 /** Statement, templates, testcases, and language table — loaded after the shell on detail pages. */
 export async function fetchProblemAssets(
     problemId: string,

@@ -1,3 +1,4 @@
+import type { DecodedTestcase } from '@/lib/data/problemDetail'
 import type { CompilationErrors, Compiler } from '@/lib/jutge_api_client'
 
 export type SupervisionJutgeAiSubmissionMetadata = {
@@ -139,6 +140,38 @@ export function formatSupervisionJutgeAiCompilationErrorsMarkdown(
     if (blocks.length === 0) {
         return null
     }
+
+    return blocks.join('\n\n')
+}
+
+export function formatJutgeAiPublicTestcasesMarkdown(
+    testcases: readonly DecodedTestcase[],
+): string | null {
+    if (testcases.length === 0) {
+        return null
+    }
+
+    const blocks = testcases.map((testcase) => {
+        const inputBlock = [
+            '#### Input',
+            '```',
+            testcase.input.trimEnd() || '(empty)',
+            '```',
+        ].join('\n')
+
+        if (testcase.outputImageSrc) {
+            return `### ${testcase.name}\n\n${inputBlock}\n\n#### Expected output\n(image output)`
+        }
+
+        const outputBlock = [
+            '#### Expected output',
+            '```',
+            testcase.output.trimEnd() || '(empty)',
+            '```',
+        ].join('\n')
+
+        return `### ${testcase.name}\n\n${inputBlock}\n\n${outputBlock}`
+    })
 
     return blocks.join('\n\n')
 }

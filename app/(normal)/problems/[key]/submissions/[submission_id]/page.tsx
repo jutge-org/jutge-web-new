@@ -26,11 +26,24 @@ import {
 
 export default function ProblemSubmissionDetailPage() {
     return (
-        <AuthedGate>{(user) => <ProblemSubmissionDetailPageContent isAdministrator={user.administrator} />}</AuthedGate>
+        <AuthedGate>
+            {(user) => (
+                <ProblemSubmissionDetailPageContent
+                    isAdministrator={user.administrator}
+                    isInstructor={user.instructor}
+                />
+            )}
+        </AuthedGate>
     )
 }
 
-function ProblemSubmissionDetailPageContent({ isAdministrator }: { isAdministrator: boolean }) {
+function ProblemSubmissionDetailPageContent({
+    isAdministrator,
+    isInstructor,
+}: {
+    isAdministrator: boolean
+    isInstructor: boolean
+}) {
     const params = useParams<{ key: string; submission_id: string }>()
     const key = params.key
     const submission_id = params.submission_id
@@ -160,6 +173,7 @@ function ProblemSubmissionDetailPageContent({ isAdministrator }: { isAdministrat
                 debugHref={debugHref}
                 problemKey={key}
                 navigation={navigation ?? null}
+                jutgeAiAnalyseHref={isInstructor ? `${submissionHref}/jutge-ai` : undefined}
             />
         </>
     )
