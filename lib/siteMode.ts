@@ -15,9 +15,9 @@ export const CONTEST_API_URL =
 
 const NORMAL_HOSTS = new Set(['www.jutge.net', 'jutge.net', 'www.jutge.org', 'jutge.org', 'new.jutge.org'])
 
-const EXAM_HOSTS_LIST = ['exam.jutge.net', 'exam.jutge.org', 'exambach.jutge.net', 'dev.exam.jute.org']
+const EXAM_HOSTS_LIST = ['exam.jutge.net', 'exam.jutge.org', 'exambach.jutge.net', 'dev.exam.jutge.org']
 
-const CONTEST_HOSTS_LIST = ['contest.jutge.net', 'contest.jutge.org', 'contestbach.jutge.net', 'dev.contest.jute.org']
+const CONTEST_HOSTS_LIST = ['contest.jutge.net', 'contest.jutge.org', 'contestbach.jutge.net', 'dev.contest.jutge.org']
 
 function jutgeDevHostKind(): 'exam' | 'contest' | null {
     const raw = (process.env.JUTGE_DEV_HOST ?? process.env.NEXT_PUBLIC_JUTGE_DEV_HOST)?.trim().toLowerCase()
