@@ -244,7 +244,7 @@ export function JutgeAIChatView({
 
     function handleEdit(index: number) {
         const message = messages[index]
-        if (!message || message.role !== 'user' || message.display) return
+        if (!message || message.role !== 'user') return
         if (busy) handleStop()
         setInput(message.content)
         setMessages((prev) => prev.slice(0, index))
@@ -321,7 +321,7 @@ export function JutgeAIChatView({
                                 copyText={message.content || undefined}
                                 from={isUser ? 'user' : 'assistant'}
                                 key={message.id}
-                                onEdit={isUser && !message.display ? () => handleEdit(index) : undefined}
+                                onEdit={isUser ? () => handleEdit(index) : undefined}
                                 onRetry={
                                     message.role === 'assistant' && !live && message.content
                                         ? () => handleRetry(index)
