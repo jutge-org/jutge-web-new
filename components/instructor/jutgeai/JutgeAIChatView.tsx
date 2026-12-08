@@ -14,7 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { fetchInstructorApiUrl, fetchJutgeaiSupportedModels, jutgeaiChatMessages } from '@/lib/instructor/client'
 import type { ChatMessage } from '@/lib/jutge_api_client'
-import { ChevronDownIcon, ChevronUpIcon, TriangleAlertIcon, UserIcon } from 'lucide-react'
+import { ChevronDownIcon, ChevronUpIcon, ReceiptIcon, TriangleAlertIcon, UserIcon } from 'lucide-react'
+import Link from 'next/link'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const USAGE_JSON_START = '---USAGE_JSON_START---'
@@ -372,10 +373,18 @@ export function JutgeAIChatView({
                         placeholder="Ask JutgeAI…"
                         state={promptState}
                         toolbarEnd={
-                            <Badge variant="secondary" className="h-auto font-normal">
-                                <TriangleAlertIcon className="size-4" />
-                                JutgeAI can make mistakes
-                            </Badge>
+                            <div className="flex items-center gap-1">
+                                <Badge variant="secondary" className="h-auto font-normal">
+                                    <TriangleAlertIcon className="size-4" />
+                                    JutgeAI can make mistakes
+                                </Badge>
+                                <Badge variant="secondary" className="h-auto font-normal" asChild>
+                                    <Link href="/instructor/jutgeai/audit">
+                                        <ReceiptIcon className="size-4" aria-hidden />
+                                        Audit
+                                    </Link>
+                                </Badge>
+                            </div>
                         }
                         value={input}
                     >
