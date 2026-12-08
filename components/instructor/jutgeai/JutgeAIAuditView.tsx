@@ -6,6 +6,7 @@ import { llmEstimates } from '@/lib/ai-utils'
 import type { LlmUsageEntry } from '@/lib/jutge_api_client'
 import dayjs from 'dayjs'
 import duration from 'dayjs/plugin/duration'
+import { InfoIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 dayjs.extend(duration)
@@ -175,6 +176,13 @@ export function JutgeAIAuditView() {
 
     return (
         <>
+            <p className="mb-3 flex items-start gap-2 rounded-md border border-border bg-muted/30 px-3 py-2.5 text-sm text-muted-foreground">
+                <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                    Prices, power consumption, and CO₂ emissions are estimations based on token usage and model
+                    metadata—not metered billing or measured environmental data. Jutge.org reserves the right to limit or block usage of JutgeAI to prevent abuse.
+                </span>
+            </p>
             <AgTableFull
                 rowData={displayRows}
                 columnDefs={colDefs}
@@ -182,12 +190,6 @@ export function JutgeAIAuditView() {
                     params.data?.isTotal ? 'jutgeai-audit-total-row' : ''
                 }
             />
-            <div className="mt-4 flex flex-row gap-2">
-                <div className="text-sm">
-                    Price, power and emissions are estimations derived from tokens and models.
-                </div>
-                <div className="flex-grow" />
-            </div>
         </>
     )
 }

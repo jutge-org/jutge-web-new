@@ -1,65 +1,54 @@
+import type { ModelPrices, ModelTokenPrices } from '@/lib/jutge_api_client'
 import { memo } from 'radash'
 
-// prices in USD per 1M tokens
-const prices = {
-    'openai/gpt-5.4': {
-        input: 2.5,
-        output: 15.0,
-    },
-    'openai/gpt-5.4-mini': {
-        input: 0.75,
-        output: 4.5,
-    },
-    'openai/gpt-5.4-nano': {
-        input: 0.2,
-        output: 1.25,
-    },
+const OPENROUTER_MODELS_URL = 'https://openrouter.ai/api/v1/models'
 
-    'openai/gpt-4.1': {
-        input: 2.0,
-        output: 8.0,
-    },
-    'openai/gpt-4.1-mini': {
-        input: 0.4,
-        output: 1.6,
-    },
-    'openai/gpt-4.1-nano': {
-        input: 0.1,
-        output: 0.4,
-    },
-
-    'openai/gpt-5': {
-        input: 1.25,
-        output: 10.0,
-    },
-    'openai/gpt-5-mini': {
-        input: 0.25,
-        output: 2.0,
-    },
-    'openai/gpt-5-nano': {
-        input: 0.05,
-        output: 0.4,
-    },
-
-    'google/gemini-2.5-pro': {
-        input: 1.25,
-        output: 10.0,
-    },
-    'google/gemini-2.5-flash': {
-        input: 0.3,
-        output: 2.5,
-    },
-    'google/gemini-2.5-flash-lite': {
-        input: 0.1,
-        output: 0.4,
-    },
+/** Jutge model id → OpenRouter id when the catalog uses a different slug. */
+const openRouterModelAliases: Record<string, string> = {
+    'google/gemini-2.5-pro': 'google/gemini-2.5-pro-preview',
 }
 
-function calculateCost(inputTokens: number, outputTokens: number, model: string) {
-    if (!Object.keys(prices).includes(model)) {
-        throw new Error(`Model not supported: ${model}`)
+type OpenRouterModelsResponse = {
+    data: Array<{
+        id: string
+        pricing: { prompt: string; completion: string }
+    }>
+}
+
+async function fetchOpenRouterPricesSlow(): Promise<ModelPrices> {
+    const request = await fetch(OPENROUTER_MODELS_URL)
+    if (!request.ok) {
+        throw new Error(`OpenRouter models: HTTP ${request.status}`)
     }
-    const price = prices[model as keyof typeof prices]
+    const body: OpenRouterModelsResponse = await request.json()
+    const prices: ModelPrices = {}
+    for (const model of body.data) {
+        const input = parseFloat(model.pricing.prompt) * 1_000_000
+        const output = parseFloat(model.pricing.completion) * 1_000_000
+        if (!Number.isFinite(input) || !Number.isFinite(output)) continue
+        prices[model.id] = { input, output }
+    }
+    for (const [jutgeId, openRouterId] of Object.entries(openRouterModelAliases)) {
+        const aliasPrice = prices[openRouterId]
+        if (aliasPrice && !prices[jutgeId]) {
+            prices[jutgeId] = aliasPrice
+        }
+    }
+    return prices
+}
+
+export const fetchOpenRouterPrices = memo(fetchOpenRouterPricesSlow)
+
+function resolveTokenPrices(model: string, prices: ModelPrices): ModelTokenPrices {
+    const direct = prices[model]
+    if (direct) return direct
+    const aliasId = openRouterModelAliases[model]
+    if (aliasId && prices[aliasId]) return prices[aliasId]
+    throw new Error(`Model not supported: ${model}`)
+}
+
+function calculateCost(inputTokens: number, outputTokens: number, model: string, prices: ModelPrices) {
+    const price = resolveTokenPrices(model, prices)
     const inputCost = (inputTokens * price.input) / 1_000_000
     const outputCost = (outputTokens * price.output) / 1_000_000
     return inputCost + outputCost
@@ -97,7 +86,8 @@ export type LlmEstimation = {
 }
 
 export async function llmEstimates(inputTokens: number, outputTokens: number, model: string): Promise<LlmEstimation> {
-    const priceEurTax = eurosWithTax(await dolarsToEuros(calculateCost(inputTokens, outputTokens, model)))
+    const prices = await fetchOpenRouterPrices()
+    const priceEurTax = eurosWithTax(await dolarsToEuros(calculateCost(inputTokens, outputTokens, model, prices)))
 
     const wattsPerToken = 0.000833
     const co2PerTreePerYear = 22000
