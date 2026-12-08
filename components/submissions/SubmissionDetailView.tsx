@@ -3,8 +3,6 @@
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { ChevronLeftIcon, ChevronRightIcon, ChevronsRightIcon, ChevronUpIcon } from 'lucide-react'
-import Image from 'next/image'
-
 import { CircuitErrorReportCard } from '@/components/submissions/CircuitErrorReportCard'
 import { CircuitErrorTraceCard } from '@/components/submissions/CircuitErrorTraceCard'
 import { CircuitModulesCard } from '@/components/submissions/CircuitModulesCard'
@@ -17,7 +15,9 @@ import { SubmissionAnalysisCard } from '@/components/submissions/SubmissionAnaly
 import { SubmissionCodeMetricsCard } from '@/components/submissions/SubmissionCodeMetricsCard'
 import { SubmissionNavButton } from '@/components/submissions/SubmissionNavButton'
 import { SubmissionSourceCodeCard } from '@/components/submissions/SubmissionSourceCodeCard'
+import { VerdictIconImage } from '@/components/documentation/VerdictIconImage'
 import { CompilerLink, VerdictLink } from '@/components/documentation/ReferenceLink'
+import ArcadePixel from '@/components/smoothui/arcade-pixel'
 import { ProblemWidgetCard } from '@/components/problems/ProblemWidgetCard'
 import { WidgetSpinner } from '@/components/general/WidgetSpinner'
 import { ButtonGroup } from '@/components/ui/button-group'
@@ -25,6 +25,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useCelebratePendingToAc } from '@/hooks/useCelebratePendingToAc'
 import { parseSubmissionTime, type SubmissionNavLinks } from '@/lib/submissions'
+import { JUTGE } from '@/lib/wrapped/colors'
 import { cn } from '@/lib/utils'
 import type { SubmissionCodeMetricsData } from '@/lib/codeMetrics'
 import type {
@@ -37,6 +38,9 @@ import type { ReactNode } from 'react'
 
 dayjs.extend(relativeTime)
 
+const SCORE_ARCADE_PIXEL_SIZE = 6
+const SCORE_ARCADE_GAP = 1
+
 function scoringTotals(scoring: ScoringRow[]): { obtained: number; total: number } {
     return scoring.reduce(
         (totals, row) => ({
@@ -47,36 +51,53 @@ function scoringTotals(scoring: ScoringRow[]): { obtained: number; total: number
     )
 }
 
+/** Phosphor color from red (0%) through to green (100% of max points). */
+function scoreArcadePhosphorColor(obtained: number, total: number): string {
+    if (total <= 0) {
+        return JUTGE.red
+    }
+    const ratio = Math.max(0, Math.min(1, obtained / total))
+    const parse = (hex: string) => ({
+        r: Number.parseInt(hex.slice(1, 3), 16),
+        g: Number.parseInt(hex.slice(3, 5), 16),
+        b: Number.parseInt(hex.slice(5, 7), 16),
+    })
+    const from = parse(JUTGE.red)
+    const to = parse(JUTGE.green)
+    const mix = (start: number, end: number) => Math.round(start + (end - start) * ratio)
+    return `rgb(${mix(from.r, to.r)}, ${mix(from.g, to.g)}, ${mix(from.b, to.b)})`
+}
+
 type SubmissionDetailViewProps =
     | {
-          loading: true
-          submissionId?: string
-          data?: never
-          sections?: never
-          source?: never
-          codeMetrics?: never
-          codeHref?: never
-          debugHref?: never
-          problemKey?: never
-          navigation?: never
-          getTestcaseHref?: never
-      }
+        loading: true
+        submissionId?: string
+        data?: never
+        sections?: never
+        source?: never
+        codeMetrics?: never
+        codeHref?: never
+        debugHref?: never
+        problemKey?: never
+        navigation?: never
+        getTestcaseHref?: never
+    }
     | {
-          loading?: false
-          data: SubmissionDetailCore
-          /** undefined = still loading */
-          sections?: SubmissionDetailSections
-          /** undefined = still loading, null = none */
-          source?: SubmissionSourceContent | null
-          /** undefined = still loading, null = none */
-          codeMetrics?: SubmissionCodeMetricsData | null
-          codeHref: string
-          debugHref?: string
-          problemKey: string
-          navigation?: SubmissionNavLinks | null
-          getTestcaseHref?: (testcase: string) => string | null
-          jutgeAiAnalyseHref?: string
-      }
+        loading?: false
+        data: SubmissionDetailCore
+        /** undefined = still loading */
+        sections?: SubmissionDetailSections
+        /** undefined = still loading, null = none */
+        source?: SubmissionSourceContent | null
+        /** undefined = still loading, null = none */
+        codeMetrics?: SubmissionCodeMetricsData | null
+        codeHref: string
+        debugHref?: string
+        problemKey: string
+        navigation?: SubmissionNavLinks | null
+        getTestcaseHref?: (testcase: string) => string | null
+        jutgeAiAnalyseHref?: string
+    }
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
     return (
@@ -139,6 +160,9 @@ function SubmissionDetailViewLoaded({
     const submittedAt = dayjs(parseSubmissionTime(submission.time_in))
     const submittedAtLabel = `${submittedAt.isSame(dayjs(), 'day') ? submittedAt.format('HH:mm:ss') : submittedAt.format('YYYY-MM-DD HH:mm:ss')} (${submittedAt.fromNow()})`
     const scoringSummary = data.verdict === 'SC' && sections?.scoring ? scoringTotals(sections.scoring) : null
+    const scorePixelColor = scoringSummary
+        ? scoreArcadePhosphorColor(scoringSummary.obtained, scoringSummary.total)
+        : null
     const sectionsLoading = !isPending && sections === undefined
     const sourceLoading = !isPending && source === undefined
     const placeholderTitle = sectionsLoading ? sectionsPlaceholderTitle(data.verdict) : null
@@ -181,13 +205,28 @@ function SubmissionDetailViewLoaded({
                     </CardHeader>
                     <CardContent className="px-6 py-4">
                         <div className="flex items-center gap-0">
-                            <Image
-                                src={`/verdicts/svg/${data.verdict}.svg`}
-                                alt=""
-                                width={110}
-                                height={110}
-                                className={cn('shrink-0', isPending && 'animate-pulse')}
-                            />
+                            {scoringSummary && scorePixelColor ? (
+                                <div
+                                    className="flex size-[110px] shrink-0 items-center justify-center rounded-md border border-border bg-muted/20"
+                                    role="img"
+                                    aria-label={`${scoringSummary.obtained} of ${scoringSummary.total} points`}
+                                >
+                                    <ArcadePixel
+                                        animate="none"
+                                        text={String(scoringSummary.obtained)}
+                                        pixelSize={SCORE_ARCADE_PIXEL_SIZE}
+                                        gap={SCORE_ARCADE_GAP}
+                                        glow={0.50}
+                                        palette={['transparent', scorePixelColor]}
+                                    />
+                                </div>
+                            ) : (
+                                <VerdictIconImage
+                                    verdictId={data.verdict}
+                                    size="lg"
+                                    className={cn(isPending && 'animate-pulse')}
+                                />
+                            )}
                             <dl className="min-w-0 flex-1">
                                 <DetailRow label="Verdict">
                                     <span
@@ -199,16 +238,16 @@ function SubmissionDetailViewLoaded({
                                         <VerdictLink verdictId={data.verdict} className="font-medium">
                                             {data.verdictFullName}
                                         </VerdictLink>
-                                        {submission.veredict_info && (
-                                            <span className="ml-1">({submission.veredict_info})</span>
-                                        )}
                                         {scoringSummary ? (
                                             <span
-                                                className="tabular-nums text-foreground"
+                                                className="ml-1 tabular-nums text-foreground"
                                                 aria-label={`${scoringSummary.obtained} of ${scoringSummary.total} points`}
                                             >
                                                 {scoringSummary.obtained}/{scoringSummary.total}
                                             </span>
+                                        ) : null}
+                                        {submission.veredict_info ? (
+                                            <span className="ml-1">({submission.veredict_info})</span>
                                         ) : null}
                                     </span>
                                 </DetailRow>

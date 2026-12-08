@@ -1,5 +1,4 @@
-import Image from 'next/image'
-
+import { VerdictIconImage } from '@/components/documentation/VerdictIconImage'
 import type { Verdict } from '@/lib/jutge_api_client'
 import type { ReactNode } from 'react'
 
@@ -34,13 +33,7 @@ export function VerdictDetailBody({ verdict }: VerdictDetailProps) {
             <DetailRow label="Acronym">{verdict.verdict_id}</DetailRow>
             <DetailRow label="Emoji">{verdict.emoji}</DetailRow>
             <DetailRow label="Icon">
-                <Image
-                    src={`/verdicts/svg/${verdict.verdict_id}.svg`}
-                    alt=""
-                    width={64}
-                    height={64}
-                    className="block"
-                />
+                <VerdictIconImage verdictId={verdict.verdict_id} size="md" />
             </DetailRow>
             <DetailRow label="Meaning">{verdict.description || '—'}</DetailRow>
         </dl>
