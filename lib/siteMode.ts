@@ -13,7 +13,7 @@ export const EXAM_API_URL = process.env.NEXT_PUBLIC_JUTGE_EXAM_API_URL?.trim() |
 export const CONTEST_API_URL =
     process.env.NEXT_PUBLIC_JUTGE_CONTEST_API_URL?.trim() || 'https://contest.api.jutge.org/api'
 
-const NORMAL_HOSTS = new Set(['www.jutge.net', 'jutge.net', 'www.jutge.org', 'jutge.org', 'new.jutge.org'])
+const NORMAL_HOSTS = new Set(['www.jutge.net', 'www.jutge.org', 'jutge.org', 'new.jutge.org', 'dev.jutge.org'])
 
 const EXAM_HOSTS_LIST = ['exam.jutge.net', 'exam.jutge.org', 'exambach.jutge.net', 'dev.exam.jutge.org']
 
