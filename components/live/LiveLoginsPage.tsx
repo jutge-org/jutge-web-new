@@ -1,8 +1,10 @@
 'use client'
 
+import type { ColDef } from 'ag-grid-community'
 import { Clock3Icon, PauseIcon, RabbitIcon, RefreshCwIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { AgTableFull } from '@/components/administrator/AgTable'
 import { EmailAddressText } from '@/components/general/EmailAddressText'
 import { JutgeIllustratedEmptyState } from '@/components/general/JutgeIllustratedEmptyState'
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
@@ -35,6 +37,17 @@ type LiveLoginsView = 'multiple' | 'all' | 'plagiarism'
 const LIVE_LOGINS_REFRESH_SPEED_STORAGE_KEY = 'jutge:live-logins-refresh-speed'
 const LIVE_LOGINS_VIEW_STORAGE_KEY = 'jutge:live-logins-view'
 const liveLoginsIpPanelClassName = cn(smoothSegmentTabsPanelClassName, 'flex flex-col gap-4')
+
+const liveAllIpsDefaultColDef: ColDef<LiveRosterEntry> = {
+    sortable: true,
+    filter: true,
+    resizable: false,
+}
+
+function formatIpListForFilter(ips: string[] | undefined): string {
+    if (!ips?.length) return '—'
+    return ips.join(' ')
+}
 
 function parseLiveLoginsRefreshSpeed(value: string | null | undefined): LiveLoginsRefreshSpeed {
     if (value === '300' || value === '60' || value === '0') return value
@@ -208,30 +221,55 @@ function LiveMultipleIpStudentCard({ row }: { row: LiveMultipleIpRow }) {
     )
 }
 
-function LiveAllIpsStudentCard({ roster }: { roster: LiveRosterEntry }) {
+function LiveAllIpsTable({ rows }: { rows: LiveRosterEntry[] }) {
+    const colDefs = useMemo<ColDef<LiveRosterEntry>[]>(
+        () => [
+            { field: 'name', flex: 1, minWidth: 120 },
+            {
+                field: 'email',
+                flex: 1.4,
+                minWidth: 160,
+                cellRenderer: (params: { data: LiveRosterEntry }) => <EmailAddressText email={params.data.email} />,
+            },
+            {
+                field: 'login_ips',
+                headerName: 'Login IPs',
+                flex: 1,
+                minWidth: 140,
+                autoHeight: true,
+                wrapText: true,
+                cellClass: 'leading-normal py-2',
+                valueGetter: (params) => formatIpListForFilter(params.data?.login_ips),
+                cellRenderer: (params: { data: LiveRosterEntry }) => (
+                    <LiveParticipantIpList ips={params.data.login_ips} />
+                ),
+            },
+            {
+                field: 'submission_ips',
+                headerName: 'Submission IPs',
+                flex: 1,
+                minWidth: 140,
+                autoHeight: true,
+                wrapText: true,
+                cellClass: 'leading-normal py-2',
+                valueGetter: (params) => formatIpListForFilter(params.data?.submission_ips),
+                cellRenderer: (params: { data: LiveRosterEntry }) => (
+                    <LiveParticipantIpList ips={params.data.submission_ips} />
+                ),
+            },
+        ],
+        [],
+    )
+
     return (
-        <Card className="w-full gap-0 border border-border py-0 shadow-sm">
-            <CardContent className="flex flex-col gap-4 py-4">
-                <div className="flex min-w-0 flex-col gap-1">
-                    <p className="text-base font-medium">{roster.name}</p>
-                    <p className="text-sm">
-                        <EmailAddressText email={roster.email} />
-                    </p>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="flex min-w-0 flex-col gap-1.5">
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Login IPs</p>
-                        <LiveParticipantIpList ips={roster.login_ips} />
-                    </div>
-                    <div className="flex min-w-0 flex-col gap-1.5">
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                            Submission IPs
-                        </p>
-                        <LiveParticipantIpList ips={roster.submission_ips} />
-                    </div>
-                </div>
-            </CardContent>
-        </Card>
+        <div className={cn('min-w-0', '[&_.ag-cell]:overflow-visible', '[&_.ag-row]:items-start')}>
+            <AgTableFull
+                rowData={rows}
+                columnDefs={colDefs}
+                defaultColDef={liveAllIpsDefaultColDef}
+                getRowId={(params: { data: LiveRosterEntry }) => params.data.email}
+            />
+        </div>
     )
 }
 
@@ -372,15 +410,7 @@ export function LiveLoginsPage() {
                     />
                     {error ? <LiveNotice>{error}</LiveNotice> : null}
                     {loading && roster === null ? <LiveSpinner /> : null}
-                    {rosterWithIps && rosterWithIps.length > 0 ? (
-                        <ul className="flex list-none flex-col gap-4">
-                            {rosterWithIps.map((entry) => (
-                                <li key={entry.email}>
-                                    <LiveAllIpsStudentCard roster={entry} />
-                                </li>
-                            ))}
-                        </ul>
-                    ) : null}
+                    {rosterWithIps && rosterWithIps.length > 0 ? <LiveAllIpsTable rows={rosterWithIps} /> : null}
                     {rosterWithIps !== null && rosterWithIps.length === 0 ? <LiveAllIpsEmptyCard /> : null}
                 </TabsPanel>
                 <TabsPanel value="plagiarism" className={smoothSegmentTabsPanelClassName}>
