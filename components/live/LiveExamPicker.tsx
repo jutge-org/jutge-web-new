@@ -1,6 +1,7 @@
 'use client'
 
-import { CrownIcon, GraduationCapIcon, UserIcon } from 'lucide-react'
+import { BookOpenIcon, ClockIcon, CrownIcon, GraduationCapIcon, SignatureIcon, UserIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 import { formatLiveDateTime } from '@/lib/data/liveExam'
 import type { ArenaContestListEntry } from '@/lib/data/contestWatch'
@@ -17,7 +18,23 @@ export type LiveExamPickerRow = {
 export function liveExamPickerCourseLine(row: Pick<LiveExamPickerRow, 'course_name' | 'instructor_name'>): string {
     const course = row.course_name?.trim() ?? ''
     const instructor = row.instructor_name?.trim() ?? ''
-    return `${course} (${instructor})`
+    if (course && instructor) return `${course} (${instructor})`
+    if (course) return course
+    if (instructor) return instructor
+    return '—'
+}
+
+function liveExamPickerTimeLabel(expTimeStart: string | undefined): string {
+    const raw = expTimeStart?.trim() ?? ''
+    if (!raw) return '—'
+    const date = new Date(raw)
+    if (Number.isNaN(date.getTime())) return '—'
+    return formatLiveDateTime(raw)
+}
+
+function liveExamPickerMetaText(value: string | undefined): string {
+    const trimmed = value?.trim() ?? ''
+    return trimmed || '—'
 }
 
 export function readyExamToPickerRow(exam: ReadyExam): LiveExamPickerRow {
@@ -41,6 +58,25 @@ export function arenaContestToPickerRow(contest: ArenaContestListEntry): LiveExa
 
 export function liveExamPickerItemLabel(row: LiveExamPickerRow): string {
     return `${row.title} ${liveExamPickerCourseLine(row)}`
+}
+
+function LiveExamPickerMetaItem({
+    icon,
+    label,
+    value,
+}: {
+    icon: ReactNode
+    label: string
+    value: string
+}) {
+    return (
+        <span className="inline-flex min-w-0 max-w-full items-center gap-1">
+            <span className="inline-flex shrink-0 text-muted-foreground" role="img" aria-label={label}>
+                {icon}
+            </span>
+            <span className="min-w-0 truncate">{value}</span>
+        </span>
+    )
 }
 
 function LiveExamPickerRoleIcon({ role }: { role: string }) {
@@ -76,9 +112,22 @@ export function LiveExamPickerOption({ row }: { row: LiveExamPickerRow }) {
                 <span className="min-w-0 truncate font-medium">{row.title}</span>
                 {roleIcon}
             </span>
-            <span className="min-w-0 truncate text-xs leading-snug text-muted-foreground">
-                {formatLiveDateTime(row.exp_time_start)}
-                <span className="text-muted-foreground ml-2">{liveExamPickerCourseLine(row)}</span>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs leading-snug text-muted-foreground">
+                <LiveExamPickerMetaItem
+                    icon={<ClockIcon aria-hidden className="size-3.5" />}
+                    label="Start time"
+                    value={liveExamPickerTimeLabel(row.exp_time_start)}
+                />
+                <LiveExamPickerMetaItem
+                    icon={<BookOpenIcon aria-hidden className="size-3.5" />}
+                    label="Course"
+                    value={liveExamPickerMetaText(row.course_name)}
+                />
+                <LiveExamPickerMetaItem
+                    icon={<SignatureIcon aria-hidden className="size-3.5" />}
+                    label="Owner"
+                    value={liveExamPickerMetaText(row.instructor_name)}
+                />
             </span>
         </div>
     )
