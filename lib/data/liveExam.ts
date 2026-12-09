@@ -402,9 +402,8 @@ export function examStatus(
     return 'running'
 }
 
-/** Exam hosts hide the documents section when the running exam has no attached documents; contests always show it. */
-export function liveExamShowsDocuments(kind: SiteKind, exam: RunningExam | null): boolean {
-    if (kind !== 'exam') return true
+/** Live exam and contest hosts hide documents in nav when the running session has none attached. */
+export function liveExamShowsDocuments(_kind: SiteKind, exam: RunningExam | null): boolean {
     return (exam?.documents?.length ?? 0) > 0
 }
 

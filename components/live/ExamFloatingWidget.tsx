@@ -24,6 +24,7 @@ import {
     finishTimeMs,
     formatInstant,
     liveErrorMessage,
+    liveExamShowsDocuments,
 } from '@/lib/data/liveExam'
 import { documentTypeLabel, getDocumentFileIcon } from '@/lib/instructor/documents'
 import {
@@ -78,9 +79,10 @@ const TABS_AFTER_RANKING: { id: ExamFloatingWidgetTabId; label: string; icon: Re
     { id: 'clock', label: 'Clock', icon: <ClockIcon className="size-4 shrink-0" aria-hidden /> },
 ]
 
-function examFloatingWidgetTabs(contest: boolean) {
-    if (contest) return [INFO_TAB, RANKING_TAB, ...TABS_AFTER_RANKING]
-    return [INFO_TAB, ...TABS_AFTER_RANKING]
+function examFloatingWidgetTabs(contest: boolean, showDocuments: boolean) {
+    const core = showDocuments ? TABS_AFTER_RANKING : TABS_AFTER_RANKING.filter((entry) => entry.id !== 'documents')
+    if (contest) return [INFO_TAB, RANKING_TAB, ...core]
+    return [INFO_TAB, ...core]
 }
 
 function formatSubmissionShortTime(timeInMs: number): string {
@@ -592,8 +594,12 @@ function ExamFloatingWidgetInfo({
 export function ExamFloatingWidget({ className }: { className?: string }) {
     const [tab, setTab] = useState<ExamFloatingWidgetTabId>(() => readExamFloatingWidgetTab())
     const session = useExamFloatingWidgetSession()
-    const isContest = useMemo(() => resolveSiteMode(window.location.hostname).kind === 'contest', [])
-    const tabs = useMemo(() => examFloatingWidgetTabs(isContest), [isContest])
+    const siteKind = useMemo(() => resolveSiteMode(window.location.hostname).kind, [])
+    const isContest = siteKind === 'contest'
+    const tabs = useMemo(
+        () => examFloatingWidgetTabs(isContest, liveExamShowsDocuments(siteKind, session.exam)),
+        [isContest, siteKind, session.exam],
+    )
     const now = useNow(!session.loading)
     const liveStatus = session.exam ? examStatus(session.exam, now, session.examMeta) : 'waiting'
     const started = liveStatus !== 'waiting'
