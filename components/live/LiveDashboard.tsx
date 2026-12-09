@@ -17,6 +17,7 @@ import {
     LiveControllerExamResourcesCard,
 } from '@/components/live/LiveControllerExamCard'
 import { LiveExamInfoCard } from '@/components/live/LiveExamInfoCard'
+import { LiveControllerQueueLoadSection } from '@/components/live/LiveControllerQueueLoadSection'
 import { LiveSectionHeading } from '@/components/live/LiveSectionHeading'
 import {
     SmoothCollapsible,
@@ -149,6 +150,7 @@ export function LiveDashboard() {
                         />
                     </div>
                 </section>
+                <LiveControllerQueueLoadSection />
             </LivePage>
         )
     }
