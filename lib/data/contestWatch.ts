@@ -8,6 +8,12 @@ import {
     type Ranking,
 } from '@/lib/jutge_api_client'
 
+/** Public arena contest row; `course_name` and `instructor_name` ship in the next API release. */
+export type ArenaContestListEntry = ArenaContest & {
+    course_name?: string
+    instructor_name?: string
+}
+
 /** Contest identity used in watch URLs: `username:exam_nm`. */
 export function contestExamKey(contest: Pick<ArenaContest, 'username' | 'exam_nm'>): string {
     return `${contest.username}:${contest.exam_nm}`
@@ -70,8 +76,8 @@ export function parseContestExamKey(examKey: string): ArenaRankingIn | null {
     }
 }
 
-export async function fetchArenaContests(): Promise<ArenaContest[]> {
-    return jutge.arena.getContests()
+export async function fetchArenaContests(): Promise<ArenaContestListEntry[]> {
+    return jutge.arena.getContests() as Promise<ArenaContestListEntry[]>
 }
 
 /** Contest title from the public arena list, if the contest is listed. */

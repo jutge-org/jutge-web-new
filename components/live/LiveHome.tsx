@@ -10,7 +10,6 @@ import {
     LogOutIcon,
     RefreshCwIcon,
     SwordsIcon,
-    UserIcon,
 } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -19,6 +18,7 @@ import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { LiveDashboard } from '@/components/live/LiveDashboard'
 import { ApiStatusCard } from '@/components/live/ApiStatusCard'
 import { ContestWatchForm } from '@/components/live/ContestWatchForm'
+import { LiveExamPickerOption, liveExamPickerItemLabel, readyExamToPickerRow } from '@/components/live/LiveExamPicker'
 import { LiveErrorNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
 import { useLiveSession } from '@/components/live/LiveSessionProvider'
 import { SmoothDropdownMenuContent } from '@/components/smoothui/dropdown-menu/animated-content'
@@ -52,7 +52,6 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { formatLiveDateTime } from '@/lib/data/liveExam'
 import { consumeLiveSignInReturnTo } from '@/lib/liveSignInReturn'
 import type { ReadyExam } from '@/lib/jutge_api_client'
 import { isMotionReduced } from '@/lib/reducedMotion'
@@ -499,7 +498,7 @@ function LiveSignIn({
                                 >
                                     {showExamPickerSummary && selectedReadyExam ? (
                                         <div className="pointer-events-none absolute inset-y-0 right-9 left-0 z-10 flex items-center px-2.5 py-2">
-                                            <ReadyExamSelectOption exam={selectedReadyExam} />
+                                            <LiveExamPickerOption row={readyExamToPickerRow(selectedReadyExam)} />
                                         </div>
                                     ) : null}
                                 </ComboboxInput>
@@ -513,7 +512,7 @@ function LiveSignIn({
                                                     className="items-start rounded-none py-3 pr-8 pl-2.5"
                                                     value={item}
                                                 >
-                                                    <ReadyExamSelectOption exam={item.exam} />
+                                                    <LiveExamPickerOption row={readyExamToPickerRow(item.exam)} />
                                                 </ComboboxItem>
                                             </Fragment>
                                         )}
@@ -627,48 +626,8 @@ type ReadyExamItem = {
 }
 
 function toReadyExamItem(exam: ReadyExam): ReadyExamItem {
-    const label = exam.course_name ? `${exam.title} ${exam.course_name}` : exam.title
-    return { value: exam.exam_key, label, exam }
-}
-
-function ReadyExamRoleIcon({ role }: { role: string }) {
-    switch (role) {
-        case 'controller':
-            return (
-                <span className="inline-flex shrink-0 text-foreground" role="img" aria-label="Instructor">
-                    <GraduationCapIcon aria-hidden className="size-3.5" />
-                </span>
-            )
-        case 'administrator':
-            return (
-                <span className="inline-flex shrink-0 text-foreground" role="img" aria-label="Administrator">
-                    <CrownIcon aria-hidden className="size-3.5" />
-                </span>
-            )
-        case 'participant':
-            return (
-                <span className="inline-flex shrink-0 text-foreground" role="img" aria-label="Participant">
-                    <UserIcon aria-hidden className="size-3.5" />
-                </span>
-            )
-        default:
-            return null
-    }
-}
-
-function ReadyExamSelectOption({ exam }: { exam: ReadyExam }) {
-    return (
-        <div className="flex min-w-0 flex-col gap-1 text-left">
-            <span className="flex min-w-0 items-center gap-1.5 leading-snug">
-                <span className="min-w-0 truncate font-medium">{exam.title}</span>
-                <ReadyExamRoleIcon role={exam.role} />
-            </span>
-            <span className="min-w-0 truncate text-xs leading-snug text-muted-foreground">
-                {formatLiveDateTime(exam.exp_time_start)}
-                {exam.course_name ? <span className="text-muted-foreground ml-2">{exam.course_name}</span> : null}
-            </span>
-        </div>
-    )
+    const row = readyExamToPickerRow(exam)
+    return { value: exam.exam_key, label: liveExamPickerItemLabel(row), exam }
 }
 
 function LiveAccountRoleIcons({ instructor, administrator }: { instructor: boolean; administrator: boolean }) {
