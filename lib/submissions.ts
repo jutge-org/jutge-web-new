@@ -40,6 +40,23 @@ export const SUBMISSIONS_COLUMN_LABELS: Record<SubmissionsColumnField, string> =
 
 export type SubmissionsVerdictFilter = 'all' | 'accepted' | 'pending' | 'rejected'
 
+/** Partial-credit score from the API (`Submission.score`), shown in tables when verdict is SC. */
+export function submissionRowVerdictScore(row: Pick<SubmissionRow, 'verdict' | 'score'>): string | null {
+    if (row.verdict !== 'SC') {
+        return null
+    }
+    const trimmed = row.score?.trim()
+    return trimmed ? trimmed : null
+}
+
+export function submissionRowVerdictTableSortValue(
+    row: Pick<SubmissionRow, 'verdict' | 'verdict_info' | 'score'>,
+): string {
+    const score = submissionRowVerdictScore(row)
+    const primary = score ?? row.verdict
+    return [primary, row.verdict_info].filter(Boolean).join(' ')
+}
+
 function buildSubmissionSearchHaystack(row: SubmissionRow): string {
     return [
         row.problem_id,
@@ -47,6 +64,7 @@ function buildSubmissionSearchHaystack(row: SubmissionRow): string {
         row.submission_id,
         row.verdict,
         row.verdictFullName,
+        row.score ?? '',
         row.verdict_info ?? '',
         row.compiler_id,
         row.compilerFullName,
@@ -280,6 +298,7 @@ export type SubmissionRow = {
     iconUrl: string | null
     verdict: string
     verdictFullName: string
+    score: string | null
     verdict_info: string | null
     verdictEmoji?: string
     compiler_id: string
@@ -326,6 +345,7 @@ export function buildSubmissionRow(
         iconUrl,
         verdict,
         verdictFullName: verdictMeta?.name ?? verdict,
+        score: submission.score,
         verdict_info: submission.veredict_info,
         verdictEmoji: verdictMeta?.emoji,
         compiler_id: submission.compiler_id,

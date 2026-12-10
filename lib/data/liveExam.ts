@@ -92,6 +92,7 @@ export async function fetchTutorExamLatestSubmissions(
             iconUrl,
             verdict,
             verdictFullName: verdictMeta?.name ?? verdict,
+            score: null,
             verdict_info: entry.verdict_info,
             verdictEmoji: verdictMeta?.emoji,
             compiler_id: entry.compiler_id,

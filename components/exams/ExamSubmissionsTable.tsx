@@ -9,7 +9,11 @@ import { AgTableAutoHeight } from '@/components/administrator/AgTable'
 import { ProblemIconImage } from '@/components/problems/ProblemIconImage'
 import { ProblemIdLabel } from '@/components/problems/ProblemIdLabel'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import type { SubmissionRow } from '@/lib/submissions'
+import {
+    SubmissionTableVerdictPrimary,
+    SubmissionVerdictTableSuffix,
+} from '@/components/submissions/SubmissionVerdictTableSuffix'
+import { submissionRowVerdictTableSortValue, type SubmissionRow } from '@/lib/submissions'
 
 dayjs.extend(relativeTime)
 
@@ -104,15 +108,15 @@ export function ExamSubmissionsTable({ submissions, showAnnotationColumn = true 
                 cellRenderer: (params: { data: SubmissionRow }) => (
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <span>{params.data.verdict}</span>
+                            <span className="inline-flex min-w-0 items-center gap-1">
+                                <SubmissionTableVerdictPrimary row={params.data} linked={false} />
+                                <SubmissionVerdictTableSuffix row={params.data} />
+                            </span>
                         </TooltipTrigger>
                         <TooltipContent side="top">{params.data.verdictFullName}</TooltipContent>
                     </Tooltip>
                 ),
-                valueGetter: (params: { data: SubmissionRow }) =>
-                    params.data.verdict_info
-                        ? `${params.data.verdict} ${params.data.verdict_info}`
-                        : params.data.verdict,
+                valueGetter: (params: { data: SubmissionRow }) => submissionRowVerdictTableSortValue(params.data),
             },
             {
                 field: 'compiler_id',

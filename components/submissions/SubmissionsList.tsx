@@ -11,12 +11,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { fetchProblemSubmissionsRowsAction, fetchSubmissionsRowsAction } from '@/lib/data/submissionsActions'
 import { AgTableAutoHeight, AgTableFull } from '@/components/administrator/AgTable'
-import { CompilerLink, VerdictLink } from '@/components/documentation/ReferenceLink'
+import { CompilerLink } from '@/components/documentation/ReferenceLink'
 import { EmailAddressText } from '@/components/general/EmailAddressText'
 import { JutgeIllustratedEmptyState } from '@/components/general/JutgeIllustratedEmptyState'
 import { ProblemIconImage } from '@/components/problems/ProblemIconImage'
 import { ProblemIdLabel } from '@/components/problems/ProblemIdLabel'
 import { useSiteMode } from '@/components/SiteModeProvider'
+import {
+    SubmissionTableVerdictPrimary,
+    SubmissionVerdictTableSuffix,
+} from '@/components/submissions/SubmissionVerdictTableSuffix'
 import { SubmissionsListToolbar } from '@/components/submissions/SubmissionsListToolbar'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
@@ -26,6 +30,7 @@ import {
     LIVE_SUBMISSIONS_COLUMN_VISIBILITY,
     PENDING_SUBMISSION_REFRESH_INTERVAL_MS,
     PENDING_SUBMISSION_REFRESH_MAX_COUNT,
+    submissionRowVerdictTableSortValue,
     type ProblemSubmissionRow,
     type SubmissionRow,
     type SubmissionsColumnField,
@@ -285,12 +290,8 @@ export function SubmissionsList(props: SubmissionsListProps) {
                                         {params.data.verdictEmoji}
                                     </span>
                                 ) : null}
-                                <VerdictLink verdictId={params.data.verdict} className="shrink-0 leading-none" />
-                                {params.data.verdict_info ? (
-                                    <span className="min-w-0 truncate text-xs text-muted-foreground">
-                                        {params.data.verdict_info}
-                                    </span>
-                                ) : null}
+                                <SubmissionTableVerdictPrimary row={params.data} />
+                                <SubmissionVerdictTableSuffix row={params.data} />
                             </span>
                         </TooltipTrigger>
                         <TooltipContent side="left" className="flex flex-col">
@@ -299,10 +300,7 @@ export function SubmissionsList(props: SubmissionsListProps) {
                         </TooltipContent>
                     </Tooltip>
                 ),
-                valueGetter: (params: { data: SubmissionRow }) =>
-                    params.data.verdict_info
-                        ? `${params.data.verdict} ${params.data.verdict_info}`
-                        : params.data.verdict,
+                valueGetter: (params: { data: SubmissionRow }) => submissionRowVerdictTableSortValue(params.data),
             },
             {
                 field: 'compiler_id',
