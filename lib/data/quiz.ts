@@ -1,5 +1,5 @@
 import { getCurrentClient } from '@/lib/data/auth'
-import type { QuizAttempt, QuizOverview } from '@/lib/jutge_api_client'
+import type { QuizAttempt, QuizAnswersIn, QuizOverview } from '@/lib/jutge_api_client'
 
 export async function fetchQuizOverview(problem_id: string): Promise<QuizOverview | null> {
     try {
@@ -24,6 +24,15 @@ export async function fetchQuizAttempt(problem_id: string, submission_id: string
     try {
         const client = await getCurrentClient()
         return await client.student.quizzes.get({ problem_id, submission_id })
+    } catch {
+        return null
+    }
+}
+
+export async function saveQuizAttempt(input: QuizAnswersIn): Promise<QuizAttempt | null> {
+    try {
+        const client = await getCurrentClient()
+        return await client.student.quizzes.save(input)
     } catch {
         return null
     }

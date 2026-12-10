@@ -1,4 +1,10 @@
-import type { QuizAnswer, QuizQuestion, QuizQuestionBody } from '@/lib/jutge_api_client'
+import type {
+    QuizAnswer,
+    QuizAnswersIn,
+    QuizAttempt,
+    QuizQuestion,
+    QuizQuestionBody,
+} from '@/lib/jutge_api_client'
 
 export function quizQuestionKind(body: QuizQuestionBody): string {
     if ('placeholder' in body) {
@@ -64,6 +70,22 @@ export function answerFromDraft(question: QuizQuestion): QuizAnswer {
 
 export function answersMapFromQuestions(questions: QuizQuestion[]): Record<string, QuizAnswer> {
     return Object.fromEntries(questions.map((question) => [question.id, answerFromDraft(question)]))
+}
+
+export function buildQuizAnswersIn(
+    attempt: QuizAttempt,
+    answers: Record<string, QuizAnswer>,
+    annotation: string,
+): QuizAnswersIn {
+    return {
+        problem_id: attempt.problem_id,
+        submission_id: attempt.submission_id,
+        annotation,
+        answers: attempt.questions.map((question) => ({
+            id: question.id,
+            answer: answers[question.id] ?? answerFromDraft(question),
+        })),
+    }
 }
 
 export function formatQuizScoreLabel(maxScore: number | null): string | null {

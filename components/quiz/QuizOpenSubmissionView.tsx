@@ -1,7 +1,8 @@
 'use client'
 
 import { SaveIcon, SendIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 
 import { WidgetSpinner } from '@/components/general/WidgetSpinner'
 import {
@@ -15,7 +16,8 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { answersMapFromQuestions, formatQuizScoreLabel } from '@/lib/quizModel'
+import { saveQuizAttempt } from '@/lib/data/quiz'
+import { answersMapFromQuestions, buildQuizAnswersIn, formatQuizScoreLabel } from '@/lib/quizModel'
 import type { QuizAnswer, QuizAttempt } from '@/lib/jutge_api_client'
 
 type QuizOpenSubmissionViewProps =
@@ -57,9 +59,11 @@ function QuizOpenSubmissionContent({
     attempt: QuizAttempt
     submissionId: string
 }) {
-    const initialAnswers = useMemo(() => answersMapFromQuestions(attempt.questions), [attempt.questions])
-    const [answers, setAnswers] = useState<Record<string, QuizAnswer>>(initialAnswers)
+    const [answers, setAnswers] = useState<Record<string, QuizAnswer>>(() =>
+        answersMapFromQuestions(attempt.questions),
+    )
     const [annotation, setAnnotation] = useState(attempt.annotation ?? '')
+    const [saving, setSaving] = useState(false)
     const questionCount = attempt.questions.length
 
     useEffect(() => {
@@ -69,6 +73,23 @@ function QuizOpenSubmissionContent({
 
     function setQuestionAnswer(questionId: string, answer: QuizAnswer) {
         setAnswers((current) => ({ ...current, [questionId]: answer }))
+    }
+
+    async function handleSave() {
+        if (saving) return
+        setSaving(true)
+        try {
+            const saved = await saveQuizAttempt(buildQuizAnswersIn(attempt, answers, annotation))
+            if (!saved) {
+                toast.error('Could not save the quiz.')
+                return
+            }
+            setAnswers(answersMapFromQuestions(saved.questions))
+            setAnnotation(saved.annotation ?? '')
+            toast.success('Answers saved. Buit quiz not submitted yet.')
+        } finally {
+            setSaving(false)
+        }
     }
 
     const hasStatement = attempt.statement.trim().length > 0
@@ -141,7 +162,14 @@ function QuizOpenSubmissionContent({
                                 />
                             </div>
                             <div className="flex shrink-0 flex-wrap items-center gap-2 self-end">
-                                <SmoothButton type="button" variant="candy" color="blue" className="w-36">
+                                <SmoothButton
+                                    type="button"
+                                    variant="candy"
+                                    color="blue"
+                                    className="w-36"
+                                    loading={saving}
+                                    onClick={() => void handleSave()}
+                                >
                                     <SaveIcon aria-hidden />
                                     Save
                                 </SmoothButton>
