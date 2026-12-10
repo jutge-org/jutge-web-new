@@ -635,7 +635,7 @@ export function MainBreadcrumbsInLayout() {
                     </SmoothDropdownMenuContent>
                 </DropdownMenu>
             </div>
-            <Breadcrumb ref={scrollRef} className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin]">
+            <Breadcrumb ref={scrollRef} className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
                 <BreadcrumbList className="flex-nowrap gap-2 text-base text-foreground sm:gap-2">
                     <BreadcrumbItem className="shrink-0">
                         <div className="flex items-center gap-1">
