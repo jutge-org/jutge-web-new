@@ -37,3 +37,12 @@ export async function saveQuizAttempt(input: QuizAnswersIn): Promise<QuizAttempt
         return null
     }
 }
+
+export async function submitQuizAttempt(input: QuizAnswersIn): Promise<QuizAttempt | null> {
+    try {
+        const client = await getCurrentClient()
+        return await client.student.quizzes.submit(input)
+    } catch {
+        return null
+    }
+}

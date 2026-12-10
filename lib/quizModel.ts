@@ -95,6 +95,20 @@ export function formatQuizScoreLabel(maxScore: number | null): string | null {
     return maxScore === 1 ? '1 point' : `${maxScore} points`
 }
 
+export type QuizEarnedBadge = {
+    label: string
+    positive: boolean
+}
+
+export function formatQuizEarnedBadge(earned: number | null, maxScore: number | null): QuizEarnedBadge | null {
+    if (maxScore == null) {
+        return null
+    }
+    const points = earned ?? 0
+    const label = points === 1 ? '1 point' : `${points} points`
+    return { label, positive: points > 0 }
+}
+
 export type FillInSegment = { kind: 'text'; value: string } | { kind: 'blank'; id: string }
 
 /** Split fill-in context on blank placeholder ids (literal keys in the context string). */

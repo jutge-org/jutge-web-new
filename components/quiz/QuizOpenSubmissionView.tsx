@@ -1,6 +1,6 @@
 'use client'
 
-import { SaveIcon, SendIcon } from 'lucide-react'
+import { CircleCheckIcon, SaveIcon, SendIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -16,7 +16,8 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { saveQuizAttempt } from '@/lib/data/quiz'
+import { saveQuizAttempt, submitQuizAttempt } from '@/lib/data/quiz'
+import { invalidateQuizOverview } from '@/hooks/useQuizOverview'
 import { answersMapFromQuestions, buildQuizAnswersIn, formatQuizScoreLabel } from '@/lib/quizModel'
 import type { QuizAnswer, QuizAttempt } from '@/lib/jutge_api_client'
 
@@ -27,10 +28,11 @@ type QuizOpenSubmissionViewProps =
         attempt?: never
     }
     | {
-        loading?: false
-        attempt: QuizAttempt
-        submissionId: string
-    }
+          loading?: false
+          attempt: QuizAttempt
+          submissionId: string
+          onSubmitted?: (attempt: QuizAttempt) => void
+      }
 
 export function QuizOpenSubmissionView(props: QuizOpenSubmissionViewProps) {
     const { submissionId } = props
@@ -48,28 +50,44 @@ export function QuizOpenSubmissionView(props: QuizOpenSubmissionViewProps) {
         )
     }
 
-    const { attempt } = props
-    return <QuizOpenSubmissionContent attempt={attempt} submissionId={submissionId} />
+    const { attempt, onSubmitted } = props
+    return (
+        <QuizOpenSubmissionContent
+            attempt={attempt}
+            submissionId={submissionId}
+            onSubmitted={onSubmitted}
+        />
+    )
 }
 
 function QuizOpenSubmissionContent({
     attempt,
     submissionId,
+    onSubmitted,
 }: {
     attempt: QuizAttempt
     submissionId: string
+    onSubmitted?: (attempt: QuizAttempt) => void
 }) {
     const [answers, setAnswers] = useState<Record<string, QuizAnswer>>(() =>
         answersMapFromQuestions(attempt.questions),
     )
     const [annotation, setAnnotation] = useState(attempt.annotation ?? '')
     const [saving, setSaving] = useState(false)
+    const [submitting, setSubmitting] = useState(false)
+    const [submitConfirmed, setSubmitConfirmed] = useState(false)
     const questionCount = attempt.questions.length
 
     useEffect(() => {
         setAnswers(answersMapFromQuestions(attempt.questions))
         setAnnotation(attempt.annotation ?? '')
     }, [attempt])
+
+    useEffect(() => {
+        if (!submitConfirmed || submitting) return
+        const timer = window.setTimeout(() => setSubmitConfirmed(false), 10_000)
+        return () => window.clearTimeout(timer)
+    }, [submitConfirmed, submitting])
 
     function setQuestionAnswer(questionId: string, answer: QuizAnswer) {
         setAnswers((current) => ({ ...current, [questionId]: answer }))
@@ -86,13 +104,37 @@ function QuizOpenSubmissionContent({
             }
             setAnswers(answersMapFromQuestions(saved.questions))
             setAnnotation(saved.annotation ?? '')
-            toast.success('Answers saved. Buit quiz not submitted yet.')
+            toast.success('Answers saved. Your quiz has not been submitted yet.')
         } finally {
             setSaving(false)
         }
     }
 
+    async function handleSubmitClick() {
+        if (submitting || saving) return
+        if (!submitConfirmed) {
+            setSubmitConfirmed(true)
+            return
+        }
+        setSubmitting(true)
+        try {
+            const submitted = await submitQuizAttempt(buildQuizAnswersIn(attempt, answers, annotation))
+            if (!submitted) {
+                toast.error('Could not submit the quiz.')
+                setSubmitConfirmed(false)
+                return
+            }
+            setSubmitConfirmed(false)
+            invalidateQuizOverview(submitted.problem_id)
+            onSubmitted?.(submitted)
+        } finally {
+            setSubmitting(false)
+        }
+    }
+
     const hasStatement = attempt.statement.trim().length > 0
+    const busy = saving || submitting
+    const submitLabel = submitting ? 'Submitting…' : submitConfirmed ? 'Yes, submit' : 'Submit'
 
     return (
         <QuizReadingTypographyProvider>
@@ -168,14 +210,28 @@ function QuizOpenSubmissionContent({
                                     color="blue"
                                     className="w-36"
                                     loading={saving}
+                                    disabled={busy}
                                     onClick={() => void handleSave()}
                                 >
                                     <SaveIcon aria-hidden />
                                     Save
                                 </SmoothButton>
-                                <SmoothButton type="button" variant="candy" color="blue" className="w-36">
-                                    <SendIcon aria-hidden />
-                                    Submit
+                                <SmoothButton
+                                    type="button"
+                                    variant="candy"
+                                    color={submitConfirmed ? 'green' : 'blue'}
+                                    className="w-36"
+                                    loading={submitting}
+                                    disabled={busy}
+                                    aria-live="polite"
+                                    onClick={() => void handleSubmitClick()}
+                                >
+                                    {submitConfirmed ? (
+                                        <CircleCheckIcon aria-hidden />
+                                    ) : (
+                                        <SendIcon aria-hidden />
+                                    )}
+                                    {submitLabel}
                                 </SmoothButton>
                             </div>
                         </CardContent>

@@ -5,6 +5,7 @@ import { notFound, useParams } from 'next/navigation'
 
 import { AuthedGate } from '@/components/ClientGates'
 import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
+import { QuizGradedSubmissionView } from '@/components/quiz/QuizGradedSubmissionView'
 import { QuizOpenSubmissionView } from '@/components/quiz/QuizOpenSubmissionView'
 import { ProblemDetail } from '@/components/problems/ProblemDetail'
 import { SubmissionDetailView } from '@/components/submissions/SubmissionDetailView'
@@ -126,7 +127,7 @@ function ProblemSubmissionDetailPageContent({
     }, [applyDetail])
 
     useEffect(() => {
-        if (!isQuiz || !core || core.submission.state === 'done') {
+        if (!isQuiz || !core) {
             setQuizAttempt(null)
             return
         }
@@ -187,17 +188,36 @@ function ProblemSubmissionDetailPageContent({
     const showOpenQuizView =
         isQuiz &&
         core &&
-        core.submission.state !== 'done' &&
         quizAttempt !== null &&
         quizAttempt !== undefined &&
         quizAttempt.state === 'open'
 
+    const showGradedQuizView =
+        isQuiz &&
+        core &&
+        quizAttempt !== null &&
+        quizAttempt !== undefined &&
+        quizAttempt.state !== 'open'
+
     const submissionView = !core ? (
         <SubmissionDetailView loading submissionId={submission_id} />
     ) : showOpenQuizView ? (
-        <QuizOpenSubmissionView attempt={quizAttempt} submissionId={submission_id} />
-    ) : isQuiz && core.submission.state !== 'done' && quizAttempt === undefined ? (
-        <QuizOpenSubmissionView loading submissionId={submission_id} />
+        <QuizOpenSubmissionView
+            attempt={quizAttempt}
+            submissionId={submission_id}
+            onSubmitted={(submitted) => {
+                setQuizAttempt(submitted)
+                void applyDetail({ allowNotFound: false })
+            }}
+        />
+    ) : isQuiz && quizAttempt === undefined ? (
+        core.submission.state === 'done' ? (
+            <QuizGradedSubmissionView loading submissionId={submission_id} />
+        ) : (
+            <QuizOpenSubmissionView loading submissionId={submission_id} />
+        )
+    ) : showGradedQuizView ? (
+        <QuizGradedSubmissionView attempt={quizAttempt} core={core} navigation={navigation ?? null} />
     ) : isQuiz && core.submission.state !== 'done' && quizAttempt === null ? (
         <SubmissionDetailView loading submissionId={submission_id} />
     ) : (
