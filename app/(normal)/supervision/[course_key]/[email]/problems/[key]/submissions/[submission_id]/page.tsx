@@ -5,6 +5,7 @@ import { notFound, useParams } from 'next/navigation'
 
 import { useAuth } from '@/components/AuthProvider'
 import { SupervisorGate } from '@/components/ClientGates'
+import { QuizGradedSubmissionView } from '@/components/quiz/QuizGradedSubmissionView'
 import { ProblemDetail } from '@/components/problems/ProblemDetail'
 import { SubmissionDetailView } from '@/components/submissions/SubmissionDetailView'
 import { SubmissionPendingRefresh } from '@/components/submissions/SubmissionPendingRefresh'
@@ -18,6 +19,7 @@ import { useSupervisionProblemShell } from '@/hooks/use-supervision-problem-shel
 import { useSupervisionParams } from '@/hooks/use-supervision-params'
 import type { SubmissionCodeMetricsData } from '@/lib/codeMetrics'
 import {
+    fetchSupervisionQuizAttempt,
     fetchSupervisionSubmissionCodeMetricsForDetail,
     fetchSupervisionSubmissionDetailCore,
     fetchSupervisionSubmissionSections,
@@ -40,6 +42,8 @@ import {
     supervisionBaseBreadcrumbs,
     supervisionProblemBreadcrumbs,
 } from '@/lib/supervision'
+import { isQuizCompilerId, isQuizProblem } from '@/lib/problems'
+import type { QuizAttempt } from '@/lib/jutge_api_client'
 import type { SubmissionNavLinks } from '@/lib/submissions'
 
 export default function SupervisionSubmissionDetailPage() {
@@ -64,6 +68,11 @@ function SupervisionSubmissionDetailPageContent() {
     const [source, setSource] = useState<SubmissionSourceContent | null | undefined>(undefined)
     const [codeMetrics, setCodeMetrics] = useState<SubmissionCodeMetricsData | null | undefined>(undefined)
     const [navigation, setNavigation] = useState<SubmissionNavLinks | null | undefined>(undefined)
+    const [quizAttempt, setQuizAttempt] = useState<QuizAttempt | null | undefined>(undefined)
+
+    const isQuiz =
+        isQuizProblem(shell.detail?.problem.abstract_problem.driver_id) ||
+        isQuizCompilerId(core?.submission.compiler_id)
 
     const loadDetail = useCallback(async () => {
         const resolved = await fetchSupervisionSubmissionDetailCore(context, key, submission_id)
@@ -101,6 +110,7 @@ function SupervisionSubmissionDetailPageContent() {
         setSections(undefined)
         setSource(undefined)
         setCodeMetrics(undefined)
+        setQuizAttempt(undefined)
 
         void (async () => {
             const resolved = await fetchSupervisionSubmissionDetailCore(context, key, submission_id)
@@ -137,6 +147,26 @@ function SupervisionSubmissionDetailPageContent() {
             cancelled = true
         }
     }, [context, key, submission_id])
+
+    useEffect(() => {
+        if (!isQuiz || !core) {
+            setQuizAttempt(null)
+            return
+        }
+
+        let cancelled = false
+        setQuizAttempt(undefined)
+
+        void fetchSupervisionQuizAttempt(context, core.submission.problem_id, submission_id).then((attempt) => {
+            if (!cancelled) {
+                setQuizAttempt(attempt)
+            }
+        })
+
+        return () => {
+            cancelled = true
+        }
+    }, [context, core, isQuiz, submission_id])
 
     useEffect(() => {
         if (!shell.problem_nm) return
@@ -198,7 +228,16 @@ function SupervisionSubmissionDetailPageContent() {
         return supervisionSubmissionTestcaseHref(context, problemId, submission_id, testcase)
     }
 
+    const showQuizReview =
+        isQuiz && core && quizAttempt !== null && quizAttempt !== undefined
+
     const submissionView = !core ? (
+        <SubmissionDetailView loading submissionId={submission_id} />
+    ) : isQuiz && quizAttempt === undefined ? (
+        <QuizGradedSubmissionView loading submissionId={submission_id} />
+    ) : showQuizReview ? (
+        <QuizGradedSubmissionView attempt={quizAttempt} core={core} navigation={navigation ?? null} />
+    ) : isQuiz && quizAttempt === null ? (
         <SubmissionDetailView loading submissionId={submission_id} />
     ) : (
         <>

@@ -10,6 +10,7 @@ import {
     SupervisionProblemNav,
     supervisionProblemNavPropsFromDetail,
 } from '@/components/supervision/SupervisionProblemNav'
+import { useProblemAssets } from '@/hooks/useProblemAssets'
 import { useSupervisionPageMeta, supervisionContextWithMeta } from '@/hooks/use-supervision-page-meta'
 import { useSupervisionProblemShell } from '@/hooks/use-supervision-problem-shell'
 import { useSupervisionParams } from '@/hooks/use-supervision-params'
@@ -31,7 +32,12 @@ function SupervisionProblemPageContent() {
     const baseContext = useSupervisionParams()
     const meta = useSupervisionPageMeta(baseContext)
     const context = useMemo(() => supervisionContextWithMeta(baseContext, meta), [baseContext, meta])
-    const shell = useSupervisionProblemShell({ key, context })
+    const shell = useSupervisionProblemShell({ key, context, includeAssets: false })
+    const { assets, assetsLoading } = useProblemAssets(
+        shell.detail?.problem.problem_id,
+        shell.detail?.problem.abstract_problem.driver_id,
+    )
+    const detailData = shell.detail && assets ? { ...shell.detail, ...assets } : shell.detail
 
     if (shell.detail === null) {
         notFound()
@@ -60,10 +66,11 @@ function SupervisionProblemPageContent() {
 
     return (
         <SupervisionPageShell context={context} courseTitle={meta?.courseTitle} breadcrumbs={breadcrumbs}>
-            {shell.detail ? (
+            {detailData ? (
                 <ProblemDetail
                     pageKey={key}
-                    data={shell.detail}
+                    data={detailData}
+                    assetsLoading={assetsLoading}
                     status={shell.status}
                     readOnly
                     showNav={false}

@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-10T14:53:26.879Z
+ * This file has been automatically generated at 2026-12-10T16:28:59.118Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -4796,6 +4796,22 @@ class Module_tutor_normalSupervision_submissions {
             "tutor.normalSupervision.submissions.getTestcaseAnalysis",
             data,
         )
+        return output
+    }
+
+    /**
+     * Get a student quiz attempt. The answer key is not included.
+     *
+     * 🗂️ Domains: jutge
+     * 🔐 Authentication: tutorOrAdmin
+     */
+    async getQuiz(data: {
+        course_key: string
+        email: string
+        problem_id: string
+        submission_id: string
+    }): Promise<QuizAttempt> {
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getQuiz", data)
         return output
     }
 }

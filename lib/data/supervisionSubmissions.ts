@@ -32,6 +32,7 @@ import type {
     AllTables,
     CompilationErrors,
     JutgeApiClient,
+    QuizAttempt,
     Scoring,
     ScoringPart,
     Submission,
@@ -267,6 +268,29 @@ async function fetchSupervisionSubmissionCodeMetrics(
 
         return buildSubmissionCodeMetricsData(userMetrics, solutionMetrics)
     })
+}
+
+export async function fetchSupervisionQuizAttempt(
+    ctx: SupervisionContext,
+    problem_id: string,
+    submission_id: string,
+): Promise<QuizAttempt | null> {
+    try {
+        return await withSupervisionClient(ctx, (client) => {
+            if (isExamSupervision(ctx)) {
+                return client.tutor.examSupervision.submissions.getQuiz({
+                    email: ctx.email,
+                    problem_id,
+                    submission_id,
+                })
+            }
+            return client.tutor.normalSupervision.submissions.getQuiz(
+                tutorSubmissionParams(ctx, problem_id, submission_id),
+            )
+        })
+    } catch {
+        return null
+    }
 }
 
 export async function fetchSupervisionSubmissionDetailCore(
