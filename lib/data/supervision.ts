@@ -158,6 +158,27 @@ export async function fetchSupervisionStudentProfile(
     }
 }
 
+/** Data URL suitable for `<img src={...} />`, or `null` when the student has no avatar or fetch fails. */
+export async function fetchSupervisionStudentAvatarDataUrl(
+    email: string,
+    scope: SupervisionScope = 'course',
+): Promise<string | null> {
+    try {
+        const avatar =
+            scope === 'exam'
+                ? await withExamControllerClient((client) => client.tutor.examSupervision.profile.getAvatar(email))
+                : await withSupervisorClient((client) => client.tutor.normalSupervision.profile.getAvatar(email))
+        if (avatar.data.length === 0) {
+            return null
+        }
+        const b64 = Buffer.from(avatar.data).toString('base64')
+        const mime = avatar.type || 'image/png'
+        return `data:${mime};base64,${b64}`
+    } catch {
+        return null
+    }
+}
+
 export async function fetchAdminSupervisionStudentPageData(email: string): Promise<SupervisionStudentPageData | null> {
     let profile: PublicProfile
     let submissions: TutorSubmission[]

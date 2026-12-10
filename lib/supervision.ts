@@ -97,6 +97,10 @@ export function supervisionHref(courseKey: string, email: string, scope: Supervi
     return `/supervision/${courseKey}/${segment}`
 }
 
+export function supervisionProfileHref(ctx: SupervisionContext): string {
+    return `${supervisionHref(ctx.courseKey, ctx.email, supervisionScopeOf(ctx))}/profile`
+}
+
 export function adminSupervisionHref(email: string): string {
     return supervisionHref(ADMIN_SUPERVISION_ROUTE_KEY, email, 'admin')
 }

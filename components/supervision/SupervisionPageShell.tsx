@@ -9,7 +9,7 @@ import {
 } from '@/components/supervision/SupervisionStudentProfileCard'
 import { fetchSupervisionStudentProfile } from '@/lib/data/supervision'
 import type { PublicProfile } from '@/lib/jutge_api_client'
-import type { SupervisionContext } from '@/lib/supervision'
+import { supervisionProfileHref, type SupervisionContext } from '@/lib/supervision'
 import type { MainBreadcrumbSegment } from '@/store/MainBreadcrumbs'
 
 type SupervisionPageShellProps = {
@@ -35,6 +35,7 @@ export function SupervisionPageShell({
             courseTitle?.trim() ||
             (context.scope === 'exam' ? 'Exam' : context.scope === 'admin' ? 'Administrator supervision' : context.courseKey),
     }
+    const profileHref = supervisionProfileHref(context)
 
     useEffect(() => {
         if (profileProp !== undefined) {
@@ -59,7 +60,7 @@ export function SupervisionPageShell({
         <div className="flex flex-col gap-6">
             <MainBreadcrumbs breadcrumbs={breadcrumbs} />
             {profile ? (
-                <SupervisionStudentProfileCard profile={profile} course={course} />
+                <SupervisionStudentProfileCard profile={profile} course={course} profileHref={profileHref} />
             ) : profile === null ? (
                 <SupervisionStudentProfileCard
                     profile={{
@@ -69,6 +70,7 @@ export function SupervisionPageShell({
                         nickname: null,
                     }}
                     course={course}
+                    profileHref={profileHref}
                 />
             ) : (
                 <SupervisionStudentProfileCardLoading />
