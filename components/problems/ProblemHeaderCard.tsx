@@ -11,7 +11,9 @@ import { launchAcceptedConfetti } from '@/components/problems/celebrateAccepted'
 import { ProblemIconImage } from '@/components/problems/ProblemIconImage'
 import { ProblemInformation } from '@/components/problems/ProblemInformation'
 import { ProblemStatusIcon } from '@/components/problems/ProblemStatusIcon'
+import { ProblemQuizTakeButton } from '@/components/problems/ProblemQuizTakeButton'
 import { ProblemSubmitButton } from '@/components/problems/ProblemSubmitButton'
+import { useQuizOverview } from '@/hooks/useQuizOverview'
 import { ProblemTypeIcon } from '@/components/problems/ProblemTypeIcon'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -34,6 +36,7 @@ type ProblemHeaderCardProps = {
     status?: AbstractStatus | null
     defaultCompilerId?: string | null
     showActions?: boolean
+    showQuizActions?: boolean
     supervisionContext?: SupervisionContext
     /** Pull the card up into the sticky header, matching PageTitle. */
     overlapHeader?: boolean
@@ -128,11 +131,16 @@ export function ProblemHeaderCard({
     status,
     defaultCompilerId,
     showActions = false,
+    showQuizActions = false,
     supervisionContext,
     overlapHeader = true,
 }: ProblemHeaderCardProps) {
     const { problem } = data
     const { blocked: liveParticipantBlocked } = useLiveProblemParticipantUi()
+    const { overview, overviewLoading, reloadOverview } = useQuizOverview(
+        problem.problem_id,
+        showQuizActions,
+    )
     const iconUrl = problemIconUrl(problem.abstract_problem.icon)
     const isAccepted = status?.status === 'accepted'
 
@@ -228,6 +236,25 @@ export function ProblemHeaderCard({
                                     problemId={problem.problem_id}
                                     compilers={data.compilers}
                                     defaultCompilerId={defaultCompilerId}
+                                />
+                            </ProblemHeaderAction>
+                        </div>
+                    ) : null}
+                    {showQuizActions && !liveParticipantBlocked ? (
+                        <div className="flex shrink-0 items-center gap-4">
+                            <ProblemHeaderNavButton href={`/problems/${pageKey}`} label="Show statement">
+                                <ScrollIcon className="size-8 stroke-[1.5] shrink-0" aria-hidden />
+                            </ProblemHeaderNavButton>
+                            <ProblemHeaderNavButton href={`/problems/${pageKey}/submissions`} label="List submissions">
+                                <ListTodoIcon className="size-8 stroke-[1.5] shrink-0" aria-hidden />
+                            </ProblemHeaderNavButton>
+                            <ProblemHeaderAction>
+                                <ProblemQuizTakeButton
+                                    pageKey={pageKey}
+                                    problemId={problem.problem_id}
+                                    overview={overview}
+                                    overviewLoading={overviewLoading}
+                                    onOverviewChange={reloadOverview}
                                 />
                             </ProblemHeaderAction>
                         </div>

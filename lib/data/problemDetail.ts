@@ -1,5 +1,5 @@
 import { getCurrentClient, getPreferredLanguageId, getProblemsApiClient, tryGetCurrentUser } from '@/lib/data/auth'
-import { isGraphicProblem, parseProblemKey, splitProblemId } from '@/lib/problems'
+import { isGraphicProblem, isQuizProblem, parseProblemKey, splitProblemId } from '@/lib/problems'
 import { resolveProblemIdFromAbstract } from '@/lib/problemVariants'
 import {
     type JutgeApiClient,
@@ -254,6 +254,22 @@ export async function fetchProblemAssets(
 ): Promise<ProblemDetailAssets | null> {
     try {
         const client = await getProblemsApiClient()
+
+        if (isQuizProblem(driverId)) {
+            const [shortHtmlStatement, languages] = await Promise.all([
+                client.problems.getShortHtmlStatement(problemId),
+                fetchLanguages(),
+            ])
+
+            return {
+                shortHtmlStatement,
+                templates: [],
+                sampleSession: null,
+                publicTestcases: [],
+                languages,
+            }
+        }
+
         const sampleSession = await fetchSampleSession(client, problemId)
 
         if (sampleSession !== null) {

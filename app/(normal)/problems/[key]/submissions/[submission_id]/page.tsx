@@ -5,6 +5,7 @@ import { notFound, useParams } from 'next/navigation'
 
 import { AuthedGate } from '@/components/ClientGates'
 import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
+import { QuizOpenSubmissionView } from '@/components/quiz/QuizOpenSubmissionView'
 import { ProblemDetail } from '@/components/problems/ProblemDetail'
 import { SubmissionDetailView } from '@/components/submissions/SubmissionDetailView'
 import { SubmissionPendingRefresh } from '@/components/submissions/SubmissionPendingRefresh'
@@ -23,6 +24,9 @@ import {
     type SubmissionDetailSections,
     type SubmissionSourceContent,
 } from '@/lib/data/submissions'
+import { fetchQuizAttempt } from '@/lib/data/quiz'
+import { isQuizCompilerId, isQuizProblem } from '@/lib/problems'
+import type { QuizAttempt } from '@/lib/jutge_api_client'
 
 export default function ProblemSubmissionDetailPage() {
     return (
@@ -54,6 +58,11 @@ function ProblemSubmissionDetailPageContent({
     const [source, setSource] = useState<SubmissionSourceContent | null | undefined>(undefined)
     const [codeMetrics, setCodeMetrics] = useState<SubmissionCodeMetricsData | null | undefined>(undefined)
     const [navigation, setNavigation] = useState<SubmissionNavLinks | null | undefined>(undefined)
+    const [quizAttempt, setQuizAttempt] = useState<QuizAttempt | null | undefined>(undefined)
+
+    const isQuiz =
+        isQuizProblem(shell.detail?.problem.abstract_problem.driver_id) ||
+        isQuizCompilerId(core?.submission.compiler_id)
 
     const applyDetail = useCallback(
         async (options?: { cancelled?: () => boolean; allowNotFound?: boolean }) => {
@@ -107,6 +116,7 @@ function ProblemSubmissionDetailPageContent({
         setSections(undefined)
         setSource(undefined)
         setCodeMetrics(undefined)
+        setQuizAttempt(undefined)
 
         void applyDetail({ cancelled: () => cancelled })
 
@@ -114,6 +124,26 @@ function ProblemSubmissionDetailPageContent({
             cancelled = true
         }
     }, [applyDetail])
+
+    useEffect(() => {
+        if (!isQuiz || !core || core.submission.state === 'done') {
+            setQuizAttempt(null)
+            return
+        }
+
+        let cancelled = false
+        setQuizAttempt(undefined)
+
+        void fetchQuizAttempt(core.submission.problem_id, submission_id).then((attempt) => {
+            if (!cancelled) {
+                setQuizAttempt(attempt)
+            }
+        })
+
+        return () => {
+            cancelled = true
+        }
+    }, [core, isQuiz, submission_id])
 
     useEffect(() => {
         if (!shell.problem_nm) return
@@ -154,7 +184,21 @@ function ProblemSubmissionDetailPageContent({
     const codeHref = `${submissionHref}/code`
     const access = hasInstructorProblemAccess(shell.isInstructorOwner, isAdministrator)
     const debugHref = access === true ? `${submissionHref}/debug/view` : undefined
+    const showOpenQuizView =
+        isQuiz &&
+        core &&
+        core.submission.state !== 'done' &&
+        quizAttempt !== null &&
+        quizAttempt !== undefined &&
+        quizAttempt.state === 'open'
+
     const submissionView = !core ? (
+        <SubmissionDetailView loading submissionId={submission_id} />
+    ) : showOpenQuizView ? (
+        <QuizOpenSubmissionView attempt={quizAttempt} submissionId={submission_id} />
+    ) : isQuiz && core.submission.state !== 'done' && quizAttempt === undefined ? (
+        <QuizOpenSubmissionView loading submissionId={submission_id} />
+    ) : isQuiz && core.submission.state !== 'done' && quizAttempt === null ? (
         <SubmissionDetailView loading submissionId={submission_id} />
     ) : (
         <>

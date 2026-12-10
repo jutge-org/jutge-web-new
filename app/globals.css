@@ -380,6 +380,23 @@
     max-width: 36em;
 }
 
+.statement-section .quiz-reading-prose {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    max-width: none;
+}
+
+.statement-section .quiz-reading-prose :where(p, li, blockquote, td, th, span) {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+}
+
+.statement-section .quiz-choice-row .quiz-reading-prose :where(p) {
+    margin: 0;
+}
+
 .statement-section--et-book {
     font-family: 'et-book', Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
 }

@@ -8,11 +8,10 @@ import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
 import { PageTitle } from '@/components/general/PageTitle'
 import { ProblemDetail } from '@/components/problems/ProblemDetail'
 import { ProblemNotFoundView } from '@/components/problems/ProblemNotFoundView'
-import { QuizProblemUnsupportedCard } from '@/components/problems/QuizProblemUnsupportedCard'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import { useProblemAssets } from '@/hooks/useProblemAssets'
 import { useProblemShell } from '@/hooks/useProblemShell'
-import { isQuizProblem, parseProblemKey } from '@/lib/problems'
+import { parseProblemKey } from '@/lib/problems'
 import { problemBaseBreadcrumbs, problemLoadedBreadcrumbs } from '@/lib/problemBreadcrumbs'
 
 export default function ProblemPage() {
@@ -43,25 +42,6 @@ export default function ProblemPage() {
             )
         }
         notFound()
-    }
-
-    if (shell.detail && isQuizProblem(shell.detail.problem.abstract_problem.driver_id)) {
-        const { problem } = shell.detail
-        return (
-            <div className="flex flex-col gap-6">
-                <MainBreadcrumbs
-                    breadcrumbs={problemLoadedBreadcrumbs(key, problem.problem_nm, problem.title, [], authenticated)}
-                />
-                {!authLoading && !authenticated ? (
-                    <PageTitle section="/problems" authenticated={false} hidden={false} />
-                ) : null}
-                <QuizProblemUnsupportedCard
-                    title={problem.title}
-                    problemNm={problem.problem_nm}
-                    author={problem.abstract_problem.author}
-                />
-            </div>
-        )
     }
 
     const breadcrumbs = shell.detail

@@ -155,8 +155,16 @@ export function isQuizProblem(driverId: string | null | undefined): boolean {
     return driverId === 'quiz'
 }
 
+export function isQuizCompilerId(compilerId: string | null | undefined): boolean {
+    return compilerId?.toLowerCase() === 'quiz'
+}
+
 export function isGameProblem(driverId: string | null | undefined): boolean {
     return driverId === 'game'
+}
+
+export function problemSupportsSolutionsAndTestcases(driverId: string | null | undefined): boolean {
+    return !isGameProblem(driverId) && !isQuizProblem(driverId)
 }
 
 export function isProblemDeprecated(problem: Pick<Problem, 'abstract_problem'>): boolean {

@@ -1,0 +1,413 @@
+'use client'
+
+import { QuizMarkdown } from '@/components/quiz/QuizMarkdown'
+import { QuizReadingTypographySurface } from '@/components/quiz/QuizReadingTypography'
+import { QuizSortableList } from '@/components/quiz/QuizSortableList'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { quizQuestionKind, splitFillInContext, type FillInSegment } from '@/lib/quizModel'
+import type { QuizAnswer, QuizQuestion } from '@/lib/jutge_api_client'
+
+type QuizQuestionAnswerProps = {
+    problemId: string
+    question: QuizQuestion
+    answer: QuizAnswer
+    onAnswerChange: (answer: QuizAnswer) => void
+}
+
+export function QuizQuestionAnswer({ problemId, question, answer, onAnswerChange }: QuizQuestionAnswerProps) {
+    const kind = quizQuestionKind(question.body)
+
+    switch (kind) {
+        case 'OpenQuestion':
+            return (
+                <OpenQuestionInput
+                    problemId={problemId}
+                    question={question}
+                    answer={answer}
+                    onAnswerChange={onAnswerChange}
+                />
+            )
+        case 'MultipleChoice':
+            return (
+                <MultipleChoiceInput
+                    problemId={problemId}
+                    question={question}
+                    answer={answer}
+                    onAnswerChange={onAnswerChange}
+                />
+            )
+        case 'FillIn':
+            return <FillInInput question={question} answer={answer} onAnswerChange={onAnswerChange} />
+        case 'Ordering':
+            return (
+                <OrderingInput
+                    problemId={problemId}
+                    question={question}
+                    answer={answer}
+                    onAnswerChange={onAnswerChange}
+                />
+            )
+        case 'Matching':
+            return (
+                <MatchingInput
+                    problemId={problemId}
+                    question={question}
+                    answer={answer}
+                    onAnswerChange={onAnswerChange}
+                />
+            )
+        default:
+            return (
+                <SingleChoiceInput
+                    problemId={problemId}
+                    question={question}
+                    answer={answer}
+                    onAnswerChange={onAnswerChange}
+                />
+            )
+    }
+}
+
+type SharedProps = {
+    problemId: string
+    question: QuizQuestion
+    answer: QuizAnswer
+    onAnswerChange: (answer: QuizAnswer) => void
+}
+
+const choiceRowClassName =
+    'quiz-choice-row grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2.5 gap-y-0 text-inherit font-normal leading-normal text-foreground'
+
+/** ~1em control, nudged to the cap-height center of the first text line (scales with reading font). */
+const choiceControlClassName = 'mt-[0.34em] size-[0.95em] shrink-0'
+
+function SingleChoiceInput({ problemId, question, answer, onAnswerChange }: SharedProps) {
+    if (!('choices' in question.body)) {
+        return null
+    }
+
+    const selected = 'choice_id' in answer ? (answer.choice_id ?? '') : ''
+
+    return (
+        <QuizReadingTypographySurface>
+            <RadioGroup
+                value={selected}
+                onValueChange={(choiceId) =>
+                    onAnswerChange({ type: question.body.type, choice_id: choiceId || null })
+                }
+                className="gap-3"
+            >
+                {question.body.choices.map((choice) => {
+                    const choiceFieldId = `${question.id}-${choice.id}`
+                    return (
+                        <label key={choice.id} htmlFor={choiceFieldId} className={choiceRowClassName}>
+                            <RadioGroupItem
+                                value={choice.id}
+                                id={choiceFieldId}
+                                className={choiceControlClassName}
+                            />
+                            <QuizMarkdown problemId={problemId}>{choice.text}</QuizMarkdown>
+                        </label>
+                    )
+                })}
+            </RadioGroup>
+        </QuizReadingTypographySurface>
+    )
+}
+
+function MultipleChoiceInput({ problemId, question, answer, onAnswerChange }: SharedProps) {
+    if (!('choices' in question.body)) {
+        return null
+    }
+
+    const selected = 'choice_ids' in answer ? new Set(answer.choice_ids) : new Set<string>()
+
+    return (
+        <MultipleChoiceCheckboxes
+            choices={question.body.choices}
+            selected={selected}
+            questionId={question.id}
+            problemId={problemId}
+            onToggle={(choiceId, checked) => {
+                const next = new Set(selected)
+                if (checked) {
+                    next.add(choiceId)
+                } else {
+                    next.delete(choiceId)
+                }
+                onAnswerChange({
+                    type: question.body.type,
+                    choice_ids: [...next],
+                })
+            }}
+        />
+    )
+}
+
+function MultipleChoiceCheckboxes({
+    choices,
+    selected,
+    questionId,
+    problemId,
+    onToggle,
+}: {
+    choices: { id: string; text: string }[]
+    selected: Set<string>
+    questionId: string
+    problemId: string
+    onToggle: (choiceId: string, checked: boolean) => void
+}) {
+    return (
+        <QuizReadingTypographySurface className="flex flex-col gap-3">
+            {choices.map((choice) => {
+                const choiceFieldId = `${questionId}-${choice.id}`
+                const checked = selected.has(choice.id)
+                return (
+                    <label key={choice.id} htmlFor={choiceFieldId} className={choiceRowClassName}>
+                        <Checkbox
+                            id={choiceFieldId}
+                            checked={checked}
+                            onCheckedChange={(value) => onToggle(choice.id, value === true)}
+                            className={choiceControlClassName}
+                        />
+                        <QuizMarkdown problemId={problemId}>{choice.text}</QuizMarkdown>
+                    </label>
+                )
+            })}
+        </QuizReadingTypographySurface>
+    )
+}
+
+function OpenQuestionInput({ question, answer, onAnswerChange }: SharedProps) {
+    const placeholder = 'placeholder' in question.body ? question.body.placeholder : ''
+    const text = 'text' in answer ? answer.text : ''
+
+    return (
+        <Textarea
+            value={text}
+            rows={8}
+            placeholder={placeholder}
+            onChange={(event) =>
+                onAnswerChange({
+                    type: question.body.type,
+                    text: event.target.value,
+                })
+            }
+        />
+    )
+}
+
+function FillInInput({
+    question,
+    answer,
+    onAnswerChange,
+}: {
+    question: QuizQuestion
+    answer: QuizAnswer
+    onAnswerChange: (answer: QuizAnswer) => void
+}) {
+    if (!('context' in question.body)) {
+        return null
+    }
+
+    const blanks = question.body.blanks
+    const blankIds = blanks.map((blank) => blank.id)
+    const segments = splitFillInContext(question.body.context, blankIds)
+    const values = 'blanks' in answer ? answer.blanks : {}
+
+    function setBlankValue(id: string, value: string) {
+        onAnswerChange({
+            type: question.body.type,
+            blanks: { ...values, [id]: value },
+        })
+    }
+
+    return (
+        <div className="text-sm leading-relaxed text-muted-foreground">
+            <FillInSegments
+                segments={segments}
+                blanks={blanks}
+                values={values}
+                onBlankChange={setBlankValue}
+            />
+        </div>
+    )
+}
+
+function FillInSegments({
+    segments,
+    blanks,
+    values,
+    onBlankChange,
+}: {
+    segments: FillInSegment[]
+    blanks: { id: string; maxlength: number; placeholder: string | null; options: string[] | null }[]
+    values: Record<string, string>
+    onBlankChange: (id: string, value: string) => void
+}) {
+    const blankById = Object.fromEntries(blanks.map((blank) => [blank.id, blank]))
+
+    return (
+        <>
+            {segments.map((segment, index) => {
+                if (segment.kind === 'text') {
+                    if (!segment.value) {
+                        return null
+                    }
+                    return (
+                        <span key={`text-${index}`} className="whitespace-pre-wrap">
+                            {segment.value}
+                        </span>
+                    )
+                }
+
+                const blank = blankById[segment.id]
+                if (!blank) {
+                    return null
+                }
+
+                const value = values[segment.id] ?? ''
+                const fieldId = `fillin-${segment.id}`
+
+                if (blank.options && blank.options.length > 0) {
+                    return (
+                        <span key={segment.id} className="mx-0.5 inline-flex align-middle">
+                            <Select
+                                value={value || undefined}
+                                onValueChange={(next) => onBlankChange(segment.id, next)}
+                            >
+                                <SelectTrigger id={fieldId} size="sm" className="h-8 w-auto min-w-24">
+                                    <SelectValue placeholder={blank.placeholder ?? '…'} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {blank.options.map((option) => (
+                                        <SelectItem key={option} value={option}>
+                                            {option}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </span>
+                    )
+                }
+
+                const widthCh = Math.max(6, Math.min(blank.maxlength, 24))
+
+                return (
+                    <span key={segment.id} className="mx-0.5 inline-flex align-middle">
+                        <Input
+                            id={fieldId}
+                            value={value}
+                            maxLength={blank.maxlength}
+                            placeholder={blank.placeholder ?? undefined}
+                            onChange={(event) => onBlankChange(segment.id, event.target.value)}
+                            className="inline-flex h-8 font-mono text-sm"
+                            style={{ width: `${widthCh}ch` }}
+                        />
+                    </span>
+                )
+            })}
+        </>
+    )
+}
+
+function OrderingInput({ problemId, question, answer, onAnswerChange }: SharedProps) {
+    if (!('items' in question.body) || !('label' in question.body)) {
+        return null
+    }
+
+    const labels = Object.fromEntries(question.body.items.map((item) => [item.id, item.text]))
+    const itemIds = 'item_ids' in answer ? answer.item_ids : question.body.items.map((item) => item.id)
+
+    return (
+        <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-foreground">{question.body.label}</p>
+            <QuizSortableList
+                problemId={problemId}
+                itemIds={itemIds}
+                itemLabels={labels}
+                ariaLabel="Ordering question"
+                onReorder={(next) =>
+                    onAnswerChange({
+                        type: question.body.type,
+                        item_ids: next,
+                    })
+                }
+            />
+        </div>
+    )
+}
+
+function MatchingInput({ problemId, question, answer, onAnswerChange }: SharedProps) {
+    if (!('left' in question.body) || !('right' in question.body)) {
+        return null
+    }
+
+    const leftLabels = Object.fromEntries(question.body.left.map((item) => [item.id, item.text]))
+    const rightLabels = Object.fromEntries(question.body.right.map((item) => [item.id, item.text]))
+
+    let leftOrder = question.body.left.map((item) => item.id)
+    let rightOrder = question.body.right.map((item) => item.id)
+
+    if ('pairs' in answer && answer.pairs.length > 0) {
+        const pairedLeft = answer.pairs.map((pair) => pair.left_id)
+        const pairedRight = answer.pairs.map((pair) => pair.right_id)
+        if (pairedLeft.length === leftOrder.length) {
+            leftOrder = pairedLeft
+        }
+        if (pairedRight.length === rightOrder.length) {
+            rightOrder = pairedRight
+        }
+    }
+
+    function emitPairs(nextLeft: string[], nextRight: string[]) {
+        const limit = Math.min(nextLeft.length, nextRight.length)
+        const pairs = []
+        for (let index = 0; index < limit; index += 1) {
+            pairs.push({ left_id: nextLeft[index]!, right_id: nextRight[index]! })
+        }
+        onAnswerChange({
+            type: question.body.type,
+            pairs,
+        })
+    }
+
+    const columnLabels = Array.isArray(question.body.labels)
+        ? question.body.labels.map((label) => String(label))
+        : []
+
+    return (
+        <div className="grid gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium text-foreground">{columnLabels[0] ?? 'Left column'}</p>
+                <QuizSortableList
+                    problemId={problemId}
+                    itemIds={leftOrder}
+                    itemLabels={leftLabels}
+                    ariaLabel="Matching left column"
+                    onReorder={(next) => emitPairs(next, rightOrder)}
+                />
+            </div>
+            <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium text-foreground">{columnLabels[1] ?? 'Right column'}</p>
+                <QuizSortableList
+                    problemId={problemId}
+                    itemIds={rightOrder}
+                    itemLabels={rightLabels}
+                    ariaLabel="Matching right column"
+                    onReorder={(next) => emitPairs(leftOrder, next)}
+                />
+            </div>
+        </div>
+    )
+}

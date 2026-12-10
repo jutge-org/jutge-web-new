@@ -37,6 +37,8 @@ type ProblemStatementProps = {
     problemId: string
     shortHtmlStatement: string
     templates: string[]
+    /** Quiz problems show the statement without PDF, ZIP, or template downloads. */
+    showDownloads?: boolean
 }
 
 const downloadTileClassName =
@@ -90,7 +92,12 @@ export function ProblemStatementSkeleton() {
     )
 }
 
-export function ProblemStatement({ problemId, shortHtmlStatement, templates }: ProblemStatementProps) {
+export function ProblemStatement({
+    problemId,
+    shortHtmlStatement,
+    templates,
+    showDownloads = true,
+}: ProblemStatementProps) {
     const [fontScale, setFontScale] = useFontScalePreference(STATEMENT_FONT_SCALE_KEY)
     const { statementEtBook, setStatementEtBook } = useAppearancePreferences()
     const statementFontAriaLabel = `Statement font: ${STATEMENT_FONT_LABELS[statementEtBook]}`
@@ -201,41 +208,43 @@ export function ProblemStatement({ problemId, shortHtmlStatement, templates }: P
                     </CardAction>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-2">
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            type="button"
-                            onClick={() => handleDownload(() => downloadProblemPdf(problemId))}
-                            aria-label="Download problem statement as PDF"
-                            className={downloadTileClassName}
-                        >
-                            <FileTextIcon className="size-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden />
-                            <span className={downloadTileLabelClassName}>pdf</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => handleDownload(() => downloadProblemZip(problemId))}
-                            aria-label="Download problem files as ZIP"
-                            className={downloadTileClassName}
-                        >
-                            <FileArchiveIcon
-                                className="size-4 shrink-0 text-amber-600 dark:text-amber-400"
-                                aria-hidden
-                            />
-                            <span className={downloadTileLabelClassName}>zip</span>
-                        </button>
-                        {templates.map((template) => (
+                    {showDownloads ? (
+                        <div className="flex flex-wrap gap-2">
                             <button
-                                key={template}
                                 type="button"
-                                onClick={() => handleDownload(() => downloadProblemTemplate(problemId, template))}
-                                aria-label={`Download ${template}`}
+                                onClick={() => handleDownload(() => downloadProblemPdf(problemId))}
+                                aria-label="Download problem statement as PDF"
                                 className={downloadTileClassName}
                             >
-                                <FileIcon className={getTemplateIconClassName(template)} aria-hidden />
-                                <span className={downloadTileLabelClassName}>{template}</span>
+                                <FileTextIcon className="size-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden />
+                                <span className={downloadTileLabelClassName}>pdf</span>
                             </button>
-                        ))}
-                    </div>
+                            <button
+                                type="button"
+                                onClick={() => handleDownload(() => downloadProblemZip(problemId))}
+                                aria-label="Download problem files as ZIP"
+                                className={downloadTileClassName}
+                            >
+                                <FileArchiveIcon
+                                    className="size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                                    aria-hidden
+                                />
+                                <span className={downloadTileLabelClassName}>zip</span>
+                            </button>
+                            {templates.map((template) => (
+                                <button
+                                    key={template}
+                                    type="button"
+                                    onClick={() => handleDownload(() => downloadProblemTemplate(problemId, template))}
+                                    aria-label={`Download ${template}`}
+                                    className={downloadTileClassName}
+                                >
+                                    <FileIcon className={getTemplateIconClassName(template)} aria-hidden />
+                                    <span className={downloadTileLabelClassName}>{template}</span>
+                                </button>
+                            ))}
+                        </div>
+                    ) : null}
                     <div
                         className={cn(
                             'statement-section text-foreground',

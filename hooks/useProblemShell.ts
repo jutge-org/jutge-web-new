@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 
 import { useAuth } from '@/components/AuthProvider'
 import jutge from '@/lib/jutge'
-import { isGameProblem, parseProblemKey } from '@/lib/problems'
+import { isGameProblem, isQuizProblem, parseProblemKey } from '@/lib/problems'
 import {
     fetchInstructorOwnsProblem,
     fetchProblemDetail,
@@ -105,12 +105,13 @@ export function useProblemShell({
 
         let cancelled = false
         const isGame = isGameProblem(driverId)
+        const isQuiz = isQuizProblem(driverId)
 
         void fetchInstructorOwnsProblem(problemNmForStatus).then((owns) => {
             if (!cancelled) setIsInstructorOwner(owns)
         })
 
-        if (isAuthenticated && !isGame) {
+        if (isAuthenticated && !isGame && !isQuiz) {
             void fetchProblemStatus(jutge, problemNmForStatus).then((result) => {
                 if (!cancelled) setStatus(result)
             })

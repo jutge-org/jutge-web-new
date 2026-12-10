@@ -7,7 +7,7 @@ import { useAuth } from '@/components/AuthProvider'
 import { SubNav } from '@/components/general/SubNav'
 import { useInstructorOwnsProblem } from '@/hooks/use-supervision-problem-shell'
 import { computeProblemInstructorNavTabs } from '@/lib/data/instructorSharedResources'
-import { isGameProblem } from '@/lib/problems'
+import { problemSupportsSolutionsAndTestcases } from '@/lib/problems'
 import type { ProblemDetailData } from '@/lib/data/problemDetail'
 import {
     supervisionProblemNavItems,
@@ -57,7 +57,7 @@ export function SupervisionProblemNav({
     const isAdministrator = Boolean(user?.administrator)
 
     const instructorTabs = useMemo(() => {
-        if (!problem_nm || isGameProblem(driverId)) {
+        if (!problem_nm || !problemSupportsSolutionsAndTestcases(driverId)) {
             return { showSolutionsTab: false, showTestcasesTab: false }
         }
 

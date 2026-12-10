@@ -6,7 +6,7 @@ import { ProblemStatement, ProblemStatementSkeleton } from '@/components/problem
 import { PublicTestcases, PublicTestcasesSkeleton } from '@/components/problems/PublicTestcases'
 import { SampleSession } from '@/components/problems/SampleSession'
 import { WidgetSpinner } from '@/components/general/WidgetSpinner'
-import { isGameProblem } from '@/lib/problems'
+import { isGameProblem, isQuizProblem } from '@/lib/problems'
 import { cn } from '@/lib/utils'
 import type { AbstractStatus } from '@/lib/jutge_api_client'
 import type { ProblemDetailData } from '@/lib/data/problemDetail'
@@ -89,8 +89,11 @@ export function ProblemDetail(props: ProblemDetailProps) {
         supervisionContext,
     } = props
     const { problem } = data
-    const isGame = isGameProblem(problem.abstract_problem.driver_id)
-    const showActions = !readOnly && status !== undefined && !isGame
+    const driverId = problem.abstract_problem.driver_id
+    const isGame = isGameProblem(driverId)
+    const isQuiz = isQuizProblem(driverId)
+    const showProgrammingActions = !readOnly && status !== undefined && !isGame && !isQuiz
+    const showQuizActions = !readOnly && isQuiz
     // Game banner sits above the header; only the first card should overlap the navbar.
     const headerOverlap = overlapHeader && !isGame
 
@@ -103,7 +106,8 @@ export function ProblemDetail(props: ProblemDetailProps) {
                 data={data}
                 status={status}
                 defaultCompilerId={defaultCompilerId}
-                showActions={showActions}
+                showActions={showProgrammingActions}
+                showQuizActions={showQuizActions}
                 supervisionContext={supervisionContext}
                 overlapHeader={headerOverlap}
             />
@@ -132,11 +136,12 @@ export function ProblemDetail(props: ProblemDetailProps) {
                         problemId={problem.problem_id}
                         shortHtmlStatement={data.shortHtmlStatement}
                         templates={data.templates}
+                        showDownloads={!isQuiz}
                     />
                 )
             ) : null}
 
-            {showTestcases ? (
+            {showTestcases && !isQuiz ? (
                 assetsLoading ? null : data.sampleSession ? (
                     <SampleSession session={data.sampleSession} />
                 ) : data.publicTestcases.length > 0 ? (

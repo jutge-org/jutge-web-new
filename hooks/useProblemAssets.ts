@@ -3,8 +3,6 @@
 import { useEffect, useState } from 'react'
 
 import { fetchProblemAssets, type ProblemDetailAssets } from '@/lib/data/problemDetail'
-import { isQuizProblem } from '@/lib/problems'
-
 type UseProblemAssetsResult = {
     /** Merged asset fields when loaded; undefined while loading or when problemId is unset. */
     assets: ProblemDetailAssets | undefined
@@ -18,7 +16,7 @@ export function useProblemAssets(
     const [assets, setAssets] = useState<ProblemDetailAssets | undefined>(undefined)
 
     useEffect(() => {
-        if (!problemId || isQuizProblem(driverId)) {
+        if (!problemId) {
             setAssets(undefined)
             return
         }
@@ -44,7 +42,7 @@ export function useProblemAssets(
         }
     }, [driverId, problemId])
 
-    const assetsLoading = Boolean(problemId && !isQuizProblem(driverId) && assets === undefined)
+    const assetsLoading = Boolean(problemId && assets === undefined)
 
     return { assets, assetsLoading }
 }

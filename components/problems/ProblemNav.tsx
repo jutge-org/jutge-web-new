@@ -8,7 +8,7 @@ import { SubNav } from '@/components/general/SubNav'
 import { useLiveProblemParticipantUi } from '@/hooks/useLiveProblemParticipantUi'
 import { computeProblemInstructorNavTabs } from '@/lib/data/instructorSharedResources'
 import { problemNavItems, problemTabFromPathname } from '@/lib/problemNav'
-import { isGameProblem } from '@/lib/problems'
+import { isGameProblem, problemSupportsSolutionsAndTestcases } from '@/lib/problems'
 import type { SubNavItem } from '@/store/SubNav'
 
 type ProblemNavProps = {
@@ -38,7 +38,7 @@ export function ProblemNav({
     const isAdministrator = Boolean(user?.administrator)
 
     const instructorTabs = useMemo(() => {
-        if (!showSecondaryNav || !problem_nm || isGameProblem(driverId)) {
+        if (!showSecondaryNav || !problem_nm || !problemSupportsSolutionsAndTestcases(driverId)) {
             return { showSolutionsTab: false, showTestcasesTab: false }
         }
 

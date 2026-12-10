@@ -9,7 +9,7 @@ import { ProblemDetail } from '@/components/problems/ProblemDetail'
 import { ProblemSolutions } from '@/components/problems/ProblemSolutions'
 import { hasInstructorOrAdministratorAccess, useProblemShell } from '@/hooks/useProblemShell'
 import jutge from '@/lib/jutge'
-import { isGameProblem } from '@/lib/problems'
+import { problemSupportsSolutionsAndTestcases } from '@/lib/problems'
 import { problemLoadedBreadcrumbs, problemTrailBreadcrumbs } from '@/lib/problemBreadcrumbs'
 import { instructorResourceAccessState } from '@/lib/data/instructorSharedResources'
 import { fetchProblemSolutionProglangs } from '@/lib/data/problemSolutions'
@@ -93,7 +93,11 @@ function ProblemSolutionsPageContent({
         notFound()
     }
 
-    if (!shellLoading && shell.detail && isGameProblem(shell.detail.problem.abstract_problem.driver_id)) {
+    if (
+        !shellLoading &&
+        shell.detail &&
+        !problemSupportsSolutionsAndTestcases(shell.detail.problem.abstract_problem.driver_id)
+    ) {
         notFound()
     }
 

@@ -18,7 +18,7 @@ import { useInstructorOwnsProblem, useSupervisionProblemShell } from '@/hooks/us
 import { instructorResourceAccessState } from '@/lib/data/instructorSharedResources'
 import { fetchProblemTestcaseNames } from '@/lib/data/problemTestcases'
 import { problemNmFromKey } from '@/lib/problemBreadcrumbs'
-import { isGameProblem } from '@/lib/problems'
+import { problemSupportsSolutionsAndTestcases } from '@/lib/problems'
 import jutge from '@/lib/jutge'
 import {
     supervisionBaseBreadcrumbs,
@@ -100,7 +100,7 @@ function SupervisionProblemTestcasesPageContent() {
         notFound()
     }
 
-    if (shell.detail && isGameProblem(shell.detail.problem.abstract_problem.driver_id)) {
+    if (shell.detail && !problemSupportsSolutionsAndTestcases(shell.detail.problem.abstract_problem.driver_id)) {
         notFound()
     }
 
