@@ -6,6 +6,10 @@ import type {
     QuizQuestionBody,
 } from '@/lib/jutge_api_client'
 
+export function quizQuestionBody(question: QuizQuestion): QuizQuestionBody {
+    return question.q
+}
+
 export function quizQuestionKind(body: QuizQuestionBody): string {
     if ('placeholder' in body) {
         return 'OpenQuestion'
@@ -65,7 +69,7 @@ export function answerFromDraft(question: QuizQuestion): QuizAnswer {
     if (question.draft) {
         return question.draft
     }
-    return defaultAnswerForBody(question.body)
+    return defaultAnswerForBody(question.q)
 }
 
 export function answersMapFromQuestions(questions: QuizQuestion[]): Record<string, QuizAnswer> {

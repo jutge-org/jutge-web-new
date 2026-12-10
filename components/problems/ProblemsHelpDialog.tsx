@@ -47,7 +47,7 @@ const problemTypes = [
     {
         type: 'quiz',
         description:
-            'Multiple-choice quiz. Quiz problems are not yet supported in this interface; use jutge.org to take them.',
+            'Multiple-choice quiz. Quiz problems are not yet supported; use jutge.org to take them.',
     },
     {
         type: 'circuits',

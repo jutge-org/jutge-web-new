@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { usePublicPathname } from '@/hooks/usePublicPathname'
-import { contextualChromeBackgroundClassName } from '@/lib/contextualChromeGradients'
+import {
+    contextualChromeBackgroundClassName,
+    contextualChromeOpaqueBorderClassName,
+} from '@/lib/contextualChromeGradients'
 import { isContextualHeaderGradientsEnabled } from '@/lib/contextualHeaderGradients'
 import type { PublicProfile } from '@/lib/jutge_api_client'
 import type { SupervisionCourseOption } from '@/lib/supervision'
@@ -32,7 +35,8 @@ function useSupervisionHeaderClassName() {
     const gradientsEnabled = isContextualHeaderGradientsEnabled(contextualHeaderGradients)
 
     return cn(
-        '-mt-4 flex w-full items-center justify-between gap-4 rounded-b-2xl border border-border border-t-0 px-6 py-2 text-left shadow-sm sm:gap-5',
+        '-mt-4 flex w-full items-center justify-between gap-4 rounded-b-2xl px-6 py-2 text-left shadow-sm sm:gap-5',
+        contextualChromeOpaqueBorderClassName,
         contextualChromeBackgroundClassName(pathname, gradientsEnabled),
     )
 }

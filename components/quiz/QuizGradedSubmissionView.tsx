@@ -11,6 +11,7 @@ import {
 } from '@/components/quiz/QuizReadingTypography'
 import { QuizMarkdown } from '@/components/quiz/QuizMarkdown'
 import { QuizQuestionReview } from '@/components/quiz/QuizQuestionReview'
+import { QuizSupervisionGetQuizDebugCard } from '@/components/quiz/QuizSupervisionGetQuizDebugCard'
 import { SubmissionNavButton } from '@/components/submissions/SubmissionNavButton'
 import { SubmissionScoreArcade } from '@/components/submissions/SubmissionScoreArcade'
 import { VerdictIconImage } from '@/components/documentation/VerdictIconImage'
@@ -38,6 +39,8 @@ type QuizGradedSubmissionViewProps =
           attempt: QuizAttempt
           core: SubmissionDetailCore
           navigation?: SubmissionNavLinks | null
+          /** Raw tutor getQuiz response (supervision debug). */
+          getQuizDebug?: { apiMethod: string; data: QuizAttempt }
       }
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
@@ -65,7 +68,7 @@ export function QuizGradedSubmissionView(props: QuizGradedSubmissionViewProps) {
         )
     }
 
-    const { attempt, core, navigation } = props
+    const { attempt, core, navigation, getQuizDebug } = props
     const { submission } = core
     const submittedAt = dayjs(parseSubmissionTime(submission.time_in))
     const submittedAtLabel = `${submittedAt.isSame(dayjs(), 'day') ? submittedAt.format('HH:mm:ss') : submittedAt.format('YYYY-MM-DD HH:mm:ss')} (${submittedAt.fromNow()})`
@@ -177,6 +180,13 @@ export function QuizGradedSubmissionView(props: QuizGradedSubmissionViewProps) {
                             </CardContent>
                         ) : null}
                     </Card>
+
+                    {getQuizDebug ? (
+                        <QuizSupervisionGetQuizDebugCard
+                            apiMethod={getQuizDebug.apiMethod}
+                            data={getQuizDebug.data}
+                        />
+                    ) : null}
 
                     {attempt.questions.map((question, index) => {
                         const heading =

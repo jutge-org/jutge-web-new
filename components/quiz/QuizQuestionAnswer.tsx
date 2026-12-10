@@ -25,7 +25,7 @@ type QuizQuestionAnswerProps = {
 }
 
 export function QuizQuestionAnswer({ problemId, question, answer, onAnswerChange }: QuizQuestionAnswerProps) {
-    const kind = quizQuestionKind(question.body)
+    const kind = quizQuestionKind(question.q)
 
     switch (kind) {
         case 'OpenQuestion':
@@ -92,7 +92,7 @@ const choiceRowClassName =
 const choiceControlClassName = 'mt-[0.34em] size-[0.95em] shrink-0'
 
 function SingleChoiceInput({ problemId, question, answer, onAnswerChange }: SharedProps) {
-    if (!('choices' in question.body)) {
+    if (!('choices' in question.q)) {
         return null
     }
 
@@ -103,11 +103,11 @@ function SingleChoiceInput({ problemId, question, answer, onAnswerChange }: Shar
             <RadioGroup
                 value={selected}
                 onValueChange={(choiceId) =>
-                    onAnswerChange({ type: question.body.type, choice_id: choiceId || null })
+                    onAnswerChange({ type: question.q.type, choice_id: choiceId || null })
                 }
                 className="gap-3"
             >
-                {question.body.choices.map((choice) => {
+                {question.q.choices.map((choice) => {
                     const choiceFieldId = `${question.id}-${choice.id}`
                     return (
                         <label key={choice.id} htmlFor={choiceFieldId} className={choiceRowClassName}>
@@ -126,7 +126,7 @@ function SingleChoiceInput({ problemId, question, answer, onAnswerChange }: Shar
 }
 
 function MultipleChoiceInput({ problemId, question, answer, onAnswerChange }: SharedProps) {
-    if (!('choices' in question.body)) {
+    if (!('choices' in question.q)) {
         return null
     }
 
@@ -134,7 +134,7 @@ function MultipleChoiceInput({ problemId, question, answer, onAnswerChange }: Sh
 
     return (
         <MultipleChoiceCheckboxes
-            choices={question.body.choices}
+            choices={question.q.choices}
             selected={selected}
             questionId={question.id}
             problemId={problemId}
@@ -146,7 +146,7 @@ function MultipleChoiceInput({ problemId, question, answer, onAnswerChange }: Sh
                     next.delete(choiceId)
                 }
                 onAnswerChange({
-                    type: question.body.type,
+                    type: question.q.type,
                     choice_ids: [...next],
                 })
             }}
@@ -189,7 +189,7 @@ function MultipleChoiceCheckboxes({
 }
 
 function OpenQuestionInput({ question, answer, onAnswerChange }: SharedProps) {
-    const placeholder = 'placeholder' in question.body ? question.body.placeholder : ''
+    const placeholder = 'placeholder' in question.q ? question.q.placeholder : ''
     const text = 'text' in answer ? answer.text : ''
 
     return (
@@ -199,7 +199,7 @@ function OpenQuestionInput({ question, answer, onAnswerChange }: SharedProps) {
             placeholder={placeholder}
             onChange={(event) =>
                 onAnswerChange({
-                    type: question.body.type,
+                    type: question.q.type,
                     text: event.target.value,
                 })
             }
@@ -216,18 +216,18 @@ function FillInInput({
     answer: QuizAnswer
     onAnswerChange: (answer: QuizAnswer) => void
 }) {
-    if (!('context' in question.body)) {
+    if (!('context' in question.q)) {
         return null
     }
 
-    const blanks = question.body.blanks
+    const blanks = question.q.blanks
     const blankIds = blanks.map((blank) => blank.id)
-    const segments = splitFillInContext(question.body.context, blankIds)
+    const segments = splitFillInContext(question.q.context, blankIds)
     const values = 'blanks' in answer ? answer.blanks : {}
 
     function setBlankValue(id: string, value: string) {
         onAnswerChange({
-            type: question.body.type,
+            type: question.q.type,
             blanks: { ...values, [id]: value },
         })
     }
@@ -322,16 +322,16 @@ function FillInSegments({
 }
 
 function OrderingInput({ problemId, question, answer, onAnswerChange }: SharedProps) {
-    if (!('items' in question.body) || !('label' in question.body)) {
+    if (!('items' in question.q) || !('label' in question.q)) {
         return null
     }
 
-    const labels = Object.fromEntries(question.body.items.map((item) => [item.id, item.text]))
-    const itemIds = 'item_ids' in answer ? answer.item_ids : question.body.items.map((item) => item.id)
+    const labels = Object.fromEntries(question.q.items.map((item) => [item.id, item.text]))
+    const itemIds = 'item_ids' in answer ? answer.item_ids : question.q.items.map((item) => item.id)
 
     return (
         <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-foreground">{question.body.label}</p>
+            <p className="text-sm font-medium text-foreground">{question.q.label}</p>
             <QuizSortableList
                 problemId={problemId}
                 itemIds={itemIds}
@@ -339,7 +339,7 @@ function OrderingInput({ problemId, question, answer, onAnswerChange }: SharedPr
                 ariaLabel="Ordering question"
                 onReorder={(next) =>
                     onAnswerChange({
-                        type: question.body.type,
+                        type: question.q.type,
                         item_ids: next,
                     })
                 }
@@ -349,15 +349,15 @@ function OrderingInput({ problemId, question, answer, onAnswerChange }: SharedPr
 }
 
 function MatchingInput({ problemId, question, answer, onAnswerChange }: SharedProps) {
-    if (!('left' in question.body) || !('right' in question.body)) {
+    if (!('left' in question.q) || !('right' in question.q)) {
         return null
     }
 
-    const leftLabels = Object.fromEntries(question.body.left.map((item) => [item.id, item.text]))
-    const rightLabels = Object.fromEntries(question.body.right.map((item) => [item.id, item.text]))
+    const leftLabels = Object.fromEntries(question.q.left.map((item) => [item.id, item.text]))
+    const rightLabels = Object.fromEntries(question.q.right.map((item) => [item.id, item.text]))
 
-    let leftOrder = question.body.left.map((item) => item.id)
-    let rightOrder = question.body.right.map((item) => item.id)
+    let leftOrder = question.q.left.map((item) => item.id)
+    let rightOrder = question.q.right.map((item) => item.id)
 
     if ('pairs' in answer && answer.pairs.length > 0) {
         const pairedLeft = answer.pairs.map((pair) => pair.left_id)
@@ -377,13 +377,13 @@ function MatchingInput({ problemId, question, answer, onAnswerChange }: SharedPr
             pairs.push({ left_id: nextLeft[index]!, right_id: nextRight[index]! })
         }
         onAnswerChange({
-            type: question.body.type,
+            type: question.q.type,
             pairs,
         })
     }
 
-    const columnLabels = Array.isArray(question.body.labels)
-        ? question.body.labels.map((label) => String(label))
+    const columnLabels = Array.isArray(question.q.labels)
+        ? question.q.labels.map((label) => String(label))
         : []
 
     return (

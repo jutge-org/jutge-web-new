@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-10T16:28:59.118Z
+ * This file has been automatically generated at 2026-12-10T17:14:21.152Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -668,7 +668,7 @@ export type QuizQuestion = {
     text: string // Markdown
     partial_credit: boolean
     max_score: number | null
-    body: QuizQuestionBody
+    q: QuizQuestionBody
     draft: QuizAnswer | null
     feedback: QuizFeedback | null
     earned: number | null

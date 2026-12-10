@@ -231,12 +231,27 @@ function SupervisionSubmissionDetailPageContent() {
     const showQuizReview =
         isQuiz && core && quizAttempt !== null && quizAttempt !== undefined
 
+    const getQuizDebug = showQuizReview
+        ? {
+              apiMethod:
+                  context.scope === 'exam'
+                      ? 'tutor.examSupervision.submissions.getQuiz'
+                      : 'tutor.normalSupervision.submissions.getQuiz',
+              data: quizAttempt,
+          }
+        : undefined
+
     const submissionView = !core ? (
         <SubmissionDetailView loading submissionId={submission_id} />
     ) : isQuiz && quizAttempt === undefined ? (
         <QuizGradedSubmissionView loading submissionId={submission_id} />
     ) : showQuizReview ? (
-        <QuizGradedSubmissionView attempt={quizAttempt} core={core} navigation={navigation ?? null} />
+        <QuizGradedSubmissionView
+            attempt={quizAttempt}
+            core={core}
+            navigation={navigation ?? null}
+            getQuizDebug={getQuizDebug}
+        />
     ) : isQuiz && quizAttempt === null ? (
         <SubmissionDetailView loading submissionId={submission_id} />
     ) : (

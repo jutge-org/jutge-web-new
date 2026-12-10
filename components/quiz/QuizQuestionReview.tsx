@@ -5,7 +5,12 @@ import { QuizReadingTypographySurface } from '@/components/quiz/QuizReadingTypog
 import { QuizStaticList } from '@/components/quiz/QuizStaticList'
 import { Checkbox } from '@/components/ui/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { quizQuestionKind, splitFillInContext, type FillInSegment } from '@/lib/quizModel'
+import {
+    quizQuestionBody,
+    quizQuestionKind,
+    splitFillInContext,
+    type FillInSegment,
+} from '@/lib/quizModel'
 import type { QuizFeedback, QuizQuestion } from '@/lib/jutge_api_client'
 import { cn } from '@/lib/utils'
 
@@ -20,7 +25,8 @@ const choiceRowClassName =
 const choiceControlClassName = 'mt-[0.34em] size-[0.95em] shrink-0'
 
 export function QuizQuestionReview({ problemId, question }: QuizQuestionReviewProps) {
-    const kind = quizQuestionKind(question.body)
+    const body = quizQuestionBody(question)
+    const kind = quizQuestionKind(body)
     const draft = question.draft
     const feedback = question.feedback
 
@@ -62,7 +68,8 @@ type ReviewProps = {
 }
 
 function SingleChoiceReview({ problemId, question, feedback, draft }: ReviewProps) {
-    if (!('choices' in question.body)) {
+    const body = quizQuestionBody(question)
+    if (!('choices' in body)) {
         return null
     }
 
@@ -71,7 +78,7 @@ function SingleChoiceReview({ problemId, question, feedback, draft }: ReviewProp
     return (
         <QuizReadingTypographySurface>
             <RadioGroup value={selected} className="pointer-events-none gap-3" aria-readonly>
-                {question.body.choices.map((choice) => {
+                {body.choices.map((choice) => {
                     const choiceFieldId = `${question.id}-review-${choice.id}`
                     return (
                         <label key={choice.id} htmlFor={choiceFieldId} className={choiceRowClassName}>
@@ -96,20 +103,21 @@ function SingleChoiceReview({ problemId, question, feedback, draft }: ReviewProp
 }
 
 function MultipleChoiceReview({ problemId, question, feedback, draft }: ReviewProps) {
-    if (!('choices' in question.body)) {
+    const body = quizQuestionBody(question)
+    if (!('choices' in body)) {
         return null
     }
 
     const selectedIds =
-        feedback && 'choice_ids' in feedback
-            ? new Set(feedback.choice_ids)
-            : draft && 'choice_ids' in draft
-                ? new Set(draft.choice_ids)
-                : new Set<string>()
+        draft && 'choice_ids' in draft
+            ? new Set(draft.choice_ids)
+            : feedback && 'choice_ids' in feedback
+              ? new Set(feedback.choice_ids)
+              : new Set<string>()
 
     return (
         <QuizReadingTypographySurface className="pointer-events-none flex flex-col gap-3" aria-readonly>
-            {question.body.choices.map((choice) => {
+            {body.choices.map((choice) => {
                 const choiceFieldId = `${question.id}-review-${choice.id}`
                 return (
                     <label key={choice.id} htmlFor={choiceFieldId} className={choiceRowClassName}>
@@ -149,13 +157,14 @@ function FillInReview({
     feedback,
     draft,
 }: Omit<ReviewProps, 'problemId'>) {
-    if (!('context' in question.body)) {
+    const body = quizQuestionBody(question)
+    if (!('context' in body)) {
         return null
     }
 
-    const blanks = question.body.blanks
+    const blanks = body.blanks
     const blankIds = blanks.map((blank) => blank.id)
-    const segments = splitFillInContext(question.body.context, blankIds)
+    const segments = splitFillInContext(body.context, blankIds)
     const values = draft && 'blanks' in draft ? draft.blanks : {}
     const feedbackBlanks =
         feedback && 'blanks' in feedback
@@ -219,21 +228,22 @@ function FillInReviewSegments({
 }
 
 function OrderingReview({ problemId, question, feedback, draft }: ReviewProps) {
-    if (!('items' in question.body) || !('label' in question.body)) {
+    const body = quizQuestionBody(question)
+    if (!('items' in body) || !('label' in body)) {
         return null
     }
 
-    const labels = Object.fromEntries(question.body.items.map((item) => [item.id, item.text]))
+    const labels = Object.fromEntries(body.items.map((item) => [item.id, item.text]))
     const itemIds =
-        feedback && 'item_ids' in feedback
-            ? feedback.item_ids
-            : draft && 'item_ids' in draft
-                ? draft.item_ids
-                : question.body.items.map((item) => item.id)
+        draft && 'item_ids' in draft
+            ? draft.item_ids
+            : feedback && 'item_ids' in feedback
+              ? feedback.item_ids
+              : body.items.map((item) => item.id)
 
     return (
         <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-foreground">{question.body.label}</p>
+            <p className="text-sm font-medium text-foreground">{body.label}</p>
             <QuizStaticList
                 problemId={problemId}
                 itemIds={itemIds}
@@ -245,26 +255,31 @@ function OrderingReview({ problemId, question, feedback, draft }: ReviewProps) {
 }
 
 function MatchingReview({ problemId, question, feedback, draft }: ReviewProps) {
-    if (!('left' in question.body) || !('right' in question.body)) {
+    const body = quizQuestionBody(question)
+    if (!('left' in body) || !('right' in body)) {
         return null
     }
 
-    const leftLabels = Object.fromEntries(question.body.left.map((item) => [item.id, item.text]))
-    const rightLabels = Object.fromEntries(question.body.right.map((item) => [item.id, item.text]))
+    const leftLabels = Object.fromEntries(body.left.map((item) => [item.id, item.text]))
+    const rightLabels = Object.fromEntries(body.right.map((item) => [item.id, item.text]))
 
+    const feedbackPairs = feedback && 'pairs' in feedback ? feedback.pairs : []
     const pairs =
-        feedback && 'pairs' in feedback && feedback.pairs.length > 0
-            ? feedback.pairs
-            : draft && 'pairs' in draft
-                ? draft.pairs.map((pair) => ({ ...pair, correct: true }))
-                : []
+        draft && 'pairs' in draft && draft.pairs.length > 0
+            ? draft.pairs.map((pair) => {
+                  const graded = feedbackPairs.find(
+                      (row) => row.left_id === pair.left_id && row.right_id === pair.right_id,
+                  )
+                  return graded ?? { ...pair, correct: true }
+              })
+            : feedbackPairs.length > 0
+              ? feedbackPairs
+              : []
 
     const leftOrder = pairs.map((pair) => pair.left_id)
     const rightOrder = pairs.map((pair) => pair.right_id)
 
-    const columnLabels = Array.isArray(question.body.labels)
-        ? question.body.labels.map((label) => String(label))
-        : []
+    const columnLabels = Array.isArray(body.labels) ? body.labels.map((label) => String(label)) : []
 
     function rowClass(index: number) {
         const row = pairs[index]

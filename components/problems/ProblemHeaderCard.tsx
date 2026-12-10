@@ -1,10 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { LanguagesIcon, ListTodoIcon, ScrollIcon, SignatureIcon } from 'lucide-react'
+import { LanguagesIcon, ListTodoIcon, ScrollIcon, SignatureIcon, TriangleAlertIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useRef, type ReactNode } from 'react'
 
+import { ExternalLink } from '@/components/ExternalLink'
 import { useAppearancePreferences } from '@/components/AppearancePreferencesProvider'
 import { useLiveProblemParticipantUi } from '@/hooks/useLiveProblemParticipantUi'
 import { launchAcceptedConfetti } from '@/components/problems/celebrateAccepted'
@@ -15,12 +16,13 @@ import { ProblemQuizTakeButton } from '@/components/problems/ProblemQuizTakeButt
 import { ProblemSubmitButton } from '@/components/problems/ProblemSubmitButton'
 import { useQuizOverview } from '@/hooks/useQuizOverview'
 import { ProblemTypeIcon } from '@/components/problems/ProblemTypeIcon'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { AbstractStatus } from '@/lib/jutge_api_client'
 import type { ProblemDetailData } from '@/lib/data/problemDetail'
-import { problemIconUrl } from '@/lib/problems'
+import { isQuizProblem, problemIconUrl } from '@/lib/problems'
 import { isMotionReduced } from '@/lib/reducedMotion'
 import { isSoundEffectsEnabled } from '@/lib/soundEffects'
 import {
@@ -143,11 +145,12 @@ export function ProblemHeaderCard({
     )
     const iconUrl = problemIconUrl(problem.abstract_problem.icon)
     const isAccepted = status?.status === 'accepted'
+    const isQuiz = isQuizProblem(problem.abstract_problem.driver_id)
 
     return (
         <div
             className={cn(
-                'flex min-h-22 items-center gap-5 rounded-2xl border border-border px-6 pt-5 pb-3.5 text-left shadow-sm',
+                'flex min-h-22 flex-col gap-3 rounded-2xl border border-border px-6 pt-5 pb-3.5 text-left shadow-sm',
                 overlapHeader && '-mt-6',
             )}
         >
@@ -194,9 +197,9 @@ export function ProblemHeaderCard({
                                                             href={
                                                                 supervisionContext
                                                                     ? supervisionProblemHref(
-                                                                          supervisionContext,
-                                                                          variant.problem_id,
-                                                                      )
+                                                                        supervisionContext,
+                                                                        variant.problem_id,
+                                                                    )
                                                                     : `/problems/${variant.problem_id}`
                                                             }
                                                         >
@@ -260,6 +263,22 @@ export function ProblemHeaderCard({
                         </div>
                     ) : null}
                 </div>
+                {isQuiz ? (
+                    <Alert className="border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
+                        <TriangleAlertIcon aria-hidden />
+                        <AlertDescription>
+                            Quiz support is not ready yet. Take this quiz on{' '}
+                            <ExternalLink
+                                href="https://jutge.org"
+                                icon={false}
+                                className="font-medium text-amber-950 underline underline-offset-2 hover:text-amber-900 dark:text-amber-100 dark:hover:text-amber-50"
+                            >
+                                jutge.org
+                            </ExternalLink>
+                            .
+                        </AlertDescription>
+                    </Alert>
+                ) : null}
             </TooltipProvider>
         </div>
     )
