@@ -12,6 +12,7 @@ import {
 import { QuizMarkdown } from '@/components/quiz/QuizMarkdown'
 import { QuizQuestionReview } from '@/components/quiz/QuizQuestionReview'
 import { SubmissionNavButton } from '@/components/submissions/SubmissionNavButton'
+import { SubmissionScoreArcade } from '@/components/submissions/SubmissionScoreArcade'
 import { VerdictIconImage } from '@/components/documentation/VerdictIconImage'
 import { CompilerLink, VerdictLink } from '@/components/documentation/ReferenceLink'
 import { WidgetSpinner } from '@/components/general/WidgetSpinner'
@@ -19,7 +20,7 @@ import { Badge } from '@/components/ui/badge'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { formatQuizEarnedBadge } from '@/lib/quizModel'
+import { formatQuizEarnedBadge, quizAttemptScoringTotals } from '@/lib/quizModel'
 import { parseSubmissionTime, type SubmissionNavLinks } from '@/lib/submissions'
 import type { SubmissionDetailCore } from '@/lib/data/submissions'
 import type { QuizAttempt } from '@/lib/jutge_api_client'
@@ -74,6 +75,8 @@ export function QuizGradedSubmissionView(props: QuizGradedSubmissionViewProps) {
         : null
     const hasStatement = attempt.statement.trim().length > 0
     const questionCount = attempt.questions.length
+    const isPending = submission.state !== 'done'
+    const scoringSummary = core.verdict === 'SC' ? quizAttemptScoringTotals(attempt) : null
 
     return (
         <QuizReadingTypographyProvider>
@@ -110,15 +113,41 @@ export function QuizGradedSubmissionView(props: QuizGradedSubmissionViewProps) {
                         </CardHeader>
                         <CardContent className="px-6 py-4">
                             <div className="flex items-center gap-0">
-                                <VerdictIconImage verdictId={core.verdict} size="lg" />
+                                {scoringSummary ? (
+                                    <SubmissionScoreArcade
+                                        obtained={scoringSummary.obtained}
+                                        total={scoringSummary.total}
+                                    />
+                                ) : (
+                                    <VerdictIconImage
+                                        verdictId={core.verdict}
+                                        size="lg"
+                                        className={cn(isPending && 'animate-pulse')}
+                                    />
+                                )}
                                 <dl className="min-w-0 flex-1">
                                     <DetailRow label="Verdict">
-                                        <VerdictLink verdictId={core.verdict} className="font-medium">
-                                            {core.verdictFullName}
-                                        </VerdictLink>
-                                        {submission.veredict_info ? (
-                                            <span className="ml-1">({submission.veredict_info})</span>
-                                        ) : null}
+                                        <span
+                                            className={cn(
+                                                'inline-flex flex-wrap items-center',
+                                                isPending && 'animate-pulse',
+                                            )}
+                                        >
+                                            <VerdictLink verdictId={core.verdict} className="font-medium">
+                                                {core.verdictFullName}
+                                            </VerdictLink>
+                                            {scoringSummary ? (
+                                                <span
+                                                    className="ml-1 tabular-nums text-foreground"
+                                                    aria-label={`${scoringSummary.obtained} of ${scoringSummary.total} points`}
+                                                >
+                                                    {scoringSummary.obtained}/{scoringSummary.total}
+                                                </span>
+                                            ) : null}
+                                            {submission.veredict_info ? (
+                                                <span className="ml-1">({submission.veredict_info})</span>
+                                            ) : null}
+                                        </span>
                                     </DetailRow>
                                     <DetailRow label="Compiler">
                                         <CompilerLink compilerId={submission.compiler_id} className="font-medium" />

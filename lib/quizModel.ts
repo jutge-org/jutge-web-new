@@ -109,6 +109,26 @@ export function formatQuizEarnedBadge(earned: number | null, maxScore: number | 
     return { label, positive: points > 0 }
 }
 
+export function quizAttemptScoringTotals(attempt: QuizAttempt): { obtained: number; total: number } | null {
+    const totals = attempt.questions.reduce(
+        (acc, question) => {
+            if (question.max_score != null) {
+                acc.total += question.max_score
+                acc.obtained += question.earned ?? 0
+            }
+            return acc
+        },
+        { obtained: 0, total: 0 },
+    )
+    if (totals.total <= 0) {
+        return null
+    }
+    return {
+        obtained: attempt.score ?? totals.obtained,
+        total: totals.total,
+    }
+}
+
 export type FillInSegment = { kind: 'text'; value: string } | { kind: 'blank'; id: string }
 
 /** Split fill-in context on blank placeholder ids (literal keys in the context string). */

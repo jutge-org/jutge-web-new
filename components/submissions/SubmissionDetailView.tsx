@@ -17,15 +17,14 @@ import { SubmissionNavButton } from '@/components/submissions/SubmissionNavButto
 import { SubmissionSourceCodeCard } from '@/components/submissions/SubmissionSourceCodeCard'
 import { VerdictIconImage } from '@/components/documentation/VerdictIconImage'
 import { CompilerLink, VerdictLink } from '@/components/documentation/ReferenceLink'
-import ArcadePixel from '@/components/smoothui/arcade-pixel'
 import { ProblemWidgetCard } from '@/components/problems/ProblemWidgetCard'
+import { SubmissionScoreArcade } from '@/components/submissions/SubmissionScoreArcade'
 import { WidgetSpinner } from '@/components/general/WidgetSpinner'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useCelebratePendingToAc } from '@/hooks/useCelebratePendingToAc'
 import { parseSubmissionTime, type SubmissionNavLinks } from '@/lib/submissions'
-import { JUTGE } from '@/lib/wrapped/colors'
 import { cn } from '@/lib/utils'
 import type { SubmissionCodeMetricsData } from '@/lib/codeMetrics'
 import type {
@@ -38,9 +37,6 @@ import type { ReactNode } from 'react'
 
 dayjs.extend(relativeTime)
 
-const SCORE_ARCADE_PIXEL_SIZE = 6
-const SCORE_ARCADE_GAP = 1
-
 function scoringTotals(scoring: ScoringRow[]): { obtained: number; total: number } {
     return scoring.reduce(
         (totals, row) => ({
@@ -49,23 +45,6 @@ function scoringTotals(scoring: ScoringRow[]): { obtained: number; total: number
         }),
         { obtained: 0, total: 0 },
     )
-}
-
-/** Phosphor color from red (0%) through to green (100% of max points). */
-function scoreArcadePhosphorColor(obtained: number, total: number): string {
-    if (total <= 0) {
-        return JUTGE.red
-    }
-    const ratio = Math.max(0, Math.min(1, obtained / total))
-    const parse = (hex: string) => ({
-        r: Number.parseInt(hex.slice(1, 3), 16),
-        g: Number.parseInt(hex.slice(3, 5), 16),
-        b: Number.parseInt(hex.slice(5, 7), 16),
-    })
-    const from = parse(JUTGE.red)
-    const to = parse(JUTGE.green)
-    const mix = (start: number, end: number) => Math.round(start + (end - start) * ratio)
-    return `rgb(${mix(from.r, to.r)}, ${mix(from.g, to.g)}, ${mix(from.b, to.b)})`
 }
 
 type SubmissionDetailViewProps =
@@ -160,9 +139,6 @@ function SubmissionDetailViewLoaded({
     const submittedAt = dayjs(parseSubmissionTime(submission.time_in))
     const submittedAtLabel = `${submittedAt.isSame(dayjs(), 'day') ? submittedAt.format('HH:mm:ss') : submittedAt.format('YYYY-MM-DD HH:mm:ss')} (${submittedAt.fromNow()})`
     const scoringSummary = data.verdict === 'SC' && sections?.scoring ? scoringTotals(sections.scoring) : null
-    const scorePixelColor = scoringSummary
-        ? scoreArcadePhosphorColor(scoringSummary.obtained, scoringSummary.total)
-        : null
     const sectionsLoading = !isPending && sections === undefined
     const sourceLoading = !isPending && source === undefined
     const placeholderTitle = sectionsLoading ? sectionsPlaceholderTitle(data.verdict) : null
@@ -205,21 +181,11 @@ function SubmissionDetailViewLoaded({
                     </CardHeader>
                     <CardContent className="px-6 py-4">
                         <div className="flex items-center gap-0">
-                            {scoringSummary && scorePixelColor ? (
-                                <div
-                                    className="flex size-[110px] shrink-0 items-center justify-center rounded-md border border-border bg-muted/20"
-                                    role="img"
-                                    aria-label={`${scoringSummary.obtained} of ${scoringSummary.total} points`}
-                                >
-                                    <ArcadePixel
-                                        animate="none"
-                                        text={String(scoringSummary.obtained)}
-                                        pixelSize={SCORE_ARCADE_PIXEL_SIZE}
-                                        gap={SCORE_ARCADE_GAP}
-                                        glow={0.50}
-                                        palette={['transparent', scorePixelColor]}
-                                    />
-                                </div>
+                            {scoringSummary ? (
+                                <SubmissionScoreArcade
+                                    obtained={scoringSummary.obtained}
+                                    total={scoringSummary.total}
+                                />
                             ) : (
                                 <VerdictIconImage
                                     verdictId={data.verdict}

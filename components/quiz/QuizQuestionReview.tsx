@@ -104,8 +104,8 @@ function MultipleChoiceReview({ problemId, question, feedback, draft }: ReviewPr
         feedback && 'choice_ids' in feedback
             ? new Set(feedback.choice_ids)
             : draft && 'choice_ids' in draft
-              ? new Set(draft.choice_ids)
-              : new Set<string>()
+                ? new Set(draft.choice_ids)
+                : new Set<string>()
 
     return (
         <QuizReadingTypographySurface className="pointer-events-none flex flex-col gap-3" aria-readonly>
@@ -228,8 +228,8 @@ function OrderingReview({ problemId, question, feedback, draft }: ReviewProps) {
         feedback && 'item_ids' in feedback
             ? feedback.item_ids
             : draft && 'item_ids' in draft
-              ? draft.item_ids
-              : question.body.items.map((item) => item.id)
+                ? draft.item_ids
+                : question.body.items.map((item) => item.id)
 
     return (
         <div className="flex flex-col gap-2">
@@ -256,8 +256,8 @@ function MatchingReview({ problemId, question, feedback, draft }: ReviewProps) {
         feedback && 'pairs' in feedback && feedback.pairs.length > 0
             ? feedback.pairs
             : draft && 'pairs' in draft
-              ? draft.pairs.map((pair) => ({ ...pair, correct: true }))
-              : []
+                ? draft.pairs.map((pair) => ({ ...pair, correct: true }))
+                : []
 
     const leftOrder = pairs.map((pair) => pair.left_id)
     const rightOrder = pairs.map((pair) => pair.right_id)
