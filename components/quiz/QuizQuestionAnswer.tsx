@@ -47,7 +47,14 @@ export function QuizQuestionAnswer({ problemId, question, answer, onAnswerChange
                 />
             )
         case 'FillIn':
-            return <FillInInput question={question} answer={answer} onAnswerChange={onAnswerChange} />
+            return (
+                <FillInInput
+                    problemId={problemId}
+                    question={question}
+                    answer={answer}
+                    onAnswerChange={onAnswerChange}
+                />
+            )
         case 'Ordering':
             return (
                 <OrderingInput
@@ -208,10 +215,12 @@ function OpenQuestionInput({ question, answer, onAnswerChange }: SharedProps) {
 }
 
 function FillInInput({
+    problemId,
     question,
     answer,
     onAnswerChange,
 }: {
+    problemId: string
     question: QuizQuestion
     answer: QuizAnswer
     onAnswerChange: (answer: QuizAnswer) => void
@@ -235,6 +244,7 @@ function FillInInput({
     return (
         <div className="text-sm leading-relaxed text-muted-foreground">
             <FillInSegments
+                problemId={problemId}
                 segments={segments}
                 blanks={blanks}
                 values={values}
@@ -245,11 +255,13 @@ function FillInInput({
 }
 
 function FillInSegments({
+    problemId,
     segments,
     blanks,
     values,
     onBlankChange,
 }: {
+    problemId: string
     segments: FillInSegment[]
     blanks: { id: string; maxlength: number; placeholder: string | null; options: string[] | null }[]
     values: Record<string, string>
@@ -265,9 +277,9 @@ function FillInSegments({
                         return null
                     }
                     return (
-                        <span key={`text-${index}`} className="whitespace-pre-wrap">
+                        <QuizMarkdown key={`text-${index}`} problemId={problemId} inline>
                             {segment.value}
-                        </span>
+                        </QuizMarkdown>
                     )
                 }
 

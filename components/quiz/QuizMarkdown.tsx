@@ -8,6 +8,7 @@ import {
 } from '@/components/quiz/QuizReadingTypography'
 import { useHljsThemeStyles } from '@/hooks/use-hljs-theme-styles'
 import { highlightMarkdownCode } from '@/lib/highlightCode'
+import { dedentMarkdown } from '@/lib/markdown'
 import jutge from '@/lib/jutge'
 import { cn } from '@/lib/utils'
 import { useTheme } from 'next-themes'
@@ -51,6 +52,8 @@ export function QuizMarkdown({ problemId, children, className, inline = false }:
     useEffect(() => {
         setMounted(true)
     }, [])
+
+    const markdownSource = useMemo(() => dedentMarkdown(children), [children])
 
     const usesAutoTheme = hljsTheme === 'auto'
     const hljsSurfaceTheme = mounted && resolvedTheme === 'dark' ? 'dark' : 'light'
@@ -107,7 +110,7 @@ export function QuizMarkdown({ problemId, children, className, inline = false }:
             )}
         >
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-                {children}
+                {markdownSource}
             </ReactMarkdown>
         </Prose>
     )
@@ -147,17 +150,22 @@ function QuizMarkdownCode({ className, children }: { className?: string; childre
     const lang = match?.[1]
     const highlighted = lang ? highlightMarkdownCode(text, lang) : text
 
-    return <code className={className} dangerouslySetInnerHTML={{ __html: highlighted }} />
+    return (
+        <code className={cn('hljs', className)} dangerouslySetInnerHTML={{ __html: highlighted }} />
+    )
 }
 
 function flattenMarkdownCodeChildren(children: ReactNode): string {
-    if (typeof children === 'string') {
-        return children
+    if (children == null) {
+        return ''
+    }
+    if (typeof children === 'string' || typeof children === 'number') {
+        return String(children)
     }
     if (Array.isArray(children)) {
         return children.map((child) => flattenMarkdownCodeChildren(child)).join('')
     }
-    if (children && typeof children === 'object' && 'props' in children) {
+    if (typeof children === 'object' && 'props' in children) {
         const props = children.props as { children?: ReactNode }
         return flattenMarkdownCodeChildren(props.children)
     }

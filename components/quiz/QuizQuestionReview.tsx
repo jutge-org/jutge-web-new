@@ -43,7 +43,14 @@ export function QuizQuestionReview({ problemId, question }: QuizQuestionReviewPr
                 />
             )
         case 'FillIn':
-            return <FillInReview question={question} feedback={feedback} draft={draft} />
+            return (
+                <FillInReview
+                    problemId={problemId}
+                    question={question}
+                    feedback={feedback}
+                    draft={draft}
+                />
+            )
         case 'Ordering':
             return <OrderingReview problemId={problemId} question={question} feedback={feedback} draft={draft} />
         case 'Matching':
@@ -152,11 +159,7 @@ function OpenQuestionReview({ problemId, question, feedback, draft }: ReviewProp
     )
 }
 
-function FillInReview({
-    question,
-    feedback,
-    draft,
-}: Omit<ReviewProps, 'problemId'>) {
+function FillInReview({ problemId, question, feedback, draft }: ReviewProps) {
     const body = quizQuestionBody(question)
     if (!('context' in body)) {
         return null
@@ -174,6 +177,7 @@ function FillInReview({
     return (
         <div className="text-sm leading-relaxed text-muted-foreground">
             <FillInReviewSegments
+                problemId={problemId}
                 segments={segments}
                 values={values}
                 feedbackBlanks={feedbackBlanks}
@@ -183,10 +187,12 @@ function FillInReview({
 }
 
 function FillInReviewSegments({
+    problemId,
     segments,
     values,
     feedbackBlanks,
 }: {
+    problemId: string
     segments: FillInSegment[]
     values: Record<string, string>
     feedbackBlanks: Record<string, { id: string; value: string; correct: boolean }>
@@ -199,9 +205,9 @@ function FillInReviewSegments({
                         return null
                     }
                     return (
-                        <span key={`text-${index}`} className="whitespace-pre-wrap">
+                        <QuizMarkdown key={`text-${index}`} problemId={problemId} inline>
                             {segment.value}
-                        </span>
+                        </QuizMarkdown>
                     )
                 }
 
