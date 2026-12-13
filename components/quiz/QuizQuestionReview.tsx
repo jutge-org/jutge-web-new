@@ -1,16 +1,12 @@
 'use client'
 
+import { FillInContextBlocks } from '@/components/quiz/FillInContextBlocks'
 import { QuizMarkdown } from '@/components/quiz/QuizMarkdown'
 import { QuizReadingTypographySurface } from '@/components/quiz/QuizReadingTypography'
 import { QuizStaticList } from '@/components/quiz/QuizStaticList'
 import { Checkbox } from '@/components/ui/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import {
-    fillInInlineBlankClassName,
-    quizQuestionBody,
-    quizQuestionKind,
-    splitFillInContextParagraphs,
-} from '@/lib/quizModel'
+import { quizQuestionBody, quizQuestionKind } from '@/lib/quizModel'
 import type { QuizFeedback, QuizQuestion } from '@/lib/jutge_api_client'
 import { cn } from '@/lib/utils'
 
@@ -174,71 +170,15 @@ function FillInReview({ problemId, question, feedback, draft }: ReviewProps) {
             : {}
 
     return (
-        <div className="text-sm leading-relaxed text-muted-foreground">
-            <FillInReviewSegments
-                problemId={problemId}
-                context={body.context}
-                blankIds={blankIds}
-                values={values}
-                feedbackBlanks={feedbackBlanks}
-            />
-        </div>
-    )
-}
-
-function FillInReviewSegments({
-    problemId,
-    context,
-    blankIds,
-    values,
-    feedbackBlanks,
-}: {
-    problemId: string
-    context: string
-    blankIds: string[]
-    values: Record<string, string>
-    feedbackBlanks: Record<string, { id: string; value: string; correct: boolean }>
-}) {
-    const paragraphs = splitFillInContextParagraphs(context, blankIds)
-
-    return (
-        <div className="space-y-2">
-            {paragraphs.map((segments, paragraphIndex) => (
-                <div key={`paragraph-${paragraphIndex}`}>
-                    {segments.map((segment, index) => {
-                        if (segment.kind === 'text') {
-                            if (!segment.value) {
-                                return null
-                            }
-                            return (
-                                <QuizMarkdown key={`text-${index}`} problemId={problemId} inline>
-                                    {segment.value}
-                                </QuizMarkdown>
-                            )
-                        }
-
-                        const value = values[segment.id]?.trim() || feedbackBlanks[segment.id]?.value?.trim() || ''
-                        const display = value || '????'
-                        const correct = feedbackBlanks[segment.id]?.correct
-
-                        return (
-                            <span
-                                key={segment.id}
-                                className={cn(
-                                    fillInInlineBlankClassName,
-                                    'rounded px-1.5 py-0.5 font-mono text-sm text-foreground',
-                                    correct === true && 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300',
-                                    correct === false && 'bg-destructive/15 text-destructive',
-                                    correct === undefined && 'bg-muted text-foreground',
-                                )}
-                            >
-                                {display}
-                            </span>
-                        )
-                    })}
-                </div>
-            ))}
-        </div>
+        <FillInContextBlocks
+            variant="review"
+            problemId={problemId}
+            context={body.context}
+            blankIds={blankIds}
+            blanks={blanks}
+            values={values}
+            feedbackBlanks={feedbackBlanks}
+        />
     )
 }
 

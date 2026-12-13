@@ -1,24 +1,13 @@
 'use client'
 
+import { FillInContextBlocks } from '@/components/quiz/FillInContextBlocks'
 import { QuizMarkdown } from '@/components/quiz/QuizMarkdown'
 import { QuizReadingTypographySurface } from '@/components/quiz/QuizReadingTypography'
 import { QuizSortableList } from '@/components/quiz/QuizSortableList'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import {
-    fillInInlineBlankClassName,
-    quizQuestionKind,
-    splitFillInContextParagraphs,
-} from '@/lib/quizModel'
+import { quizQuestionKind } from '@/lib/quizModel'
 import type { QuizAnswer, QuizQuestion } from '@/lib/jutge_api_client'
 
 type QuizQuestionAnswerProps = {
@@ -244,102 +233,15 @@ function FillInInput({
     }
 
     return (
-        <div className="text-sm leading-relaxed text-muted-foreground">
-            <FillInSegments
-                problemId={problemId}
-                context={question.q.context}
-                blankIds={blankIds}
-                blanks={blanks}
-                values={values}
-                onBlankChange={setBlankValue}
-            />
-        </div>
-    )
-}
-
-function FillInSegments({
-    problemId,
-    context,
-    blankIds,
-    blanks,
-    values,
-    onBlankChange,
-}: {
-    problemId: string
-    context: string
-    blankIds: string[]
-    blanks: { id: string; maxlength: number; placeholder: string | null; options: string[] | null }[]
-    values: Record<string, string>
-    onBlankChange: (id: string, value: string) => void
-}) {
-    const blankById = Object.fromEntries(blanks.map((blank) => [blank.id, blank]))
-    const paragraphs = splitFillInContextParagraphs(context, blankIds)
-
-    return (
-        <div className="space-y-2">
-            {paragraphs.map((segments, paragraphIndex) => (
-                <div key={`paragraph-${paragraphIndex}`}>
-                    {segments.map((segment, index) => {
-                        if (segment.kind === 'text') {
-                            if (!segment.value) {
-                                return null
-                            }
-                            return (
-                                <QuizMarkdown key={`text-${index}`} problemId={problemId} inline>
-                                    {segment.value}
-                                </QuizMarkdown>
-                            )
-                        }
-
-                        const blank = blankById[segment.id]
-                        if (!blank) {
-                            return null
-                        }
-
-                        const value = values[segment.id] ?? ''
-                        const fieldId = `fillin-${segment.id}`
-
-                        if (blank.options && blank.options.length > 0) {
-                            return (
-                                <span key={segment.id} className={fillInInlineBlankClassName}>
-                                    <Select
-                                        value={value || undefined}
-                                        onValueChange={(next) => onBlankChange(segment.id, next)}
-                                    >
-                                        <SelectTrigger id={fieldId} size="sm" className="h-8 w-auto min-w-24">
-                                            <SelectValue placeholder={blank.placeholder ?? '…'} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {blank.options.map((option) => (
-                                                <SelectItem key={option} value={option}>
-                                                    {option}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </span>
-                            )
-                        }
-
-                        const widthCh = Math.max(6, Math.min(blank.maxlength, 24))
-
-                        return (
-                            <span key={segment.id} className={fillInInlineBlankClassName}>
-                                <Input
-                                    id={fieldId}
-                                    value={value}
-                                    maxLength={blank.maxlength}
-                                    placeholder={blank.placeholder ?? undefined}
-                                    onChange={(event) => onBlankChange(segment.id, event.target.value)}
-                                    className="inline-flex h-8 font-mono text-sm"
-                                    style={{ width: `${widthCh}ch` }}
-                                />
-                            </span>
-                        )
-                    })}
-                </div>
-            ))}
-        </div>
+        <FillInContextBlocks
+            variant="answer"
+            problemId={problemId}
+            context={question.q.context}
+            blankIds={blankIds}
+            blanks={blanks}
+            values={values}
+            onBlankChange={setBlankValue}
+        />
     )
 }
 

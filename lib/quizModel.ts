@@ -138,6 +138,13 @@ export type FillInSegment = { kind: 'text'; value: string } | { kind: 'blank'; i
 /** Inline blank controls/answers amid quiz statement text. */
 export const fillInInlineBlankClassName = 'mx-2 inline-flex -translate-y-[0.15em] align-middle'
 
+/** Blanks inside fenced code blocks (monospace, baseline-aligned). */
+export const fillInCodeBlankClassName = 'mx-1 inline-flex translate-y-[-0.05em] align-baseline font-mono text-[0.9em]'
+
+export type FillInBlock =
+    | { type: 'prose'; segments: FillInSegment[] }
+    | { type: 'code'; language: string; segments: FillInSegment[] }
+
 /** Split fill-in context on blank placeholder ids (literal keys in the context string). */
 export function splitFillInContext(context: string, blankIds: string[]): FillInSegment[] {
     if (blankIds.length === 0) {
@@ -182,15 +189,51 @@ function fillInSegmentsHaveContent(segments: FillInSegment[]): boolean {
     )
 }
 
-/** Split fill-in context on markdown paragraph breaks, then split each chunk on blank ids. */
-export function splitFillInContextParagraphs(context: string, blankIds: string[]): FillInSegment[][] {
-    if (!/\n\n+/.test(context)) {
-        const segments = splitFillInContext(context, blankIds)
-        return fillInSegmentsHaveContent(segments) ? [segments] : []
+const FILL_IN_FENCED_CODE = /^\s*```([^\n]*)\n([\s\S]*?)\n```\s*$/
+
+/** One markdown fenced code block whose body may contain blank placeholder ids. */
+export function parseFillInFencedCodeBlock(
+    chunk: string,
+    blankIds: string[],
+): { language: string; segments: FillInSegment[] } | null {
+    const match = FILL_IN_FENCED_CODE.exec(chunk)
+    if (!match) {
+        return null
     }
 
-    return context
-        .split(/\n\n+/)
-        .map((chunk) => splitFillInContext(chunk, blankIds))
-        .filter(fillInSegmentsHaveContent)
+    const language = match[1]?.trim() ?? ''
+    const codeBody = match[2] ?? ''
+    const segments = splitFillInContext(codeBody, blankIds)
+    if (!fillInSegmentsHaveContent(segments)) {
+        return null
+    }
+
+    return { language, segments }
+}
+
+function fillInBlockFromChunk(chunk: string, blankIds: string[]): FillInBlock | null {
+    const code = parseFillInFencedCodeBlock(chunk, blankIds)
+    if (code) {
+        return { type: 'code', language: code.language, segments: code.segments }
+    }
+
+    const segments = splitFillInContext(chunk, blankIds)
+    if (!fillInSegmentsHaveContent(segments)) {
+        return null
+    }
+
+    return { type: 'prose', segments }
+}
+
+/** Prose paragraphs or fenced code blocks, with blanks split only inside each chunk. */
+export function splitFillInBlocks(context: string, blankIds: string[]): FillInBlock[] {
+    const chunks = /\n\n+/.test(context) ? context.split(/\n\n+/) : [context]
+    return chunks.map((chunk) => fillInBlockFromChunk(chunk, blankIds)).filter((block): block is FillInBlock => block != null)
+}
+
+/** @deprecated Prefer {@link splitFillInBlocks}. */
+export function splitFillInContextParagraphs(context: string, blankIds: string[]): FillInSegment[][] {
+    return splitFillInBlocks(context, blankIds)
+        .filter((block): block is FillInBlock & { type: 'prose' } => block.type === 'prose')
+        .map((block) => block.segments)
 }
