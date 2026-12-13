@@ -115,7 +115,7 @@ export function QuizGradedSubmissionView(props: QuizGradedSubmissionViewProps) {
                             ) : null}
                         </CardHeader>
                         <CardContent className="px-6 py-4">
-                            <div className="flex items-center gap-0">
+                            <div className="flex items-start gap-4 sm:gap-6">
                                 {scoringSummary ? (
                                     <SubmissionScoreArcade
                                         obtained={scoringSummary.obtained}
