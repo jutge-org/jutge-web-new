@@ -184,8 +184,8 @@ export async function fetchAdminHeatmapCalendar(data: { start: string; end: stri
 }
 
 export type AdminInstructorAiUsageQuery = {
-    from?: string
-    to?: string
+    start?: string
+    end?: string
     user_id?: string
     include_entries?: boolean
 }
@@ -194,8 +194,8 @@ function buildAdminInstructorAiUsageInput(data: AdminInstructorAiUsageQuery): Ge
     const input: Partial<GetInstructorAiUsageInput> & Pick<GetInstructorAiUsageInput, 'include_entries'> = {
         include_entries: data.include_entries ?? false,
     }
-    if (data.from) input.from = data.from
-    if (data.to) input.to = data.to
+    if (data.start) input.start = data.start
+    if (data.end) input.end = data.end
     if (data.user_id) input.user_id = data.user_id
     return input as GetInstructorAiUsageInput
 }

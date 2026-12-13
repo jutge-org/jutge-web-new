@@ -9,10 +9,10 @@ export type JutgeaiUsagePeriod = {
 export function adminInstructorAiUsageQueryFromPeriod(period: JutgeaiUsagePeriod): AdminInstructorAiUsageQuery {
     const query: AdminInstructorAiUsageQuery = {}
     if (period.from) {
-        query.from = dayjs(period.from).startOf('day').toISOString()
+        query.start = dayjs(period.from).startOf('day').toISOString()
     }
     if (period.to) {
-        query.to = dayjs(period.to).add(1, 'day').startOf('day').toISOString()
+        query.end = dayjs(period.to).add(1, 'day').startOf('day').toISOString()
     }
     return query
 }

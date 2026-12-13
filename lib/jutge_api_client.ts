@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-13T16:46:02.394Z
+ * This file has been automatically generated at 2026-12-13T17:03:39.659Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -585,83 +585,146 @@ export type DebugInformation = {
     directories: DebugDirectories | null
 }
 
+export type QuizChoice = {
+    id: string
+    text: string // Markdown
+}
+
+export type QuizItem = QuizChoice
+
+export type QuizBlank = {
+    id: string // Placeholder key in the fill-in context
+    maxlength: number
+    placeholder: string | null
+    options: string[] | null
+}
+
+export type QuizQuestionBodySingleChoice = {
+    type: string
+    choices: QuizChoice[]
+}
+
+export type QuizQuestionBodyMultipleChoice = {
+    type: string
+    choices: QuizChoice[]
+}
+
+export type QuizQuestionBodyFillIn = {
+    type: string
+    context: string // Markdown. Blank ids appear as placeholders.
+    blanks: QuizBlank[]
+}
+
+export type QuizQuestionBodyOrdering = {
+    type: string
+    label: string
+    items: QuizChoice[]
+}
+
+export type QuizQuestionBodyMatching = {
+    type: string
+    labels: string[] // Column headings for the left and right lists, in order. Exactly two strings (fixed-length array, not a tuple).
+    left: QuizChoice[]
+    right: QuizChoice[]
+}
+
+export type QuizQuestionBodyOpenQuestion = {
+    type: string
+    placeholder: string
+}
+
 export type QuizQuestionBody =
-    | { type: string; choices: { id: string; text: string /* Markdown */ }[] }
-    | {
-          type: string
-          choices: { id: string; text: string /* Markdown */ }[]
-      }
-    | {
-          type: string
-          context: string // Markdown. Blank ids appear as placeholders.
-          blanks: {
-              id: string /* Placeholder key in the fill-in context */
-              maxlength: number
-              placeholder: string | null
-              options: string[] | null
-          }[]
-      }
-    | {
-          type: string
-          label: string
-          items: { id: string; text: string /* Markdown */ }[]
-      }
-    | {
-          type: string
-          labels: string[] // Column headings for the left and right lists, in order. Exactly two strings (fixed-length array, not a tuple).
-          left: { id: string; text: string /* Markdown */ }[]
-          right: { id: string; text: string /* Markdown */ }[]
-      }
-    | {
-          type: string
-          placeholder: string
-      }
+    | QuizQuestionBodySingleChoice
+    | QuizQuestionBodyMultipleChoice
+    | QuizQuestionBodyFillIn
+    | QuizQuestionBodyOrdering
+    | QuizQuestionBodyMatching
+    | QuizQuestionBodyOpenQuestion
+
+export type QuizAnswerSingleChoice = {
+    type: string
+    choice_id: string | null
+}
+
+export type QuizAnswerMultipleChoice = {
+    type: string
+    choice_ids: string[]
+}
+
+export type QuizAnswerFillIn = {
+    type: string
+    blanks: Record<string, string>
+}
+
+export type QuizAnswerOrdering = {
+    type: string
+    item_ids: string[]
+}
+
+export type QuizAnswerMatchingPair = {
+    left_id: string
+    right_id: string
+}
+
+export type QuizAnswerMatching = {
+    type: string
+    pairs: QuizAnswerMatchingPair[]
+}
+
+export type QuizAnswerOpenQuestion = {
+    type: string
+    text: string
+}
 
 export type QuizAnswer =
-    | { type: string; choice_id: string | null }
-    | {
-          type: string
-          choice_ids: string[]
-      }
-    | {
-          type: string
-          blanks: Record<string, string>
-      }
-    | {
-          type: string
-          item_ids: string[]
-      }
-    | {
-          type: string
-          pairs: { left_id: string; right_id: string }[]
-      }
-    | {
-          type: string
-          text: string
-      }
+    | QuizAnswerSingleChoice
+    | QuizAnswerMultipleChoice
+    | QuizAnswerFillIn
+    | QuizAnswerOrdering
+    | QuizAnswerMatching
+    | QuizAnswerOpenQuestion
+
+export type QuizBlankFeedback = {
+    id: string
+    value: string
+    correct: boolean
+}
+
+export type QuizPairFeedback = {
+    left_id: string
+    right_id: string
+    correct: boolean
+}
+
+export type QuizFeedbackSingleChoice = {
+    type: string
+    choice_id: string | null
+    hint: string | null
+}
+
+export type QuizFeedbackMultipleChoice = QuizAnswerMultipleChoice
+
+export type QuizFeedbackFillIn = {
+    type: string
+    blanks: QuizBlankFeedback[]
+}
+
+export type QuizFeedbackOrdering = QuizAnswerOrdering
+
+export type QuizFeedbackMatching = {
+    type: string
+    pairs: QuizPairFeedback[]
+}
+
+export type QuizFeedbackOpenQuestion = QuizAnswerOpenQuestion
 
 export type QuizFeedback =
-    | { type: string; choice_id: string | null; hint: string | null }
-    | {
-          type: string
-          choice_ids: string[]
-      }
-    | {
-          type: string
-          blanks: { id: string; value: string; correct: boolean }[]
-      }
-    | {
-          type: string
-          item_ids: string[]
-      }
-    | {
-          type: string
-          pairs: { left_id: string; right_id: string; correct: boolean }[]
-      }
-    | {
-          type: string
-          text: string
-      }
+    | QuizFeedbackSingleChoice
+    | QuizAnswerMultipleChoice
+    | QuizFeedbackFillIn
+    | QuizAnswerOrdering
+    | QuizFeedbackMatching
+    | QuizAnswerOpenQuestion
 
 export type QuizQuestion = {
     id: string // Question file basename from quiz.yml
@@ -676,10 +739,12 @@ export type QuizQuestion = {
     earned: number | null
 }
 
+export type QuizAttemptState = string | string
+
 export type QuizAttempt = {
     problem_id: string
     submission_id: string // Exam submission id while in an exam
-    state: string | string
+    state: QuizAttemptState
     title: string
     statement: string // Markdown. Images use jutge-quiz-figure:<file>.
     annotation: string | null
@@ -690,22 +755,29 @@ export type QuizAttempt = {
     time_out: Iso8601Date | null
 }
 
+export type QuizOverviewReason = string | string | string
+
 export type QuizOverview = {
     problem_id: string
     title: string
     statement: string // Markdown. Images use jutge-quiz-figure:<file>.
     open_submission_id: string | null
     can_start: boolean
-    reason: string | string | string
+    reason: QuizOverviewReason
 }
 
 export type QuizStartOut = NewSubmissionOut
+
+export type QuizAnswerEntry = {
+    id: string
+    answer: QuizAnswer
+}
 
 export type QuizAnswersIn = {
     problem_id: string
     submission_id: string
     annotation: string
-    answers: { id: string; answer: QuizAnswer }[]
+    answers: QuizAnswerEntry[]
 }
 
 export type BriefCourse = {
@@ -890,6 +962,100 @@ export type TradingCard = {
 }
 
 export type TradingCards = TradingCard[]
+
+export type StudentEmail = {
+    email: string // Email of the student
+}
+
+export type BanStudent = {
+    email: string // Email of the student
+    reason_ban: string // Reason the student is banned
+}
+
+export type ExamMinutes = {
+    minutes: number // Minutes to add. A negative value removes time.
+    reason_inc: string // Reason for the time change, appended to the existing reason
+}
+
+export type StudentMinutes = {
+    email: string // Email of the student
+    minutes: number // Minutes to add. A negative value removes time.
+    reason_inc: string // Reason for the time change, appended to the existing reason
+}
+
+export type ExamctlProblem = RunningExamProblem
+
+export type ExamctlDocument = RunningExamDocument
+
+export type ExamCtl = {
+    key: string // Unique key for the exam, in the format "username:exam_nm"
+    status: string // waiting, started, or finished
+    time_end_max: Iso8601Date | null
+    time_end_min: Iso8601Date | null
+    time_end_avg: Iso8601Date | null
+    time_end_mode: Iso8601Date | null
+    title: string // Title of the exam
+    place: string // Place of the exam
+    description: string // Description of the exam in Markdown format
+    course_name: string // Title of the course this exam belongs to
+    instructor_name: string // Name of the instructor who owns this exam
+    password: string | null
+    starter_name: string | null
+    starter_email: string | null
+    instructions: string // Instructions of the exam (placeholder text if the exam has not started yet)
+    time_start: Iso8601Date | null
+    exp_time_start: Iso8601Date // Expected start time of the exam
+    running_time: number // Nomimal running time of the exam (in minutes)
+    contest: number // Whether the exam is a contest
+    problems: RunningExamProblem[] // Problems of the exam (empty if the exam has not started yet)
+    compilers: string[] // Compiler IDs allowed in the exam (empty if the exam has not started yet)
+    documents: RunningExamDocument[] // Documents attached to the exam (empty if the exam has not started yet)
+}
+
+export type RosterStudent = {
+    email: string // Email of the student
+    name: string // Name of the student
+    start_time: Iso8601Date | null
+    end_time: Iso8601Date | null
+    entered: number // Whether the student has entered the exam
+    finished: number // Whether the student has finished
+    banned: number // Whether the student is banned
+    invited: number // Whether the student is invited
+    submission_ips: string[] // Distinct submission IP addresses
+    login_ips: string[] // Distinct login IP addresses
+}
+
+export type SubmissionLimit = {
+    limit: number // Maximum number of submissions to return
+}
+
+export type LatestSubmission = {
+    submission_id: string // Submission id
+    exam_submission_id: string | null
+    email: string // Email of the student
+    name: string // Name of the student
+    problem: string // Problem name
+    verdict: string | null
+    verdict_info: string | null
+    time_in: Iso8601Date // Submission time
+    problem_id: string // Problem id
+    compiler_id: string // Compiler id
+}
+
+export type MultipleIpLogin = {
+    ip: string // Login IP address
+    at: Iso8601Date // Login time
+}
+
+export type MultipleIpUser = {
+    email: string // Email of the student
+    name: string // Name of the student
+    ips: MultipleIpLogin[] // Login IP addresses and times
+}
+
+export type ChangeCode = {
+    code: string // New exam code (shared by all students to access the exam)
+}
 
 export type EnrolledStudent = {
     name: string
@@ -1337,6 +1503,16 @@ export type SubmitMatchIn = {
     players: SubmitMatchPlayer[]
 }
 
+export type ArenaQueueItem = {
+    exam_submission_id: string // Exam-scoped submission id
+    name: string // Name of the participant
+    problem_nm: string // Problem name
+    caption: string | null
+    verdict: string | null
+    compiler_id: string // Compiler id
+    time_in: Iso8601Date // Submission time
+}
+
 export type ArenaContest = {
     title: string // Title of the contest
     exp_time_start: Iso8601Date // Expected start time
@@ -1418,8 +1594,8 @@ export type InstructorAiUsageTotals = {
 
 export type InstructorAiUsageReport = {
     generated_at: string // ISO timestamp when this report was built.
-    from: string | null
-    to: string | null
+    start: string | null
+    end: string | null
     prices_fetched_at: string // When OpenRouter text model prices were fetched for cost estimates.
     models_without_pricing: string[] // Known text models for which OpenRouter returned no pricing (cost estimates exclude these).
     models_in_usage_without_pricing: string[] // Models that appear in the audit log but have no text token pricing in this report.
@@ -1428,8 +1604,8 @@ export type InstructorAiUsageReport = {
 }
 
 export type GetInstructorAiUsageInput = {
-    from: string // Inclusive ISO date/time lower bound on created_at.
-    to: string // Exclusive ISO date/time upper bound on created_at.
+    start: string // Inclusive ISO date/time lower bound on created_at.
+    end: string // Exclusive ISO date/time upper bound on created_at.
     user_id: string // Return only this instructor (must have instructor flag).
     include_entries: boolean // Include per-request audit rows under each instructor (can be large).
 }
@@ -4108,30 +4284,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async get(): Promise<{
-        key: string /* Unique key for the exam, in the format "username:exam_nm" */
-        status: string /* waiting, started, or finished */
-        time_end_max: Iso8601Date | null
-        time_end_min: Iso8601Date | null
-        time_end_avg: Iso8601Date | null
-        time_end_mode: Iso8601Date | null
-        title: string /* Title of the exam */
-        place: string /* Place of the exam */
-        description: string /* Description of the exam in Markdown format */
-        course_name: string /* Title of the course this exam belongs to */
-        instructor_name: string /* Name of the instructor who owns this exam */
-        password: string | null
-        starter_name: string | null
-        starter_email: string | null
-        instructions: string /* Instructions of the exam (placeholder text if the exam has not started yet) */
-        time_start: Iso8601Date | null
-        exp_time_start: Iso8601Date /* Expected start time of the exam */
-        running_time: number /* Nomimal running time of the exam (in minutes) */
-        contest: number /* Whether the exam is a contest */
-        problems: RunningExamProblem[] /* Problems of the exam (empty if the exam has not started yet) */
-        compilers: string[] /* Compiler IDs allowed in the exam (empty if the exam has not started yet) */
-        documents: RunningExamDocument[] /* Documents attached to the exam (empty if the exam has not started yet) */
-    }> {
+    async get(): Promise<ExamCtl> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.get", null)
         return output
     }
@@ -4144,20 +4297,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async liveRoster(): Promise<
-        {
-            email: string /* Email of the student */
-            name: string /* Name of the student */
-            start_time: Iso8601Date | null
-            end_time: Iso8601Date | null
-            entered: number /* Whether the student has entered the exam */
-            finished: number /* Whether the student has finished */
-            banned: number /* Whether the student is banned */
-            invited: number /* Whether the student is invited */
-            submission_ips: string[] /* Distinct submission IP addresses */
-            login_ips: string[] /* Distinct login IP addresses */
-        }[]
-    > {
+    async liveRoster(): Promise<RosterStudent[]> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.liveRoster", null)
         return output
     }
@@ -4183,22 +4323,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async latestSubmissions(data: {
-        limit: number /* Maximum number of submissions to return */
-    }): Promise<
-        {
-            submission_id: string /* Submission id */
-            exam_submission_id: string | null
-            email: string /* Email of the student */
-            name: string /* Name of the student */
-            problem: string /* Problem name */
-            verdict: string | null
-            verdict_info: string | null
-            time_in: Iso8601Date /* Submission time */
-            problem_id: string /* Problem id */
-            compiler_id: string /* Compiler id */
-        }[]
-    > {
+    async latestSubmissions(data: SubmissionLimit): Promise<LatestSubmission[]> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.latestSubmissions", data)
         return output
     }
@@ -4211,16 +4336,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async multipleIPs(): Promise<
-        {
-            email: string /* Email of the student */
-            name: string /* Name of the student */
-            ips: {
-                ip: string /* Login IP address */
-                at: Iso8601Date /* Login time */
-            }[] /* Login IP addresses and times */
-        }[]
-    > {
+    async multipleIPs(): Promise<MultipleIpUser[]> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.multipleIPs", null)
         return output
     }
@@ -4272,7 +4388,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async finish(data: { email: string /* Email of the student */ }): Promise<void> {
+    async finish(data: StudentEmail): Promise<void> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.finish", data)
         return output
     }
@@ -4285,7 +4401,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async unfinish(data: { email: string /* Email of the student */ }): Promise<void> {
+    async unfinish(data: StudentEmail): Promise<void> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.unfinish", data)
         return output
     }
@@ -4298,10 +4414,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async ban(data: {
-        email: string /* Email of the student */
-        reason_ban: string /* Reason the student is banned */
-    }): Promise<void> {
+    async ban(data: BanStudent): Promise<void> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.ban", data)
         return output
     }
@@ -4314,7 +4427,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async unban(data: { email: string /* Email of the student */ }): Promise<void> {
+    async unban(data: StudentEmail): Promise<void> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.unban", data)
         return output
     }
@@ -4327,7 +4440,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async invite(data: { email: string /* Email of the student */ }): Promise<void> {
+    async invite(data: StudentEmail): Promise<void> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.invite", data)
         return output
     }
@@ -4340,7 +4453,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async uninvite(data: { email: string /* Email of the student */ }): Promise<void> {
+    async uninvite(data: StudentEmail): Promise<void> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.uninvite", data)
         return output
     }
@@ -4353,10 +4466,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async addMinutes(data: {
-        minutes: number /* Minutes to add. A negative value removes time. */
-        reason_inc: string /* Reason for the time change, appended to the existing reason */
-    }): Promise<void> {
+    async addMinutes(data: ExamMinutes): Promise<void> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.addMinutes", data)
         return output
     }
@@ -4369,11 +4479,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async addStudentMinutes(data: {
-        email: string /* Email of the student */
-        minutes: number /* Minutes to add. A negative value removes time. */
-        reason_inc: string /* Reason for the time change, appended to the existing reason */
-    }): Promise<void> {
+    async addStudentMinutes(data: StudentMinutes): Promise<void> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.addStudentMinutes", data)
         return output
     }
@@ -4386,7 +4492,7 @@ class Module_tutor_examctl {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async changeCode(): Promise<{ code: string /* New exam code (shared by all students to access the exam) */ }> {
+    async changeCode(): Promise<ChangeCode> {
         const [output, ofiles] = await this.root.execute("tutor.examctl.changeCode", null)
         return output
     }
@@ -6264,17 +6370,7 @@ class Module_arena {
         username: string /* Username of the contest owner */
         exam_nm: string /* Exam name of the contest */
         limit: number /* Maximum number of submissions to return */
-    }): Promise<
-        {
-            exam_submission_id: string /* Exam-scoped submission id */
-            name: string /* Name of the participant */
-            problem_nm: string /* Problem name */
-            caption: string | null
-            verdict: string | null
-            compiler_id: string /* Compiler id */
-            time_in: Iso8601Date /* Submission time */
-        }[]
-    > {
+    }): Promise<ArenaQueueItem[]> {
         const [output, ofiles] = await this.root.execute("arena.getQueue", data)
         return output
     }
