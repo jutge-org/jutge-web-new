@@ -9,6 +9,9 @@ import {
 import { CONTEST_API_URL, EXAM_API_URL, NORMAL_API_URL } from '@/lib/siteMode'
 import { cn } from '@/lib/utils'
 
+/** Signed-out exam/contest home: API probe card labeled “Dev”. */
+export const SHOW_LIVE_GUEST_DEV_CARD = false
+
 const JUTGE_API_ENDPOINTS = [
     { baseUrl: NORMAL_API_URL },
     { baseUrl: EXAM_API_URL },

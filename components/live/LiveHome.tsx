@@ -16,7 +16,7 @@ import { useRouter } from 'next/navigation'
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { LiveDashboard } from '@/components/live/LiveDashboard'
-import { ApiStatusCard } from '@/components/live/ApiStatusCard'
+import { ApiStatusCard, SHOW_LIVE_GUEST_DEV_CARD } from '@/components/live/ApiStatusCard'
 import { ContestWatchForm } from '@/components/live/ContestWatchForm'
 import { LiveExamPickerOption, liveExamPickerItemLabel, readyExamToPickerRow } from '@/components/live/LiveExamPicker'
 import { LiveErrorNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
@@ -135,7 +135,7 @@ function ExamHome() {
             <LiveSignInCardShell contest={false} inPreExam={inPreExam}>
                 <LiveSignIn contest={false} polished className="w-full text-left" />
             </LiveSignInCardShell>
-            <ApiStatusCard className="mt-auto shrink-0" />
+            {SHOW_LIVE_GUEST_DEV_CARD ? <ApiStatusCard className="mt-auto shrink-0" /> : null}
         </LivePage>
     )
 }
@@ -153,7 +153,7 @@ function ContestHome() {
                 <LiveSignInCardShell contest inPreExam>
                     <LiveSignIn contest polished className="w-full text-left" />
                 </LiveSignInCardShell>
-                <ApiStatusCard className="mt-auto shrink-0" />
+                {SHOW_LIVE_GUEST_DEV_CARD ? <ApiStatusCard className="mt-auto shrink-0" /> : null}
             </LivePage>
         )
     }
@@ -186,7 +186,7 @@ function ContestHome() {
                     </Card>
                 </TabsPanel>
             </TabsRoot>
-            <ApiStatusCard className="mt-auto shrink-0" />
+            {SHOW_LIVE_GUEST_DEV_CARD ? <ApiStatusCard className="mt-auto shrink-0" /> : null}
         </LivePage>
     )
 }
