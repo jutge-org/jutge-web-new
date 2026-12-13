@@ -62,7 +62,10 @@ export function QuizSortableList({
     return (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-                <ul className="divide-y divide-border rounded-lg border border-border bg-card" aria-label={ariaLabel}>
+                <ul
+                    className="m-0 list-none divide-y divide-border rounded-lg border border-border bg-card p-0"
+                    aria-label={ariaLabel}
+                >
                     {itemIds.map((itemId) => (
                         <QuizSortableListItem
                             key={itemId}
@@ -88,13 +91,13 @@ function QuizSortableListItem({ id, label, problemId }: { id: string; label: str
                 transition,
             }}
             className={cn(
-                'flex items-start gap-2 bg-card px-3 py-2.5 text-sm',
+                'flex items-center gap-2 bg-card px-3 py-2.5',
                 isDragging && 'z-10 opacity-80 shadow-md',
             )}
         >
             <button
                 type="button"
-                className="mt-0.5 shrink-0 cursor-grab text-muted-foreground hover:text-foreground active:cursor-grabbing"
+                className="flex shrink-0 cursor-grab text-muted-foreground hover:text-foreground active:cursor-grabbing"
                 aria-label="Drag to reorder"
                 {...attributes}
                 {...listeners}

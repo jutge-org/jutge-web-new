@@ -6,10 +6,10 @@ import { QuizStaticList } from '@/components/quiz/QuizStaticList'
 import { Checkbox } from '@/components/ui/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import {
+    fillInInlineBlankClassName,
     quizQuestionBody,
     quizQuestionKind,
-    splitFillInContext,
-    type FillInSegment,
+    splitFillInContextParagraphs,
 } from '@/lib/quizModel'
 import type { QuizFeedback, QuizQuestion } from '@/lib/jutge_api_client'
 import { cn } from '@/lib/utils'
@@ -22,7 +22,7 @@ type QuizQuestionReviewProps = {
 const choiceRowClassName =
     'quiz-choice-row grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2.5 gap-y-0 text-inherit font-normal leading-normal text-foreground'
 
-const choiceControlClassName = 'mt-[0.34em] size-[0.95em] shrink-0'
+const choiceControlClassName = 'quiz-choice-control shrink-0'
 
 export function QuizQuestionReview({ problemId, question }: QuizQuestionReviewProps) {
     const body = quizQuestionBody(question)
@@ -167,7 +167,6 @@ function FillInReview({ problemId, question, feedback, draft }: ReviewProps) {
 
     const blanks = body.blanks
     const blankIds = blanks.map((blank) => blank.id)
-    const segments = splitFillInContext(body.context, blankIds)
     const values = draft && 'blanks' in draft ? draft.blanks : {}
     const feedbackBlanks =
         feedback && 'blanks' in feedback
@@ -178,7 +177,8 @@ function FillInReview({ problemId, question, feedback, draft }: ReviewProps) {
         <div className="text-sm leading-relaxed text-muted-foreground">
             <FillInReviewSegments
                 problemId={problemId}
-                segments={segments}
+                context={body.context}
+                blankIds={blankIds}
                 values={values}
                 feedbackBlanks={feedbackBlanks}
             />
@@ -188,48 +188,57 @@ function FillInReview({ problemId, question, feedback, draft }: ReviewProps) {
 
 function FillInReviewSegments({
     problemId,
-    segments,
+    context,
+    blankIds,
     values,
     feedbackBlanks,
 }: {
     problemId: string
-    segments: FillInSegment[]
+    context: string
+    blankIds: string[]
     values: Record<string, string>
     feedbackBlanks: Record<string, { id: string; value: string; correct: boolean }>
 }) {
+    const paragraphs = splitFillInContextParagraphs(context, blankIds)
+
     return (
-        <>
-            {segments.map((segment, index) => {
-                if (segment.kind === 'text') {
-                    if (!segment.value) {
-                        return null
-                    }
-                    return (
-                        <QuizMarkdown key={`text-${index}`} problemId={problemId} inline>
-                            {segment.value}
-                        </QuizMarkdown>
-                    )
-                }
+        <div className="space-y-2">
+            {paragraphs.map((segments, paragraphIndex) => (
+                <div key={`paragraph-${paragraphIndex}`}>
+                    {segments.map((segment, index) => {
+                        if (segment.kind === 'text') {
+                            if (!segment.value) {
+                                return null
+                            }
+                            return (
+                                <QuizMarkdown key={`text-${index}`} problemId={problemId} inline>
+                                    {segment.value}
+                                </QuizMarkdown>
+                            )
+                        }
 
-                const value = values[segment.id]?.trim() || feedbackBlanks[segment.id]?.value?.trim() || ''
-                const display = value || '????'
-                const correct = feedbackBlanks[segment.id]?.correct
+                        const value = values[segment.id]?.trim() || feedbackBlanks[segment.id]?.value?.trim() || ''
+                        const display = value || '????'
+                        const correct = feedbackBlanks[segment.id]?.correct
 
-                return (
-                    <span
-                        key={segment.id}
-                        className={cn(
-                            'mx-0.5 inline-flex rounded px-1.5 py-0.5 align-middle font-mono text-sm text-foreground',
-                            correct === true && 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300',
-                            correct === false && 'bg-destructive/15 text-destructive',
-                            correct === undefined && 'bg-muted text-foreground',
-                        )}
-                    >
-                        {display}
-                    </span>
-                )
-            })}
-        </>
+                        return (
+                            <span
+                                key={segment.id}
+                                className={cn(
+                                    fillInInlineBlankClassName,
+                                    'rounded px-1.5 py-0.5 font-mono text-sm text-foreground',
+                                    correct === true && 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300',
+                                    correct === false && 'bg-destructive/15 text-destructive',
+                                    correct === undefined && 'bg-muted text-foreground',
+                                )}
+                            >
+                                {display}
+                            </span>
+                        )
+                    })}
+                </div>
+            ))}
+        </div>
     )
 }
 

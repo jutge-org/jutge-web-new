@@ -393,8 +393,38 @@
     color: inherit;
 }
 
+/* Quiz two-column layout: align statement column with answers (no lead-in top margin). */
+.statement-section .quiz-reading-prose > :first-child {
+    margin-top: 0;
+}
+
 .statement-section .quiz-choice-row .quiz-reading-prose :where(p) {
     margin: 0;
+}
+
+/* Center radio/checkbox on the first text line (scales with reading font/line height). */
+.statement-section .quiz-choice-row .quiz-choice-control {
+    width: 0.95em;
+    height: 0.95em;
+    margin-top: calc((1lh - 0.95em) / 2);
+}
+
+/* Quiz markdown code blocks: match problem statement .sourceCode sizing (not fixed rem). */
+.statement-section .quiz-reading-prose .submission-source-code {
+    font-size: 80%;
+    max-width: 100%;
+}
+
+.statement-section .quiz-reading-prose .submission-source-code pre {
+    font-size: 1em;
+}
+
+.statement-section .quiz-reading-prose .submission-source-code pre code.hljs {
+    font-size: 1em;
+}
+
+.statement-section .quiz-reading-prose code:not(.hljs) {
+    font-size: 0.9em;
 }
 
 .statement-section--et-book {

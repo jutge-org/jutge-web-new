@@ -135,6 +135,9 @@ export function quizAttemptScoringTotals(attempt: QuizAttempt): { obtained: numb
 
 export type FillInSegment = { kind: 'text'; value: string } | { kind: 'blank'; id: string }
 
+/** Inline blank controls/answers amid quiz statement text. */
+export const fillInInlineBlankClassName = 'mx-2 inline-flex -translate-y-[0.15em] align-middle'
+
 /** Split fill-in context on blank placeholder ids (literal keys in the context string). */
 export function splitFillInContext(context: string, blankIds: string[]): FillInSegment[] {
     if (blankIds.length === 0) {
@@ -170,4 +173,24 @@ export function splitFillInContext(context: string, blankIds: string[]): FillInS
     }
 
     return segments.length > 0 ? segments : [{ kind: 'text', value: context }]
+}
+
+function fillInSegmentsHaveContent(segments: FillInSegment[]): boolean {
+    return segments.some(
+        (segment) =>
+            segment.kind === 'blank' || (segment.kind === 'text' && segment.value.trim().length > 0),
+    )
+}
+
+/** Split fill-in context on markdown paragraph breaks, then split each chunk on blank ids. */
+export function splitFillInContextParagraphs(context: string, blankIds: string[]): FillInSegment[][] {
+    if (!/\n\n+/.test(context)) {
+        const segments = splitFillInContext(context, blankIds)
+        return fillInSegmentsHaveContent(segments) ? [segments] : []
+    }
+
+    return context
+        .split(/\n\n+/)
+        .map((chunk) => splitFillInContext(chunk, blankIds))
+        .filter(fillInSegmentsHaveContent)
 }

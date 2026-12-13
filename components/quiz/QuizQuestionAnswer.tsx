@@ -14,7 +14,11 @@ import {
     SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { quizQuestionKind, splitFillInContext, type FillInSegment } from '@/lib/quizModel'
+import {
+    fillInInlineBlankClassName,
+    quizQuestionKind,
+    splitFillInContextParagraphs,
+} from '@/lib/quizModel'
 import type { QuizAnswer, QuizQuestion } from '@/lib/jutge_api_client'
 
 type QuizQuestionAnswerProps = {
@@ -95,8 +99,7 @@ type SharedProps = {
 const choiceRowClassName =
     'quiz-choice-row grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2.5 gap-y-0 text-inherit font-normal leading-normal text-foreground'
 
-/** ~1em control, nudged to the cap-height center of the first text line (scales with reading font). */
-const choiceControlClassName = 'mt-[0.34em] size-[0.95em] shrink-0'
+const choiceControlClassName = 'quiz-choice-control shrink-0'
 
 function SingleChoiceInput({ problemId, question, answer, onAnswerChange }: SharedProps) {
     if (!('choices' in question.q)) {
@@ -231,7 +234,6 @@ function FillInInput({
 
     const blanks = question.q.blanks
     const blankIds = blanks.map((blank) => blank.id)
-    const segments = splitFillInContext(question.q.context, blankIds)
     const values = 'blanks' in answer ? answer.blanks : {}
 
     function setBlankValue(id: string, value: string) {
@@ -245,7 +247,8 @@ function FillInInput({
         <div className="text-sm leading-relaxed text-muted-foreground">
             <FillInSegments
                 problemId={problemId}
-                segments={segments}
+                context={question.q.context}
+                blankIds={blankIds}
                 blanks={blanks}
                 values={values}
                 onBlankChange={setBlankValue}
@@ -256,80 +259,87 @@ function FillInInput({
 
 function FillInSegments({
     problemId,
-    segments,
+    context,
+    blankIds,
     blanks,
     values,
     onBlankChange,
 }: {
     problemId: string
-    segments: FillInSegment[]
+    context: string
+    blankIds: string[]
     blanks: { id: string; maxlength: number; placeholder: string | null; options: string[] | null }[]
     values: Record<string, string>
     onBlankChange: (id: string, value: string) => void
 }) {
     const blankById = Object.fromEntries(blanks.map((blank) => [blank.id, blank]))
+    const paragraphs = splitFillInContextParagraphs(context, blankIds)
 
     return (
-        <>
-            {segments.map((segment, index) => {
-                if (segment.kind === 'text') {
-                    if (!segment.value) {
-                        return null
-                    }
-                    return (
-                        <QuizMarkdown key={`text-${index}`} problemId={problemId} inline>
-                            {segment.value}
-                        </QuizMarkdown>
-                    )
-                }
+        <div className="space-y-2">
+            {paragraphs.map((segments, paragraphIndex) => (
+                <div key={`paragraph-${paragraphIndex}`}>
+                    {segments.map((segment, index) => {
+                        if (segment.kind === 'text') {
+                            if (!segment.value) {
+                                return null
+                            }
+                            return (
+                                <QuizMarkdown key={`text-${index}`} problemId={problemId} inline>
+                                    {segment.value}
+                                </QuizMarkdown>
+                            )
+                        }
 
-                const blank = blankById[segment.id]
-                if (!blank) {
-                    return null
-                }
+                        const blank = blankById[segment.id]
+                        if (!blank) {
+                            return null
+                        }
 
-                const value = values[segment.id] ?? ''
-                const fieldId = `fillin-${segment.id}`
+                        const value = values[segment.id] ?? ''
+                        const fieldId = `fillin-${segment.id}`
 
-                if (blank.options && blank.options.length > 0) {
-                    return (
-                        <span key={segment.id} className="mx-0.5 inline-flex align-middle">
-                            <Select
-                                value={value || undefined}
-                                onValueChange={(next) => onBlankChange(segment.id, next)}
-                            >
-                                <SelectTrigger id={fieldId} size="sm" className="h-8 w-auto min-w-24">
-                                    <SelectValue placeholder={blank.placeholder ?? '…'} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {blank.options.map((option) => (
-                                        <SelectItem key={option} value={option}>
-                                            {option}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </span>
-                    )
-                }
+                        if (blank.options && blank.options.length > 0) {
+                            return (
+                                <span key={segment.id} className={fillInInlineBlankClassName}>
+                                    <Select
+                                        value={value || undefined}
+                                        onValueChange={(next) => onBlankChange(segment.id, next)}
+                                    >
+                                        <SelectTrigger id={fieldId} size="sm" className="h-8 w-auto min-w-24">
+                                            <SelectValue placeholder={blank.placeholder ?? '…'} />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {blank.options.map((option) => (
+                                                <SelectItem key={option} value={option}>
+                                                    {option}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </span>
+                            )
+                        }
 
-                const widthCh = Math.max(6, Math.min(blank.maxlength, 24))
+                        const widthCh = Math.max(6, Math.min(blank.maxlength, 24))
 
-                return (
-                    <span key={segment.id} className="mx-0.5 inline-flex align-middle">
-                        <Input
-                            id={fieldId}
-                            value={value}
-                            maxLength={blank.maxlength}
-                            placeholder={blank.placeholder ?? undefined}
-                            onChange={(event) => onBlankChange(segment.id, event.target.value)}
-                            className="inline-flex h-8 font-mono text-sm"
-                            style={{ width: `${widthCh}ch` }}
-                        />
-                    </span>
-                )
-            })}
-        </>
+                        return (
+                            <span key={segment.id} className={fillInInlineBlankClassName}>
+                                <Input
+                                    id={fieldId}
+                                    value={value}
+                                    maxLength={blank.maxlength}
+                                    placeholder={blank.placeholder ?? undefined}
+                                    onChange={(event) => onBlankChange(segment.id, event.target.value)}
+                                    className="inline-flex h-8 font-mono text-sm"
+                                    style={{ width: `${widthCh}ch` }}
+                                />
+                            </span>
+                        )
+                    })}
+                </div>
+            ))}
+        </div>
     )
 }
 

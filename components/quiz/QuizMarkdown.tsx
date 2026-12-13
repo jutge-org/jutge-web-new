@@ -74,7 +74,12 @@ export function QuizMarkdown({ problemId, children, className, inline = false }:
                     data-theme={usesAutoTheme ? hljsSurfaceTheme : undefined}
                     suppressHydrationWarning
                 >
-                    <pre className="max-h-[32rem] border-0 bg-transparent p-0 font-mono text-[0.8125rem] leading-relaxed shadow-none">
+                    <pre
+                        className={cn(
+                            'max-h-[32rem] border-0 bg-transparent p-0 font-mono leading-relaxed shadow-none',
+                            readingTypography ? 'text-[1em]' : 'text-[0.8125rem]',
+                        )}
+                    >
                         {children}
                     </pre>
                 </div>
@@ -97,7 +102,7 @@ export function QuizMarkdown({ problemId, children, className, inline = false }:
                 return <QuizFigureImage problemId={problemId} name={figureName} alt={alt ?? ''} />
             },
         }),
-        [hljsSurfaceTheme, hljsTheme, inline, problemId, usesAutoTheme],
+        [hljsSurfaceTheme, hljsTheme, inline, problemId, readingTypography, usesAutoTheme],
     )
 
     const markdown = (

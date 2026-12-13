@@ -1,34 +1,32 @@
 'use client'
 
-import Link from 'next/link'
-import { LanguagesIcon, ListTodoIcon, ScrollIcon, SignatureIcon, TriangleAlertIcon } from 'lucide-react'
+import { LanguagesIcon, ListTodoIcon, ScrollIcon, SignatureIcon } from 'lucide-react'
 import { motion } from 'motion/react'
+import Link from 'next/link'
 import { useRef, type ReactNode } from 'react'
 
-import { ExternalLink } from '@/components/ExternalLink'
 import { useAppearancePreferences } from '@/components/AppearancePreferencesProvider'
-import { useLiveProblemParticipantUi } from '@/hooks/useLiveProblemParticipantUi'
 import { launchAcceptedConfetti } from '@/components/problems/celebrateAccepted'
-import { ProblemIconImage } from '@/components/problems/ProblemIconImage'
-import { ProblemInformation } from '@/components/problems/ProblemInformation'
-import { ProblemStatusIcon } from '@/components/problems/ProblemStatusIcon'
-import { ProblemQuizTakeButton } from '@/components/problems/ProblemQuizTakeButton'
-import { ProblemSubmitButton } from '@/components/problems/ProblemSubmitButton'
-import { useQuizOverview } from '@/hooks/useQuizOverview'
-import { ProblemTypeIcon } from '@/components/problems/ProblemTypeIcon'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import type { AbstractStatus } from '@/lib/jutge_api_client'
-import type { ProblemDetailData } from '@/lib/data/problemDetail'
-import { isQuizProblem, problemIconUrl } from '@/lib/problems'
-import { isMotionReduced } from '@/lib/reducedMotion'
-import { isSoundEffectsEnabled } from '@/lib/soundEffects'
 import {
     problemHeaderRoundIconClassName,
     problemHeaderRoundIconGlowClassName,
 } from '@/components/problems/problemHeaderRoundIcon'
+import { ProblemIconImage } from '@/components/problems/ProblemIconImage'
+import { ProblemInformation } from '@/components/problems/ProblemInformation'
+import { ProblemQuizTakeButton } from '@/components/problems/ProblemQuizTakeButton'
+import { ProblemStatusIcon } from '@/components/problems/ProblemStatusIcon'
+import { ProblemSubmitButton } from '@/components/problems/ProblemSubmitButton'
+import { ProblemTypeIcon } from '@/components/problems/ProblemTypeIcon'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { useLiveProblemParticipantUi } from '@/hooks/useLiveProblemParticipantUi'
+import { useQuizOverview } from '@/hooks/useQuizOverview'
+import type { ProblemDetailData } from '@/lib/data/problemDetail'
+import type { AbstractStatus } from '@/lib/jutge_api_client'
+import { problemIconUrl } from '@/lib/problems'
+import { isMotionReduced } from '@/lib/reducedMotion'
+import { isSoundEffectsEnabled } from '@/lib/soundEffects'
 import { supervisionProblemHref, type SupervisionContext } from '@/lib/supervision'
 import { cn } from '@/lib/utils'
 
@@ -145,7 +143,6 @@ export function ProblemHeaderCard({
     )
     const iconUrl = problemIconUrl(problem.abstract_problem.icon)
     const isAccepted = status?.status === 'accepted'
-    const isQuiz = isQuizProblem(problem.abstract_problem.driver_id)
 
     return (
         <div
@@ -263,22 +260,6 @@ export function ProblemHeaderCard({
                         </div>
                     ) : null}
                 </div>
-                {isQuiz ? (
-                    <Alert className="border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
-                        <TriangleAlertIcon aria-hidden />
-                        <AlertDescription>
-                            Quiz support is not ready yet. Take this quiz on{' '}
-                            <ExternalLink
-                                href="https://jutge.org"
-                                icon={false}
-                                className="font-medium text-amber-950 underline underline-offset-2 hover:text-amber-900 dark:text-amber-100 dark:hover:text-amber-50"
-                            >
-                                jutge.org
-                            </ExternalLink>
-                            .
-                        </AlertDescription>
-                    </Alert>
-                ) : null}
             </TooltipProvider>
         </div>
     )
