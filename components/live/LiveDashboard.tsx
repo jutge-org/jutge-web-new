@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 
+import { SHOW_LIVE_STUDENT_DASHBOARD_DEV } from '@/components/live/ApiStatusCard'
 import { ExamSubmissionsTable } from '@/components/exams/ExamSubmissionsTable'
 import { ExamTimerCard } from '@/components/live/ExamTimerCard'
 import { LiveNotice, LivePage, LiveSpinner } from '@/components/live/LiveChrome'
@@ -184,16 +185,18 @@ export function LiveDashboard() {
                     setDocError={setDocError}
                 />
             ) : null}
-            <section aria-labelledby="live-dev-heading" className={cn(status !== 'running' && 'mt-auto shrink-0')}>
-                <SmoothCollapsible defaultOpen={false} className="flex flex-col gap-4">
-                    <SmoothCollapsibleTrigger id="live-dev-heading">
-                        <span className="text-lg font-medium">Dev</span>
-                    </SmoothCollapsibleTrigger>
-                    <SmoothCollapsibleContent>
-                        <LiveStudentExamYamlCard data={exam} ariaLabel="student.exam.get" />
-                    </SmoothCollapsibleContent>
-                </SmoothCollapsible>
-            </section>
+            {SHOW_LIVE_STUDENT_DASHBOARD_DEV ? (
+                <section aria-labelledby="live-dev-heading" className={cn(status !== 'running' && 'mt-auto shrink-0')}>
+                    <SmoothCollapsible defaultOpen={false} className="flex flex-col gap-4">
+                        <SmoothCollapsibleTrigger id="live-dev-heading">
+                            <span className="text-lg font-medium">Dev</span>
+                        </SmoothCollapsibleTrigger>
+                        <SmoothCollapsibleContent>
+                            <LiveStudentExamYamlCard data={exam} ariaLabel="student.exam.get" />
+                        </SmoothCollapsibleContent>
+                    </SmoothCollapsible>
+                </section>
+            ) : null}
         </LivePage>
     )
 }

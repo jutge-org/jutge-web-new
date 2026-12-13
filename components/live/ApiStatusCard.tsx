@@ -12,6 +12,9 @@ import { cn } from '@/lib/utils'
 /** Signed-out exam/contest home: API probe card labeled “Dev”. */
 export const SHOW_LIVE_GUEST_DEV_CARD = false
 
+/** Signed-in student dashboard: collapsible YAML dump labeled “Dev”. */
+export const SHOW_LIVE_STUDENT_DASHBOARD_DEV = false
+
 const JUTGE_API_ENDPOINTS = [
     { baseUrl: NORMAL_API_URL },
     { baseUrl: EXAM_API_URL },
