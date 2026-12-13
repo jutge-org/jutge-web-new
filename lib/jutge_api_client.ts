@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-10T17:14:21.152Z
+ * This file has been automatically generated at 2026-12-13T16:46:02.394Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -92,21 +92,23 @@ export type ReadyExamsUser = {
     username: string | null
 }
 
+export type ReadyExam = {
+    exam_key: string // Unique key for the exam, in the format "username:exam_nm"
+    title: string // Title of the exam
+    place: string // Place where the exam t
+    description: string // Description of the exam in Markdown format
+    course_name: string // Title of the course this exam belongs to
+    instructor_name: string // Name of the instructor who owns this exam
+    exp_time_start: Iso8601Date // Expected start time of the exam
+    time_start: Iso8601Date | null
+    running_time: number // Nomimal running time of the exam (in minutes)
+    extra_minutes: number // Extra time granted to this user for the exam (in minutes)
+    contest: boolean // Whether the exam is a contest
+    role: string // How the user may enter this exam: `participant` (student), `controller` (course owner or tutor), or `administrator` (Jutge admin without course control)
+}
+
 export type GetReadyExamsOut = {
-    exams: {
-        exam_key: string /* Unique key for the exam, in the format "username:exam_nm" */
-        title: string /* Title of the exam */
-        place: string /* Place where the exam t */
-        description: string /* Description of the exam in Markdown format */
-        course_name: string /* Title of the course this exam belongs to */
-        instructor_name: string /* Name of the instructor who owns this exam */
-        exp_time_start: Iso8601Date /* Expected start time of the exam */
-        time_start: Iso8601Date | null
-        running_time: number /* Nomimal running time of the exam (in minutes) */
-        extra_minutes: number /* Extra time granted to this user for the exam (in minutes) */
-        contest: boolean /* Whether the exam is a contest */
-        role: string /* How the user may enter this exam: `participant` (student), `controller` (course owner or tutor), or `administrator` (Jutge admin without course control) */
-    }[]
+    exams: ReadyExam[]
     user: ReadyExamsUser
 }
 
@@ -152,13 +154,13 @@ export type RequestInformation = {
 
 export type TranslationIn = {
     text: string // Text to translate.
-    from: string // Source language code (ISO 639-1), or "auto" to detect it.
-    to: string // Target language code (ISO 639-1).
+    source: string // Source language code (ISO 639-1), or "auto" to detect it.
+    target: string // Target language code (ISO 639-1).
 }
 
 export type TranslationOut = {
     text: string // Translated text.
-    from: string // Source language code used. Detected when the request used "auto".
+    source: string // Source language code used. Detected when the request used "auto".
 }
 
 export type Language = {
@@ -757,21 +759,6 @@ export type List = {
 export type Passcode = {
     problem_nm: string
     passcode: string
-}
-
-export type ReadyExam = {
-    exam_key: string // Unique key for the exam, in the format "username:exam_nm"
-    title: string // Title of the exam
-    place: string // Place where the exam t
-    description: string // Description of the exam in Markdown format
-    course_name: string // Title of the course this exam belongs to
-    instructor_name: string // Name of the instructor who owns this exam
-    exp_time_start: Iso8601Date // Expected start time of the exam
-    time_start: Iso8601Date | null
-    running_time: number // Nomimal running time of the exam (in minutes)
-    extra_minutes: number // Extra time granted to this user for the exam (in minutes)
-    contest: boolean // Whether the exam is a contest
-    role: string // How the user may enter this exam: `participant` (student), `controller` (course owner or tutor), or `administrator` (Jutge admin without course control)
 }
 
 export type RunningExamProblem = {
@@ -2074,7 +2061,7 @@ class Module_auth {
      * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
-    async getReadyExams(data: CredentialsIn): Promise<{ exams: ReadyExam[]; user: ReadyExamsUser }> {
+    async getReadyExams(data: CredentialsIn): Promise<GetReadyExamsOut> {
         const [output, ofiles] = await this.root.execute("auth.getReadyExams", data)
         return output
     }

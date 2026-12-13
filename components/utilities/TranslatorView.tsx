@@ -83,9 +83,11 @@ export function TranslatorView() {
         setError(null)
         setPending(true)
         try {
-            const result = await jutge.misc.translate({ text: source, from, to })
+            const result = await jutge.misc.translate({ text: source, source: from, target: to })
             setTranslation(result.text)
-            setDetectedFrom(result.from ? (resolveTranslateLanguageId(result.from) ?? result.from) : null)
+            setDetectedFrom(
+                result.source ? (resolveTranslateLanguageId(result.source) ?? result.source) : null,
+            )
         } catch (caught: unknown) {
             setError(caught instanceof Error ? caught.message : 'Translation failed.')
         } finally {
