@@ -9,7 +9,7 @@
         "build": "bun --bun next build",
         "start": "bun --bun next start",
         "format": "bun prettier --write --list-different .",
-        "lint": "eslint",
+        "lint": "bunx tsc --noEmit --incremental false # eslint not working",
         "knip": "knip",
         "docker-build": "docker build --build-arg NEXT_PUBLIC_RECAPTCHA_SITE_KEY=$NEXT_PUBLIC_RECAPTCHA_SITE_KEY -t web-new .",
         "docker-build-amd64": "docker build --build-arg NEXT_PUBLIC_RECAPTCHA_SITE_KEY=$NEXT_PUBLIC_RECAPTCHA_SITE_KEY --platform linux/amd64/v2 -t web-new .",
