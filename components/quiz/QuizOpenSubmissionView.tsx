@@ -1,7 +1,7 @@
 'use client'
 
-import { CircleCheckIcon, SaveIcon, SendIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { CircleCheckIcon, SendIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { WidgetSpinner } from '@/components/general/WidgetSpinner'
@@ -20,6 +20,8 @@ import { saveQuizAttempt, submitQuizAttempt } from '@/lib/data/quiz'
 import { invalidateQuizOverview } from '@/hooks/useQuizOverview'
 import { answersMapFromQuestions, buildQuizAnswersIn, formatQuizScoreLabel } from '@/lib/quizModel'
 import type { QuizAnswer, QuizAttempt } from '@/lib/jutge_api_client'
+
+const QUIZ_AUTOSAVE_DEBOUNCE_MS = 800
 
 type QuizOpenSubmissionViewProps =
     | {
@@ -73,15 +75,53 @@ function QuizOpenSubmissionContent({
         answersMapFromQuestions(attempt.questions),
     )
     const [annotation, setAnnotation] = useState(attempt.annotation ?? '')
-    const [saving, setSaving] = useState(false)
     const [submitting, setSubmitting] = useState(false)
     const [submitConfirmed, setSubmitConfirmed] = useState(false)
     const questionCount = attempt.questions.length
+    const skipAutosaveRef = useRef(true)
+    const autosaveGenerationRef = useRef(0)
+    const answersRef = useRef(answers)
+    const annotationRef = useRef(annotation)
+    const attemptRef = useRef(attempt)
+    answersRef.current = answers
+    annotationRef.current = annotation
+    attemptRef.current = attempt
 
     useEffect(() => {
+        skipAutosaveRef.current = true
         setAnswers(answersMapFromQuestions(attempt.questions))
         setAnnotation(attempt.annotation ?? '')
     }, [attempt])
+
+    useEffect(() => {
+        if (skipAutosaveRef.current) {
+            skipAutosaveRef.current = false
+            return
+        }
+
+        autosaveGenerationRef.current += 1
+        const generation = autosaveGenerationRef.current
+
+        const timer = window.setTimeout(() => {
+            void (async () => {
+                const saved = await saveQuizAttempt(
+                    buildQuizAnswersIn(attemptRef.current, answersRef.current, annotationRef.current),
+                )
+                if (generation !== autosaveGenerationRef.current) {
+                    return
+                }
+                if (!saved) {
+                    toast.error('Could not save the quiz.')
+                    return
+                }
+                skipAutosaveRef.current = true
+                setAnswers(answersMapFromQuestions(saved.questions))
+                setAnnotation(saved.annotation ?? '')
+            })()
+        }, QUIZ_AUTOSAVE_DEBOUNCE_MS)
+
+        return () => window.clearTimeout(timer)
+    }, [answers, annotation])
 
     useEffect(() => {
         if (!submitConfirmed || submitting) return
@@ -93,25 +133,8 @@ function QuizOpenSubmissionContent({
         setAnswers((current) => ({ ...current, [questionId]: answer }))
     }
 
-    async function handleSave() {
-        if (saving) return
-        setSaving(true)
-        try {
-            const saved = await saveQuizAttempt(buildQuizAnswersIn(attempt, answers, annotation))
-            if (!saved) {
-                toast.error('Could not save the quiz.')
-                return
-            }
-            setAnswers(answersMapFromQuestions(saved.questions))
-            setAnnotation(saved.annotation ?? '')
-            toast.success('Answers saved. Your quiz has not been submitted yet.')
-        } finally {
-            setSaving(false)
-        }
-    }
-
     async function handleSubmitClick() {
-        if (submitting || saving) return
+        if (submitting) return
         if (!submitConfirmed) {
             setSubmitConfirmed(true)
             return
@@ -133,7 +156,6 @@ function QuizOpenSubmissionContent({
     }
 
     const hasStatement = attempt.statement.trim().length > 0
-    const busy = saving || submitting
     const submitLabel = submitting ? 'Submitting…' : submitConfirmed ? 'Yes, submit' : 'Submit'
 
     return (
@@ -207,22 +229,10 @@ function QuizOpenSubmissionContent({
                                 <SmoothButton
                                     type="button"
                                     variant="candy"
-                                    color="blue"
-                                    className="w-36"
-                                    loading={saving}
-                                    disabled={busy}
-                                    onClick={() => void handleSave()}
-                                >
-                                    <SaveIcon aria-hidden />
-                                    Save
-                                </SmoothButton>
-                                <SmoothButton
-                                    type="button"
-                                    variant="candy"
                                     color={submitConfirmed ? 'green' : 'blue'}
                                     className="w-36"
                                     loading={submitting}
-                                    disabled={busy}
+                                    disabled={submitting}
                                     aria-live="polite"
                                     onClick={() => void handleSubmitClick()}
                                 >
