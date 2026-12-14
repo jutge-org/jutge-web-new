@@ -7,6 +7,11 @@ import { LiveSessionProvider } from '@/components/live/LiveSessionProvider'
 import { useSiteMode } from '@/components/SiteModeProvider'
 import jutge, { invalidateCachedCall } from '@/lib/jutge'
 import type { CredentialsIn, Profile } from '@/lib/jutge_api_client'
+import {
+    notifyPasswordExpirationAfterSignIn,
+    readStoredDaysUntilPasswordExpiration,
+    writeStoredDaysUntilPasswordExpiration,
+} from '@/lib/passwordExpiration'
 import { profileToSessionUser, type SessionUser } from '@/lib/session'
 import { clearUtilityEditorState } from '@/lib/utilityEditor'
 
@@ -24,6 +29,7 @@ function restoreStorageItem(key: string, value: string | null) {
 function NormalAuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<SessionUser | null>(null)
     const [profile, setProfile] = useState<Profile | null>(null)
+    const [daysUntilPasswordExpiration, setDaysUntilPasswordExpiration] = useState<number | null>(null)
     const [loading, setLoading] = useState(true)
 
     const restoreSession = useCallback(async () => {
@@ -36,14 +42,22 @@ function NormalAuthProvider({ children }: { children: ReactNode }) {
             const fetchedProfile = await jutge.student.profile.get()
             setProfile(fetchedProfile)
             setUser(profileToSessionUser(fetchedProfile))
+            setDaysUntilPasswordExpiration(readStoredDaysUntilPasswordExpiration())
             return true
         } catch {
             localStorage.removeItem('token')
             localStorage.removeItem('expiration')
             localStorage.removeItem('user_uid')
+            writeStoredDaysUntilPasswordExpiration(null)
             jutge.meta = null
+            setDaysUntilPasswordExpiration(null)
             return false
         }
+    }, [])
+
+    const clearPasswordExpirationWarning = useCallback(() => {
+        writeStoredDaysUntilPasswordExpiration(null)
+        setDaysUntilPasswordExpiration(null)
     }, [])
 
     useEffect(() => {
@@ -55,12 +69,15 @@ function NormalAuthProvider({ children }: { children: ReactNode }) {
         const previousToken = localStorage.getItem('token')
         const previousExpiration = localStorage.getItem('expiration')
         const previousUserUid = localStorage.getItem('user_uid')
+        const previousPasswordExpirationDays = readStoredDaysUntilPasswordExpiration()
 
         function restorePreviousSession() {
             jutge.meta = previousMeta
             restoreStorageItem('token', previousToken)
             restoreStorageItem('expiration', previousExpiration)
             restoreStorageItem('user_uid', previousUserUid)
+            writeStoredDaysUntilPasswordExpiration(previousPasswordExpirationDays)
+            setDaysUntilPasswordExpiration(previousPasswordExpirationDays)
         }
 
         try {
@@ -76,8 +93,12 @@ function NormalAuthProvider({ children }: { children: ReactNode }) {
             localStorage.setItem('token', credentialsOut.token)
             localStorage.setItem('expiration', credentialsOut.expiration.toString())
             localStorage.setItem('user_uid', fetchedProfile.user_uid)
+            const daysLeft = credentialsOut.days_until_password_expiration
+            writeStoredDaysUntilPasswordExpiration(daysLeft)
+            setDaysUntilPasswordExpiration(daysLeft)
             setProfile(fetchedProfile)
             setUser(profileToSessionUser(fetchedProfile))
+            notifyPasswordExpirationAfterSignIn(daysLeft)
             return { ok: true as const, userName: fetchedProfile.name }
         } catch (e) {
             restorePreviousSession()
@@ -99,6 +120,8 @@ function NormalAuthProvider({ children }: { children: ReactNode }) {
             localStorage.removeItem('token')
             localStorage.removeItem('expiration')
             localStorage.removeItem('user_uid')
+            writeStoredDaysUntilPasswordExpiration(null)
+            setDaysUntilPasswordExpiration(null)
             setUser(null)
             setProfile(null)
             await jutge.logout()
@@ -110,7 +133,18 @@ function NormalAuthProvider({ children }: { children: ReactNode }) {
     }
 
     return (
-        <AuthContext.Provider value={{ user, profile, loading, login, logout, refreshProfile }}>
+        <AuthContext.Provider
+            value={{
+                user,
+                profile,
+                loading,
+                daysUntilPasswordExpiration,
+                login,
+                logout,
+                refreshProfile,
+                clearPasswordExpirationWarning,
+            }}
+        >
             {children}
         </AuthContext.Provider>
     )

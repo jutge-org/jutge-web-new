@@ -417,9 +417,11 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
             user: profile ? profileToSessionUser(profile) : null,
             profile,
             loading,
+            daysUntilPasswordExpiration: null,
             login: async () => ({ ok: false as const, error: 'Sign in from the exam or contest home page.' }),
             logout,
             refreshProfile,
+            clearPasswordExpirationWarning: () => {},
         }),
         [loading, logout, profile, refreshProfile],
     )

@@ -11,6 +11,7 @@ import {
 import Link from 'next/link'
 
 import { PageSpinner } from '@/components/ClientGates'
+import { PasswordExpirationHomeAlert } from '@/components/general/PasswordExpirationHomeAlert'
 import { HomeDashboardCustomizer } from '@/components/general/HomeDashboardCustomizer'
 import { HOME_DASHBOARD_MODULE_COMPONENTS } from '@/components/general/HomeDashboardModuleMap'
 import { HomeUpcomingExams } from '@/components/general/HomeUpcomingExams'
@@ -42,6 +43,7 @@ export function HomePageUser({ user }: HomePageUserProps) {
         <div className="flex flex-col gap-6">
             {showHomeGithubCorner ? <HomeYearsGithubCorner /> : null}
             <MainBreadcrumbs breadcrumbs={[{ title: 'Jutge.org', url: '/' }]} />
+            <PasswordExpirationHomeAlert />
 
             <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-14T17:08:06.194Z
+ * This file has been automatically generated at 2026-12-14T18:13:09.864Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -32,6 +32,7 @@ export type CredentialsOut = {
     expiration: Iso8601Date
     user_uid: string
     error: string
+    days_until_password_expiration: number // Calendar days until the password must be changed
 }
 
 export type CredentialsWithUsernameIn = {
@@ -2194,7 +2195,7 @@ class Module_auth {
     /**
      * Login: Get an access token.
      *
-     * Returns a token on success. Throws UnauthorizedError on failure.
+     * Returns a token and days_until_password_expiration on success. Throws UnauthorizedError on failure.
      *
      * 🗂️ Domains: jutge
      * 🔐 Authentication: any

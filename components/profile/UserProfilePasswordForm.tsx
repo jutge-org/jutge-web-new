@@ -4,12 +4,14 @@ import { KeyRoundIcon } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
+import { useAuth } from '@/components/AuthProvider'
 import { ProfileFormRow } from '@/components/profile/ProfileFormRow'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { Input } from '@/components/ui/input'
 import { updateProfilePasswordAction } from '@/lib/data/profileActions'
 
 export function UserProfilePasswordForm() {
+    const { clearPasswordExpirationWarning } = useAuth()
     const [oldPassword, setOldPassword] = useState('')
     const [newPassword, setNewPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
@@ -48,6 +50,7 @@ export function UserProfilePasswordForm() {
             }
 
             toast.success('Password updated.')
+            clearPasswordExpirationWarning()
             setOldPassword('')
             setNewPassword('')
             setConfirmPassword('')
