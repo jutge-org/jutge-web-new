@@ -1,6 +1,5 @@
 'use client'
 
-import { DEFAULT_LAYOUT_WIDTH } from '@/lib/layoutWidth'
 import type { ThemePreference } from '@/lib/openWebSettings'
 import { DEFAULT_FONT_SCALE } from '@/lib/fontScale'
 import { syncReducedMotionDataset } from '@/lib/reducedMotion'
@@ -52,7 +51,6 @@ export function AppearancePreferencesProvider({ children }: { children: ReactNod
     const setStatementEtBook = useOpenWebSettingsStore((state) => state.setStatementEtBook)
     const resetAppearanceDefaultsInStore = useOpenWebSettingsStore((state) => state.resetAppearanceDefaults)
     const setLayoutWidth = useOpenWebSettingsStore((state) => state.setLayoutWidth)
-    const setStoredTheme = useOpenWebSettingsStore((state) => state.setTheme)
 
     function setReducedMotionPreference(preference: ReducedMotionPreference) {
         setReducedMotion(preference)
@@ -61,10 +59,10 @@ export function AppearancePreferencesProvider({ children }: { children: ReactNod
 
     function resetAppearanceDefaults() {
         resetAppearanceDefaultsInStore()
-        setLayoutWidth(DEFAULT_LAYOUT_WIDTH)
-        setStoredTheme('system')
-        setTheme('system')
-        syncReducedMotionDataset('system')
+        const { theme, layoutWidth, reducedMotion } = useOpenWebSettingsStore.getState().settings.appearance
+        setLayoutWidth(layoutWidth)
+        setTheme(theme)
+        syncReducedMotionDataset(reducedMotion)
     }
 
     return (

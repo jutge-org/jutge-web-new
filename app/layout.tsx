@@ -6,7 +6,7 @@ import { SettingsProvider } from '@/components/SettingsProvider'
 import { SiteModeProvider } from '@/components/SiteModeProvider'
 import { SkipLink } from '@/components/SkipLink'
 import { ThemeProvider } from '@/components/ThemeProvider'
-import { resolveSiteModeFromRequest, siteBrand } from '@/lib/siteMode'
+import { isLiveKind, resolveSiteModeFromRequest, siteBrand } from '@/lib/siteMode'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import './globals.css'
@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <html lang="en" className="bg-background" suppressHydrationWarning>
             <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">
                 <SkipLink />
-                <ThemeProvider>
+                <ThemeProvider defaultTheme={isLiveKind(site.kind) ? 'dark' : 'system'}>
                     <SiteModeProvider value={site}>
                         <AuthProvider>
                             <SettingsProvider>

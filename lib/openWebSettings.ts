@@ -14,7 +14,14 @@ import {
 } from '@/lib/dashboardModules'
 import type { SuggestionMode } from '@/lib/data/suggestedProblems'
 import { parseCourseStatisticsPeriod, serializeCourseStatisticsPeriod } from '@/lib/instructor/courseStatisticsPeriod'
-import { DEFAULT_LAYOUT_WIDTH, LAYOUT_WIDTH_STORAGE_KEY, parseLayoutWidth, type LayoutWidth } from '@/lib/layoutWidth'
+import {
+    DEFAULT_LAYOUT_WIDTH,
+    LAYOUT_WIDTH_STORAGE_KEY,
+    LAYOUT_WIDTH_WIDE,
+    parseLayoutWidth,
+    type LayoutWidth,
+} from '@/lib/layoutWidth'
+import { isLiveKind, resolveClientSiteKind, type SiteKind } from '@/lib/siteMode'
 import {
     DEFAULT_MONACO_THEME,
     MONACO_THEME_STORAGE_KEY,
@@ -112,12 +119,13 @@ const LEGACY_COURSE_STATISTICS_PERIOD_PREFIX = 'instructor-course-statistics-per
 const LEGACY_SUPERVISION_COURSE_PREFIX = 'jutge-supervision-course:'
 const LEGACY_SUPERVISION_STUDENT_PREFIX = 'jutge-supervision-student:'
 
-export function createDefaultOpenWebSettings(): OpenWebSettings {
+export function createDefaultOpenWebSettings(siteKind: SiteKind = 'normal'): OpenWebSettings {
+    const liveDefaults = isLiveKind(siteKind)
     return {
         version: OPENWEB_SETTINGS_VERSION,
         appearance: {
-            theme: 'system',
-            layoutWidth: DEFAULT_LAYOUT_WIDTH,
+            theme: liveDefaults ? 'dark' : 'system',
+            layoutWidth: liveDefaults ? LAYOUT_WIDTH_WIDE : DEFAULT_LAYOUT_WIDTH,
             monacoTheme: DEFAULT_MONACO_THEME,
             hljsTheme: DEFAULT_HLJS_THEME,
             fontScales: createDefaultFontScales(),
@@ -246,8 +254,8 @@ function parseSupervisionLastStudentByCourse(value: unknown): Record<string, str
     return result
 }
 
-export function parseOpenWebSettings(raw: unknown): OpenWebSettings {
-    const defaults = createDefaultOpenWebSettings()
+export function parseOpenWebSettings(raw: unknown, siteKind: SiteKind = 'normal'): OpenWebSettings {
+    const defaults = createDefaultOpenWebSettings(siteKind)
     if (typeof raw !== 'object' || raw === null) {
         return defaults
     }
@@ -310,15 +318,15 @@ export function parseOpenWebSettings(raw: unknown): OpenWebSettings {
     }
 }
 
-export function parseOpenWebSettingsJson(raw: string | null): OpenWebSettings {
+export function parseOpenWebSettingsJson(raw: string | null, siteKind: SiteKind = resolveClientSiteKind()): OpenWebSettings {
     if (!raw) {
-        return createDefaultOpenWebSettings()
+        return createDefaultOpenWebSettings(siteKind)
     }
 
     try {
-        return parseOpenWebSettings(JSON.parse(raw))
+        return parseOpenWebSettings(JSON.parse(raw), siteKind)
     } catch {
-        return createDefaultOpenWebSettings()
+        return createDefaultOpenWebSettings(siteKind)
     }
 }
 
@@ -326,8 +334,8 @@ export function serializeOpenWebSettings(settings: OpenWebSettings): string {
     return JSON.stringify(settings)
 }
 
-function readLegacyAppearanceSettings(): OpenWebAppearanceSettings {
-    const defaults = createDefaultOpenWebSettings().appearance
+function readLegacyAppearanceSettings(siteKind: SiteKind): OpenWebAppearanceSettings {
+    const defaults = createDefaultOpenWebSettings(siteKind).appearance
     if (typeof window === 'undefined') {
         return defaults
     }
@@ -340,8 +348,9 @@ function readLegacyAppearanceSettings(): OpenWebAppearanceSettings {
         }
     }
 
+    const legacyThemeRaw = localStorage.getItem(LEGACY_THEME_STORAGE_KEY)
     return {
-        theme: parseThemePreference(localStorage.getItem(LEGACY_THEME_STORAGE_KEY)),
+        theme: legacyThemeRaw === null ? defaults.theme : parseThemePreference(legacyThemeRaw),
         layoutWidth: parseLayoutWidth(localStorage.getItem(LAYOUT_WIDTH_STORAGE_KEY)) ?? defaults.layoutWidth,
         monacoTheme: parseMonacoThemeSelection(localStorage.getItem(MONACO_THEME_STORAGE_KEY)) ?? defaults.monacoTheme,
         hljsTheme: parseHljsThemeSelection(localStorage.getItem(HLJS_THEME_STORAGE_KEY)) ?? defaults.hljsTheme,
@@ -431,10 +440,10 @@ function readLegacyRecentsSettings(): RecentsData {
     return emptyRecents()
 }
 
-export function migrateLegacyLocalStorageSettings(): OpenWebSettings {
+export function migrateLegacyLocalStorageSettings(siteKind: SiteKind = resolveClientSiteKind()): OpenWebSettings {
     return {
         version: OPENWEB_SETTINGS_VERSION,
-        appearance: readLegacyAppearanceSettings(),
+        appearance: readLegacyAppearanceSettings(siteKind),
         ui: readLegacyUiSettings(),
         dashboard: {
             modules: [...DEFAULT_DASHBOARD_MODULES],
@@ -451,12 +460,13 @@ export function readLocalOpenWebSettings(): OpenWebSettings {
         return createDefaultOpenWebSettings()
     }
 
+    const siteKind = resolveClientSiteKind()
     const stored = localStorage.getItem(LOCAL_SETTINGS_STORAGE_KEY)
     if (stored) {
-        return parseOpenWebSettingsJson(stored)
+        return parseOpenWebSettingsJson(stored, siteKind)
     }
 
-    return migrateLegacyLocalStorageSettings()
+    return migrateLegacyLocalStorageSettings(siteKind)
 }
 
 export function writeLocalOpenWebSettings(settings: OpenWebSettings): void {

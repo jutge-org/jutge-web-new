@@ -76,6 +76,15 @@ export function isLiveKind(kind: SiteKind): kind is 'exam' | 'contest' {
     return kind === 'exam' || kind === 'contest'
 }
 
+/** Site kind in the browser; on the server defaults to normal. */
+export function resolveClientSiteKind(): SiteKind {
+    if (typeof window === 'undefined') {
+        return 'normal'
+    }
+
+    return resolveSiteMode(window.location.hostname).kind
+}
+
 /** Exam and contest APIs do not expose `student.settings.get` / `student.settings.set`. */
 export function supportsStudentSettingsApi(kind: SiteKind): boolean {
     return !isLiveKind(kind)

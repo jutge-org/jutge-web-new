@@ -8,7 +8,8 @@ import {
     serializeCourseStatisticsPeriod,
     type CourseStatisticsPeriod,
 } from '@/lib/instructor/courseStatisticsPeriod'
-import { DEFAULT_LAYOUT_WIDTH, type LayoutWidth } from '@/lib/layoutWidth'
+import { type LayoutWidth } from '@/lib/layoutWidth'
+import { resolveClientSiteKind } from '@/lib/siteMode'
 import type { MonacoThemeSelection } from '@/lib/monaco/themes'
 import type { HljsThemeSelection } from '@/lib/hljsThemes'
 import { createDefaultOpenWebSettings, type OpenWebSettings, type ThemePreference } from '@/lib/openWebSettings'
@@ -78,7 +79,7 @@ function patchSettings(
 }
 
 export const useOpenWebSettingsStore = create<OpenWebSettingsStore>((set, get) => ({
-    settings: createDefaultOpenWebSettings(),
+    settings: createDefaultOpenWebSettings(resolveClientSiteKind()),
     ready: false,
     dirty: false,
 
@@ -92,7 +93,7 @@ export const useOpenWebSettingsStore = create<OpenWebSettingsStore>((set, get) =
 
     reset: () => {
         set({
-            settings: createDefaultOpenWebSettings(),
+            settings: createDefaultOpenWebSettings(resolveClientSiteKind()),
             ready: true,
             dirty: false,
         })
@@ -223,14 +224,11 @@ export const useOpenWebSettingsStore = create<OpenWebSettingsStore>((set, get) =
     },
 
     resetAppearanceDefaults: () => {
-        const defaults = createDefaultOpenWebSettings().appearance
+        const defaults = createDefaultOpenWebSettings(resolveClientSiteKind()).appearance
         set((state) => ({
             settings: patchSettings(state.settings, (settings) => ({
                 ...settings,
-                appearance: {
-                    ...defaults,
-                    layoutWidth: DEFAULT_LAYOUT_WIDTH,
-                },
+                appearance: { ...defaults },
             })),
             dirty: true,
         }))

@@ -18,7 +18,7 @@ function ThemeColorModeSync() {
     return null
 }
 
-export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
+export function ThemeProvider({ children, defaultTheme = 'system', ...props }: ThemeProviderProps) {
     // React 19 client renders must not create executable <script> nodes (next-themes
     // #385). The SSR HTML already runs the theme init script before hydration.
     const scriptProps = typeof window === 'undefined' ? undefined : ({ type: 'application/json' } as const)
@@ -26,7 +26,7 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
     return (
         <NextThemesProvider
             attribute="class"
-            defaultTheme="system"
+            defaultTheme={defaultTheme}
             enableSystem
             disableTransitionOnChange
             // Keep next-themes storage off the legacy `theme` key that settings
