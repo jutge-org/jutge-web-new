@@ -30,13 +30,15 @@ import { ENROLLED_COURSES_NAV_CHANGED_EVENT } from '@/lib/enrolledCoursesNav'
 import jutge from '@/lib/jutge'
 import { CourseIconImage } from '@/components/courses/CourseIconImage'
 import { ExternalLink } from '@/components/ExternalLink'
+import { GithubIcon } from '@/components/GithubIcon'
 import { aboutNavItems } from '@/lib/about'
-import { administratorIndexItems } from '@/lib/administrator'
+import { administratorExternalNavLinks, administratorIndexItems } from '@/lib/administrator'
 import { documentationNavItems } from '@/lib/documentation'
 import { interpretersNavItems } from '@/lib/interpreters'
 import { utilitiesNavItems } from '@/lib/utilities'
 import { instructorIndexItems } from '@/lib/instructor'
 import { coursesPageTitles, coursesTabHref, DEFAULT_COURSES_TAB, type CoursesNavItem } from '@/lib/courses'
+import { GITHUB_REPO_URL } from '@/lib/github'
 import { getSiteNavLinks, homeLink, pathsHrefEqual, type SiteNavLink } from '@/lib/siteNavLinks'
 import { cn } from '@/lib/utils'
 import { useMainBreadcrumbs } from '@/store/MainBreadcrumbs'
@@ -222,10 +224,16 @@ function MainNavAdministratorSubItemIcon({ href }: { href: string }) {
             return <TrophyIcon aria-hidden />
         case '/administrator/jutgeai':
             return <BotIcon aria-hidden />
+        case GITHUB_REPO_URL:
+            return <GithubIcon className="size-4 shrink-0" />
         default:
             return null
     }
 }
+
+const administratorSubmenuFooterItems: readonly MainNavSubmenuItem[] = administratorExternalNavLinks.map(
+    ({ href, label, external }) => ({ href, label, external }),
+)
 
 function MainNavInterpretersSubItemIcon({ href }: { href: string }) {
     switch (href) {
@@ -562,6 +570,7 @@ export function MainBreadcrumbsInLayout() {
                                         indexLabel="Dashboard"
                                         showIndexSeparator={false}
                                         items={administratorIndexItems}
+                                        footerItems={administratorSubmenuFooterItems}
                                         pathname={pathname}
                                         isCurrentSection={linkIsCurrentMainSection(href)}
                                         subItemIcon={MainNavAdministratorSubItemIcon}

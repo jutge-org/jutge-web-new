@@ -1,3 +1,5 @@
+import { GITHUB_REPO_URL } from '@/lib/github'
+
 export type AdministratorTab =
     | 'dashboard'
     | 'queue'
@@ -28,6 +30,16 @@ export const administratorNavItems: AdministratorNavItem[] = [
     { tab: 'ranking', label: 'Ranking', href: '/administrator/ranking' },
     { tab: 'jutgeai', label: 'JutgeAI', href: '/administrator/jutgeai' },
 ]
+
+/** External links shown after admin section tabs (sub-nav and main menu footer). */
+export const administratorExternalNavLinks = [
+    {
+        key: 'github',
+        label: 'GitHub',
+        href: GITHUB_REPO_URL,
+        external: true as const,
+    },
+] as const
 
 export function administratorTabFromPathname(pathname: string): AdministratorTab {
     if (pathname === '/administrator' || pathname === '/administrator/') {

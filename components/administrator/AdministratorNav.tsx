@@ -3,14 +3,21 @@
 import { usePublicPathname } from '@/hooks/usePublicPathname'
 
 import { SubNav } from '@/components/general/SubNav'
-import { administratorNavItems, administratorTabFromPathname } from '@/lib/administrator'
+import {
+    administratorExternalNavLinks,
+    administratorNavItems,
+    administratorTabFromPathname,
+} from '@/lib/administrator'
 import type { SubNavItem } from '@/store/SubNav'
 
-const administratorSubNavItems: readonly SubNavItem[] = administratorNavItems.map(({ tab, label, href }) => ({
-    key: tab,
-    label,
-    href,
-}))
+const administratorSubNavItems: readonly SubNavItem[] = [
+    ...administratorNavItems.map(({ tab, label, href }) => ({
+        key: tab,
+        label,
+        href,
+    })),
+    ...administratorExternalNavLinks,
+]
 
 /** Registers administrator section links in the sticky header sub-nav. */
 export function AdministratorNav() {
