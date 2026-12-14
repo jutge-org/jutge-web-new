@@ -15,6 +15,7 @@ import { LogoCloudBlock } from '@/components/home/LogoCloudBlock'
 import { RelatedSitesBlock } from '@/components/home/RelatedSitesBlock'
 import { SignInBlock, type AccountTabId } from '@/components/home/SignInBlock'
 import { StatsBlock } from '@/components/home/StatsBlock'
+import { SubmissionDisabledBlock } from '@/components/home/SubmissionDisabledBlock'
 import { TelegramBlock } from '@/components/home/TelegramBlock'
 import { TerminalBlock } from '@/components/home/TerminalBlock'
 import { TestimonialBlock } from '@/components/home/TestimonialBlock'
@@ -138,6 +139,7 @@ export function HomePageGuest() {
             <div className="-mx-4 mt-6 flex flex-col gap-16 px-2 sm:mx-0 sm:px-0 md:gap-24">
                 <HeroBlock />
                 <SignInBlock activeTab={accountTab} onActiveTabChange={setAccountTab} focusEmailKey={focusEmailKey} />
+                <SubmissionDisabledBlock />
                 <StatsBlock />
                 <FeatureBlock />
                 <CoursesAndProblemsBlock />

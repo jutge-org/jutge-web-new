@@ -4,16 +4,23 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import Dropzone from 'shadcn-dropzone'
 import { filesize } from 'filesize'
-import { CheckIcon, CloudUploadIcon, SendIcon, TrashIcon } from 'lucide-react'
+import { CheckIcon, CloudUploadIcon, SendIcon, TrashIcon, TriangleAlertIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { PageSpinner } from '@/components/ClientGates'
+import { fetchPlatformStatus } from '@/lib/data/misc'
+import {
+    FORCE_DISPLAY_SUBMISSION_DISABLED,
+    FORCE_DISPLAY_SUBMISSION_DISABLED_MESSAGE,
+    resolveSubmissionsDisabledMessage,
+} from '@/lib/submissionGate'
 import { fetchSubmissionCompilers } from '@/lib/data/problemDetail'
 import { submitSolutionAction } from '@/lib/data/submissionsActions'
 import { ProblemIdLabel } from '@/components/problems/ProblemIdLabel'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -57,18 +64,30 @@ export function SubmissionDialog({
     const [compilerId, setCompilerId] = useState('')
     const [errorMessage, setErrorMessage] = useState<string | null>(null)
     const [submissionCompilers, setSubmissionCompilers] = useState<Compiler[] | null>(null)
+    const [submissionsDisabledMessage, setSubmissionsDisabledMessage] = useState<string | null>(() =>
+        FORCE_DISPLAY_SUBMISSION_DISABLED ? FORCE_DISPLAY_SUBMISSION_DISABLED_MESSAGE : null,
+    )
     const [pending, startTransition] = useTransition()
 
     useEffect(() => {
         if (!open) {
             setSubmissionCompilers(null)
+            setSubmissionsDisabledMessage(
+                FORCE_DISPLAY_SUBMISSION_DISABLED ? FORCE_DISPLAY_SUBMISSION_DISABLED_MESSAGE : null,
+            )
             return
         }
 
         let cancelled = false
-        void fetchSubmissionCompilers(problemId).then((loaded) => {
-            if (!cancelled) setSubmissionCompilers(loaded)
-        })
+        void Promise.all([fetchSubmissionCompilers(problemId), fetchPlatformStatus()]).then(
+            ([loaded, platformStatus]) => {
+                if (cancelled) {
+                    return
+                }
+                setSubmissionCompilers(loaded)
+                setSubmissionsDisabledMessage(resolveSubmissionsDisabledMessage(platformStatus))
+            },
+        )
 
         return () => {
             cancelled = true
@@ -163,6 +182,18 @@ export function SubmissionDialog({
                 </DialogHeader>
 
                 <div className="flex min-w-0 flex-col gap-4">
+                    {submissionsDisabledMessage ? (
+                        <Alert
+                            variant="default"
+                            className="border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100"
+                            role="status"
+                        >
+                            <TriangleAlertIcon aria-hidden />
+                            <AlertTitle>Submissions are currently disabled</AlertTitle>
+                            <AlertDescription>{submissionsDisabledMessage}</AlertDescription>
+                        </Alert>
+                    ) : null}
+
                     <div className="grid min-w-0 gap-1.5">
                         <Label>Source file</Label>
                         <Dropzone
@@ -265,7 +296,7 @@ export function SubmissionDialog({
                             variant="candy"
                             color={hasExtensionMismatch ? 'green' : 'blue'}
                             onClick={handleSubmit}
-                            disabled={pending || !file}
+                            disabled={pending || !file || submissionsDisabledMessage !== null}
                             className="w-full min-w-0"
                         >
                             {hasExtensionMismatch ? (

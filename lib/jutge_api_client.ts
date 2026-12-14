@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-14T18:13:09.864Z
+ * This file has been automatically generated at 2026-12-14T18:26:04.090Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -111,6 +111,11 @@ export type ReadyExam = {
 export type GetReadyExamsOut = {
     exams: ReadyExam[]
     user: ReadyExamsUser
+}
+
+export type Status = {
+    can_submit: boolean // Whether submissions are currently accepted.
+    message: string // Status message shown with the submission gate.
 }
 
 export type Time = {
@@ -907,17 +912,6 @@ export type Exam = {
 }
 
 export type AbstractStatus = {
-    problem_nm: string
-    nb_submissions: number
-    nb_pending_submissions: number
-    nb_accepted_submissions: number
-    nb_rejected_submissions: number
-    nb_scored_submissions: number
-    status: string
-}
-
-export type Status = {
-    problem_id: string
     problem_nm: string
     nb_submissions: number
     nb_pending_submissions: number
@@ -2391,6 +2385,17 @@ class Module_misc {
      */
     async getFortune(): Promise<string> {
         const [output, ofiles] = await this.root.execute("misc.getFortune", null)
+        return output
+    }
+
+    /**
+     * Get whether submissions are currently accepted.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getStatus(): Promise<Status> {
+        const [output, ofiles] = await this.root.execute("misc.getStatus", null)
         return output
     }
 
@@ -4129,7 +4134,18 @@ class Module_student_statuses {
      * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: user
      */
-    async getForProblem(problem_id: string): Promise<Status> {
+    async getForProblem(
+        problem_id: string,
+    ): Promise<{
+        problem_id: string
+        problem_nm: string
+        nb_submissions: number
+        nb_pending_submissions: number
+        nb_accepted_submissions: number
+        nb_rejected_submissions: number
+        nb_scored_submissions: number
+        status: string
+    }> {
         const [output, ofiles] = await this.root.execute("student.statuses.getForProblem", problem_id)
         return output
     }
@@ -4679,7 +4695,20 @@ class Module_tutor_normalSupervision_statuses {
      * 🗂️ Domains: jutge
      * 🔐 Authentication: tutorOrAdmin
      */
-    async getForProblem(data: { course_key: string; email: string; problem_id: string }): Promise<Status> {
+    async getForProblem(data: {
+        course_key: string
+        email: string
+        problem_id: string
+    }): Promise<{
+        problem_id: string
+        problem_nm: string
+        nb_submissions: number
+        nb_pending_submissions: number
+        nb_accepted_submissions: number
+        nb_rejected_submissions: number
+        nb_scored_submissions: number
+        status: string
+    }> {
         const [output, ofiles] = await this.root.execute("tutor.normalSupervision.statuses.getForProblem", data)
         return output
     }
@@ -5010,7 +5039,19 @@ class Module_tutor_examSupervision_statuses {
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async getForProblem(data: { email: string; problem_id: string }): Promise<Status> {
+    async getForProblem(data: {
+        email: string
+        problem_id: string
+    }): Promise<{
+        problem_id: string
+        problem_nm: string
+        nb_submissions: number
+        nb_pending_submissions: number
+        nb_accepted_submissions: number
+        nb_rejected_submissions: number
+        nb_scored_submissions: number
+        status: string
+    }> {
         const [output, ofiles] = await this.root.execute("tutor.examSupervision.statuses.getForProblem", data)
         return output
     }
