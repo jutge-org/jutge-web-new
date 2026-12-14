@@ -557,13 +557,13 @@ function CompactAttemptsChartOnly({
                 {medianAttempts != null && (
                     <ReferenceLine
                         x={String(medianAttempts)}
-                        stroke="hsl(var(--chart-3))"
+                        stroke="var(--chart-3)"
                         strokeWidth={2}
                         strokeDasharray="4 4"
                         label={{
                             value: 'Median',
                             position: 'top',
-                            fill: 'hsl(var(--chart-3))',
+                            fill: 'var(--chart-3)',
                             fontSize: 10,
                         }}
                     />
@@ -773,12 +773,12 @@ function CompactProblemPopularityChart({
                 {markerLabel != null && (
                     <ReferenceLine
                         x={markerLabel}
-                        stroke="hsl(var(--chart-3))"
+                        stroke="var(--chart-3)"
                         strokeWidth={2}
                         label={{
                             value: 'This',
                             position: 'top',
-                            fill: 'hsl(var(--chart-3))',
+                            fill: 'var(--chart-3)',
                             fontSize: 9,
                         }}
                     />
