@@ -175,9 +175,9 @@ export function DistributionPieChart({ data, category, colors, exportFileName }:
                                 aria-label={chartVisible ? 'Show table' : 'Show pie chart'}
                             >
                                 {chartVisible ? (
-                                    <ChartPieIcon className="size-4" aria-hidden />
-                                ) : (
                                     <TableIcon className="size-4" aria-hidden />
+                                ) : (
+                                    <ChartPieIcon className="size-4" aria-hidden />
                                 )}
                             </Toggle>
                         </TooltipTrigger>

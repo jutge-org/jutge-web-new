@@ -67,9 +67,9 @@ export function StatisticsChartTableView({
                                 aria-label={chartVisible ? 'Show table' : `Show ${showChartLabel}`}
                             >
                                 {chartVisible ? (
-                                    <ChartToggleIcon className="size-4" aria-hidden />
-                                ) : (
                                     <TableIcon className="size-4" aria-hidden />
+                                ) : (
+                                    <ChartToggleIcon className="size-4" aria-hidden />
                                 )}
                             </Toggle>
                         </TooltipTrigger>
