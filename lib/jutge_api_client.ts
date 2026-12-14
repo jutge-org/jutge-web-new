@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-13T17:19:16.313Z
+ * This file has been automatically generated at 2026-12-14T17:08:06.194Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -1418,6 +1418,7 @@ export type ProblemAnonymousSubmission = {
     verdict: string
     compiler_id: string
     proglang: string
+    score: string | null
 }
 
 export type ShareWithInp = {

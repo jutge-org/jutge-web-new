@@ -10,6 +10,7 @@ export type StatisticsSubmission = {
     verdict: string
     compiler_id: string
     proglang: string
+    score?: string | null
 }
 
 export function toStatisticsSubmissionFromAnonymous(submission: ProblemAnonymousSubmission): StatisticsSubmission {
@@ -20,6 +21,7 @@ export function toStatisticsSubmissionFromAnonymous(submission: ProblemAnonymous
         verdict: submission.verdict,
         compiler_id: submission.compiler_id,
         proglang: submission.proglang,
+        score: submission.score,
     }
 }
 
@@ -360,4 +362,107 @@ export function deriveSubmissionsByLanguageOverTime(
         return point
     })
     return { data, languageIds, languageNames }
+}
+
+const QUIZ_SCORE_LINEAR_BUCKETS = 9
+
+export type QuizScoreHistogramPoint = {
+    label: string
+    count: number
+}
+
+function parseQuizNumericScore(score: string | null | undefined): number | null {
+    if (score == null) return null
+    const trimmed = score.trim()
+    if (!trimmed || trimmed.toLowerCase() === 'open') return null
+    const parsed = Number.parseFloat(trimmed)
+    return Number.isFinite(parsed) ? Math.max(0, parsed) : null
+}
+
+/** Non-AC quiz attempt points (WA and Open → 0). */
+export function quizSubmissionPoints(submission: Pick<StatisticsSubmission, 'verdict' | 'score'>): number {
+    if (submission.verdict === 'AC') {
+        return 0
+    }
+    if (submission.verdict === 'WA') {
+        return 0
+    }
+    return parseQuizNumericScore(submission.score) ?? 0
+}
+
+export function inferQuizMaxScore(submissions: StatisticsSubmission[]): number {
+    let max = 0
+    for (const submission of submissions) {
+        if (submission.verdict === 'AC') {
+            const fromField = parseQuizNumericScore(submission.score)
+            if (fromField != null) {
+                max = Math.max(max, fromField)
+            }
+            continue
+        }
+        max = Math.max(max, quizSubmissionPoints(submission))
+    }
+    return Math.max(1, max)
+}
+
+function formatQuizScoreStatValue(value: number): string {
+    if (Number.isInteger(value)) {
+        return String(value)
+    }
+    const rounded = Math.round(value * 10) / 10
+    return String(rounded)
+}
+
+function formatQuizLinearBucketLabel(min: number, maxExclusive: number, maxScore: number): string {
+    if (min <= 0 && maxExclusive <= maxScore / QUIZ_SCORE_LINEAR_BUCKETS) {
+        return '0'
+    }
+    const lo = Math.floor(min)
+    const hi = Math.min(maxScore - 1, Math.ceil(maxExclusive) - 1)
+    if (lo >= hi) {
+        return formatQuizScoreStatValue(lo)
+    }
+    return `${formatQuizScoreStatValue(lo)}–${formatQuizScoreStatValue(hi)}`
+}
+
+/**
+ * Ten buckets: nine equal score ranges on [0, max) and one for AC at max.
+ * WA counts as 0; score "Open" counts as WA.
+ */
+export function deriveQuizScoreHistogram(submissions: StatisticsSubmission[]): {
+    histogram: QuizScoreHistogramPoint[]
+    maxScore: number
+} {
+    const maxScore = inferQuizMaxScore(submissions)
+    const step = maxScore / QUIZ_SCORE_LINEAR_BUCKETS
+    const counts = Array.from({ length: QUIZ_SCORE_LINEAR_BUCKETS + 1 }, () => 0)
+
+    for (const submission of submissions) {
+        if (submission.verdict === 'AC') {
+            counts[QUIZ_SCORE_LINEAR_BUCKETS] += 1
+            continue
+        }
+        const points = quizSubmissionPoints(submission)
+        let index = step > 0 ? Math.floor(points / step) : 0
+        if (index >= QUIZ_SCORE_LINEAR_BUCKETS) {
+            index = QUIZ_SCORE_LINEAR_BUCKETS - 1
+        }
+        counts[index] += 1
+    }
+
+    const histogram: QuizScoreHistogramPoint[] = []
+    for (let i = 0; i < QUIZ_SCORE_LINEAR_BUCKETS; i += 1) {
+        const min = i * step
+        const maxExclusive = (i + 1) * step
+        histogram.push({
+            label: formatQuizLinearBucketLabel(min, maxExclusive, maxScore),
+            count: counts[i],
+        })
+    }
+    histogram.push({
+        label: `AC (${formatQuizScoreStatValue(maxScore)})`,
+        count: counts[QUIZ_SCORE_LINEAR_BUCKETS],
+    })
+
+    return { histogram, maxScore }
 }

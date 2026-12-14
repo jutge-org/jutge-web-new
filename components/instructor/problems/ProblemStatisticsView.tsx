@@ -36,7 +36,7 @@ import FloatingToolbar from '@/components/instructor/FloatingToolbar'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
     fetchAbstractProblem,
@@ -46,15 +46,18 @@ import {
     fetchTablesLanguages,
 } from '@/lib/instructor/client'
 import {
+    deriveQuizScoreHistogram,
     deriveSubmissionChartData,
     deriveSubmissionsByLanguageOverTime,
     toStatisticsSubmissionFromAnonymous,
     type AttemptsToSolvePoint,
+    type QuizScoreHistogramPoint,
     type StatisticsSubmission,
     type SubmissionsByLanguageOverTimePoint,
     type TimeToFirstPassPoint,
     type VolumeOverTimePoint,
 } from '@/lib/instructor/submissionStatistics'
+import { isQuizProblem } from '@/lib/problems'
 import {
     AbstractProblem,
     ColorMapping,
@@ -81,7 +84,8 @@ import {
 } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useEffect, useId, useMemo, useState } from 'react'
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts'
+import { submissionScoreArcadePhosphorColor } from '@/components/submissions/SubmissionScoreArcade'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts'
 
 dayjs.extend(customParseFormat)
 
@@ -620,6 +624,152 @@ type AttemptsToSolveChartProps = {
     neverPassedCount: number
     colors: ColorMapping
     exportFileName: string
+}
+
+type QuizScoreHistogramChartProps = {
+    histogram: QuizScoreHistogramPoint[]
+    maxScore: number
+    exportFileName: string
+}
+
+const QUIZ_SCORE_HISTOGRAM_LINEAR_BUCKETS = 9
+
+function quizScoreHistogramBarColor(bucketIndex: number, maxScore: number): string {
+    if (bucketIndex >= QUIZ_SCORE_HISTOGRAM_LINEAR_BUCKETS) {
+        return submissionScoreArcadePhosphorColor(maxScore, maxScore)
+    }
+    if (bucketIndex === 0) {
+        return submissionScoreArcadePhosphorColor(0, maxScore)
+    }
+    const step = maxScore / QUIZ_SCORE_HISTOGRAM_LINEAR_BUCKETS
+    return submissionScoreArcadePhosphorColor((bucketIndex + 0.5) * step, maxScore)
+}
+
+function formatQuizScoreBucketPercent(count: number, total: number): string {
+    if (total === 0) {
+        return '0%'
+    }
+    const pct = (count / total) * 100
+    if (pct === 0) {
+        return '0%'
+    }
+    if (pct >= 10) {
+        return `${Math.round(pct)}%`
+    }
+    return `${pct.toFixed(1)}%`
+}
+
+function QuizScoreHistogramChart({ histogram, maxScore, exportFileName }: QuizScoreHistogramChartProps) {
+    const totalSubmissions = useMemo(() => histogram.reduce((sum, row) => sum + row.count, 0), [histogram])
+    const chartRows = useMemo(
+        () =>
+            histogram.map((row, bucketIndex) => ({
+                ...row,
+                percent: totalSubmissions > 0 ? (row.count / totalSubmissions) * 100 : 0,
+                color: quizScoreHistogramBarColor(bucketIndex, maxScore),
+            })),
+        [histogram, maxScore, totalSubmissions],
+    )
+    const chartConfig = {
+        label: { label: 'Score', color: 'hsl(var(--muted-foreground))' },
+        percent: {
+            label: 'Percent',
+            color: 'hsl(221 83% 53%)',
+        },
+    }
+    const formatPercent = (value: unknown, _name: unknown, item: { payload?: { count?: number } }) => {
+        const count = item.payload?.count ?? 0
+        const pct = typeof value === 'number' ? value : Number(value)
+        const pctLabel = Number.isFinite(pct) ? `${pct >= 10 ? Math.round(pct) : pct.toFixed(1)}%` : '0%'
+        return [`${pctLabel} (${count})`, 'Share'] as [string, string]
+    }
+    const csvRecords = useMemo(
+        () =>
+            histogram.map((row) => ({
+                Bucket: row.label,
+                Submissions: row.count,
+                Percent: formatQuizScoreBucketPercent(row.count, totalSubmissions),
+            })),
+        [histogram, totalSubmissions],
+    )
+    const table = (
+        <ScrollArea className="h-[200px] w-full">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Score</TableHead>
+                        <TableHead className="text-end">Submissions</TableHead>
+                        <TableHead className="text-end">Percent</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {histogram.map((row) => (
+                        <TableRow key={row.label}>
+                            <TableCell>{row.label}</TableCell>
+                            <TableCell className="text-end">{row.count}</TableCell>
+                            <TableCell className="text-end">
+                                {formatQuizScoreBucketPercent(row.count, totalSubmissions)}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </ScrollArea>
+    )
+    const hasData = histogram.some((row) => row.count > 0)
+    return (
+        <StatisticsChartTableView exportFileName={exportFileName} csvRecords={csvRecords} hasData={hasData} table={table}>
+            <div className="flex w-full items-stretch gap-1">
+                <div className="flex w-[1.125rem] shrink-0 items-center justify-center self-stretch sm:w-5">
+                    <span className="whitespace-nowrap text-xs text-muted-foreground [writing-mode:vertical-rl] rotate-180">
+                        Percent
+                    </span>
+                </div>
+                <ChartContainer config={chartConfig} className="h-[220px] min-w-0 flex-1">
+                    <BarChart data={chartRows} margin={{ top: 8, right: 8, bottom: 48, left: 4 }} barCategoryGap="12%">
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                            dataKey="label"
+                            tickLine={false}
+                            axisLine={false}
+                            interval={0}
+                            tick={{ fontSize: 10 }}
+                            angle={-35}
+                            textAnchor="end"
+                            height={56}
+                            label={{
+                                value: `Score (max ${maxScore})`,
+                                position: 'insideBottom',
+                                offset: -4,
+                                style: { fontSize: 11 },
+                            }}
+                        />
+                        <YAxis
+                            tickLine={false}
+                            axisLine={false}
+                            width={48}
+                            tickMargin={8}
+                            domain={[0, 100]}
+                            tickFormatter={(value) => `${value}%`}
+                        />
+                        <ChartTooltip
+                            content={
+                                <ChartTooltipContent
+                                    formatter={formatPercent}
+                                    labelFormatter={(label) => `Score: ${label}`}
+                                />
+                            }
+                        />
+                        <Bar dataKey="percent" radius={[4, 4, 0, 0]} name="Share">
+                            {chartRows.map((row) => (
+                                <Cell key={row.label} fill={row.color} />
+                            ))}
+                        </Bar>
+                    </BarChart>
+                </ChartContainer>
+            </div>
+        </StatisticsChartTableView>
+    )
 }
 
 function AttemptsToSolveChart({
@@ -1191,9 +1341,16 @@ export function ProblemStatisticsPanel({
 
     const derived = useMemo(() => deriveSubmissionChartData(filteredSubmissions), [filteredSubmissions])
 
+    const isQuiz = isQuizProblem(abstractProblem.driver_id)
+
     const submissionsByLanguageOverTime = useMemo(
         () => deriveSubmissionsByLanguageOverTime(problem_nm, submissionsByDateOnly, languagesTable),
         [problem_nm, submissionsByDateOnly, languagesTable],
+    )
+
+    const quizScoreHistogram = useMemo(
+        () => (isQuiz ? deriveQuizScoreHistogram(filteredSubmissions) : null),
+        [filteredSubmissions, isQuiz],
     )
 
     const totalUsers = derived.usersOkKo.OK + derived.usersOkKo.KO
@@ -1241,24 +1398,36 @@ export function ProblemStatisticsPanel({
                     />
                 </StatCard>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
-                <StatCard title="Compilers">
-                    <DistributionPieChart
-                        data={derived.compilers}
-                        category="compilers"
-                        colors={colors}
-                        exportFileName={`${problem_nm}-compilers`}
-                    />
-                </StatCard>
-                <StatCard title="Programming languages">
-                    <DistributionPieChart
-                        data={derived.proglangs}
-                        category="proglangs"
-                        colors={colors}
-                        exportFileName={`${problem_nm}-programming-languages`}
-                    />
-                </StatCard>
-            </div>
+            {isQuiz && quizScoreHistogram ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
+                    <StatCard title="Score distribution">
+                        <QuizScoreHistogramChart
+                            histogram={quizScoreHistogram.histogram}
+                            maxScore={quizScoreHistogram.maxScore}
+                            exportFileName={`${problem_nm}-quiz-scores`}
+                        />
+                    </StatCard>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
+                    <StatCard title="Compilers">
+                        <DistributionPieChart
+                            data={derived.compilers}
+                            category="compilers"
+                            colors={colors}
+                            exportFileName={`${problem_nm}-compilers`}
+                        />
+                    </StatCard>
+                    <StatCard title="Programming languages">
+                        <DistributionPieChart
+                            data={derived.proglangs}
+                            category="proglangs"
+                            colors={colors}
+                            exportFileName={`${problem_nm}-programming-languages`}
+                        />
+                    </StatCard>
+                </div>
+            )}
             <div
                 className={
                     popularityBuckets !== undefined && problemTotalSubmissionsAllTime !== undefined
@@ -1346,7 +1515,7 @@ export function ProblemStatisticsPanel({
                     />
                 </CardContent>
             </ResizableCard>
-            {Object.values(abstractProblem.problems).length > 1 && (
+            {!isQuiz && Object.values(abstractProblem.problems).length > 1 && (
                 <ResizableCard className="w-full" defaultHeight={340}>
                     <CardHeader className="p-4">
                         <CardTitle>Submissions by language</CardTitle>

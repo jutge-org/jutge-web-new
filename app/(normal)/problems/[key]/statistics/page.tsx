@@ -29,7 +29,7 @@ function ProblemStatisticsPageContent({
 }) {
     const params = useParams<{ key: string }>()
     const key = params.key
-    const shell = useProblemShell({ key, isAuthenticated: true })
+    const shell = useProblemShell({ key, isAuthenticated: true, includeAssets: false })
 
     const access = hasInstructorOrAdministratorAccess(isInstructor, isAdministrator)
 
