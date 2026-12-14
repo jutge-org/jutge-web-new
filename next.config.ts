@@ -72,6 +72,20 @@ const nextConfig: NextConfig = {
                 pathname: '/**',
                 search: '',
             },
+            {
+                protocol: 'https',
+                hostname: 'exam.jutge.org',
+                port: '',
+                pathname: '/**',
+                search: '',
+            },
+            {
+                protocol: 'https',
+                hostname: 'contest.jutge.org',
+                port: '',
+                pathname: '/**',
+                search: '',
+            },
         ],
     },
 }

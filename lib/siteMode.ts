@@ -121,6 +121,13 @@ export function siteBrand(kind: SiteKind): string {
     return 'Jutge.org'
 }
 
+/** Public site origin for static assets (problem icons, etc.). */
+export function sitePublicOrigin(kind: SiteKind): string {
+    if (kind === 'exam') return 'https://exam.jutge.org'
+    if (kind === 'contest') return 'https://contest.jutge.org'
+    return 'https://jutge.org'
+}
+
 export function resolveSiteMode(hostname: string): SiteResolution {
     const host = hostnameOf(hostname)
     const overridden = OVERRIDES[host]

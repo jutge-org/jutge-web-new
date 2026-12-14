@@ -1,6 +1,7 @@
 import { includesForSearch } from '@/lib/utils'
 import type { AbstractStatus, Problem } from '@/lib/jutge_api_client'
 import type { ProblemRow } from '@/lib/data/problems'
+import { resolveClientSiteKind, sitePublicOrigin, type SiteKind } from '@/lib/siteMode'
 
 export type ProblemsListFilter = 'attempted' | 'solved' | 'failed' | 'available'
 
@@ -60,14 +61,15 @@ export function countProblemsByListFilters(
     ) as ProblemsListFilterCounts
 }
 
-export function problemIconUrl(icon: string | null | undefined): string | null {
+export function problemIconUrl(
+    icon: string | null | undefined,
+    siteKind: SiteKind = resolveClientSiteKind(),
+): string | null {
     if (!icon) {
         return null
     }
 
-    const result = `https://jutge.org/img/problems-icons/${icon.slice(0, 2)}/${icon}.webp`
-    // console.log(result)
-    return result
+    return `${sitePublicOrigin(siteKind)}/img/problems-icons/${icon.slice(0, 2)}/${icon}.webp`
 }
 
 export function resolveProblemIconUrl(
