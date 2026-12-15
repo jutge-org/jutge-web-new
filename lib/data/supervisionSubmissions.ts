@@ -410,7 +410,6 @@ export async function fetchSupervisionSubmissionCodeMetricsForDetail(
         !shouldShowCodeMetrics({
             submission,
             verdict,
-            isAdministrator: false,
             isExamOrContest: isExamSupervision(ctx),
         })
     ) {

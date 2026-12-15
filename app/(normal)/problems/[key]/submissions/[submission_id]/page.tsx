@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { notFound, useParams } from 'next/navigation'
 
 import { AuthedGate } from '@/components/ClientGates'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
 import { QuizGradedSubmissionView } from '@/components/quiz/QuizGradedSubmissionView'
 import { QuizOpenSubmissionView } from '@/components/quiz/QuizOpenSubmissionView'
@@ -19,6 +20,7 @@ import {
     EMPTY_SUBMISSION_SECTIONS,
     fetchSubmissionCodeMetricsForDetail,
     fetchSubmissionDetailCore,
+    resolveIsExamOrContestForCodeMetrics,
     fetchSubmissionSections,
     fetchSubmissionSource,
     type SubmissionDetailCore,
@@ -53,6 +55,7 @@ function ProblemSubmissionDetailPageContent({
     const key = params.key
     const submission_id = params.submission_id
     const submissionHref = `/problems/${key}/submissions/${submission_id}`
+    const site = useSiteMode()
     const shell = useProblemShell({ key, isAuthenticated: true, includeAssets: false })
     const [core, setCore] = useState<SubmissionDetailCore | null | undefined>(undefined)
     const [sections, setSections] = useState<SubmissionDetailSections | undefined>(undefined)
@@ -68,11 +71,6 @@ function ProblemSubmissionDetailPageContent({
     const applyDetail = useCallback(
         async (options?: { cancelled?: () => boolean; allowNotFound?: boolean }) => {
             const cancelled = options?.cancelled ?? (() => false)
-            const examPromise = jutge.student.exam.get().then(
-                () => true,
-                () => false,
-            )
-
             const resolved = await fetchSubmissionDetailCore(jutge, key, submission_id)
             if (cancelled()) return false
             if (!resolved) {
@@ -98,9 +96,8 @@ function ProblemSubmissionDetailPageContent({
             void fetchSubmissionSource(jutge, submission, resolved.tables).then((result) => {
                 if (!cancelled()) setSource(result)
             })
-            void examPromise.then((isExamOrContest) =>
+            void resolveIsExamOrContestForCodeMetrics(site.kind).then((isExamOrContest) =>
                 fetchSubmissionCodeMetricsForDetail(jutge, submission, resolved.core.verdict, {
-                    isAdministrator,
                     isExamOrContest,
                 }).then((result) => {
                     if (!cancelled()) setCodeMetrics(result)
@@ -108,7 +105,7 @@ function ProblemSubmissionDetailPageContent({
             )
             return true
         },
-        [isAdministrator, key, submission_id],
+        [key, site.kind, submission_id],
     )
 
     useEffect(() => {

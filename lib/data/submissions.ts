@@ -31,6 +31,8 @@ import type {
     SubmissionAnalysis,
     TestcaseAnalysis,
 } from '@/lib/jutge_api_client'
+import jutge from '@/lib/jutge'
+import { isLiveKind, type SiteKind } from '@/lib/siteMode'
 
 import { abstractProblemsToIconUrlMap, abstractProblemsToTitleMap } from './problems'
 // Awards temporarily unwired
@@ -191,8 +193,19 @@ export type SubmissionDetailData = SubmissionDetailCore &
     }
 
 export type FetchSubmissionDetailOptions = {
-    isAdministrator?: boolean
     isExamOrContest?: boolean
+}
+
+/** Normal site during a live exam, or exam/contest hostnames. */
+export async function resolveIsExamOrContestForCodeMetrics(siteKind: SiteKind): Promise<boolean> {
+    if (isLiveKind(siteKind)) {
+        return true
+    }
+
+    return jutge.student.exam.get().then(
+        () => true,
+        () => false,
+    )
 }
 
 export type SubmissionCodeData = {
@@ -495,7 +508,6 @@ export async function fetchSubmissionCodeMetricsForDetail(
         !shouldShowCodeMetrics({
             submission,
             verdict,
-            isAdministrator: options.isAdministrator ?? false,
             isExamOrContest: options.isExamOrContest ?? false,
         })
     ) {

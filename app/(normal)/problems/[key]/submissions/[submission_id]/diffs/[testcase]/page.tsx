@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { notFound, useParams } from 'next/navigation'
 
 import { AuthedGate } from '@/components/ClientGates'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import MainBreadcrumbs from '@/components/general/MainBreadcrumbs'
 import { ProblemDetail } from '@/components/problems/ProblemDetail'
 import { ProblemWidgetCard } from '@/components/problems/ProblemWidgetCard'
@@ -15,6 +16,7 @@ import { problemLoadedBreadcrumbs, problemTrailBreadcrumbs } from '@/lib/problem
 import {
     fetchSubmissionDetail,
     fetchSubmissionTestcaseAnalysis,
+    resolveIsExamOrContestForCodeMetrics,
     type SubmissionTestcaseAnalysisData,
 } from '@/lib/data/submissions'
 import type { SubmissionSourceDownload } from '@/lib/submissionSourceDownload'
@@ -34,6 +36,7 @@ function ProblemSubmissionTestcaseAnalysisPageContent({ isAdministrator }: { isA
     const testcase = params.testcase
     const submissionHref = `/problems/${key}/submissions/${submission_id}`
     const testcaseHref = `${submissionHref}/diffs/${testcase}`
+    const site = useSiteMode()
     const shell = useProblemShell({ key, isAuthenticated: true, includeAssets: false })
     const [testcaseAnalysis, setTestcaseAnalysis] = useState<SubmissionTestcaseAnalysisData | null | undefined>(
         undefined,
@@ -67,12 +70,8 @@ function ProblemSubmissionTestcaseAnalysisPageContent({ isAdministrator }: { isA
         setSubmissionCode(undefined)
 
         void (async () => {
-            const isExamOrContest = await jutge.student.exam.get().then(
-                () => true,
-                () => false,
-            )
+            const isExamOrContest = await resolveIsExamOrContestForCodeMetrics(site.kind)
             const detail = await fetchSubmissionDetail(jutge, key, submission_id, {
-                isAdministrator,
                 isExamOrContest,
             })
             if (cancelled) return
@@ -91,7 +90,7 @@ function ProblemSubmissionTestcaseAnalysisPageContent({ isAdministrator }: { isA
         return () => {
             cancelled = true
         }
-    }, [isAdministrator, key, submission_id])
+    }, [key, site.kind, submission_id])
 
     if (shell.detail === null) {
         notFound()

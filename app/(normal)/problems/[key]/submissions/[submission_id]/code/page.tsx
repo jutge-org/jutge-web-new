@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react'
 import { notFound, useParams } from 'next/navigation'
 
 import { AuthedGate } from '@/components/ClientGates'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import { FullscreenEditorLoading } from '@/components/general/FullscreenEditorLoading'
 import { SubmissionCodeEditor } from '@/components/submissions/SubmissionCodeEditor'
 import jutge from '@/lib/jutge'
 import { parseProblemKey } from '@/lib/problems'
 import { buildSubmissionNavLinks } from '@/lib/submissions'
 import { fetchProblemShell, resolveProblemId } from '@/lib/data/problemDetail'
-import { fetchSubmissionDetail } from '@/lib/data/submissions'
+import { fetchSubmissionDetail, resolveIsExamOrContestForCodeMetrics } from '@/lib/data/submissions'
 import type { SubmissionSourceDownload } from '@/lib/submissionSourceDownload'
 
 type PageData = {
@@ -31,12 +32,13 @@ type PageData = {
 export default function ProblemSubmissionCodeViewPage() {
     return (
         <AuthedGate>
-            {(user) => <ProblemSubmissionCodeViewPageContent isAdministrator={user.administrator} />}
+            <ProblemSubmissionCodeViewPageContent />
         </AuthedGate>
     )
 }
 
-function ProblemSubmissionCodeViewPageContent({ isAdministrator }: { isAdministrator: boolean }) {
+function ProblemSubmissionCodeViewPageContent() {
+    const site = useSiteMode()
     const params = useParams<{ key: string; submission_id: string }>()
     const key = params.key
     const submission_id = params.submission_id
@@ -60,14 +62,10 @@ function ProblemSubmissionCodeViewPageContent({ isAdministrator }: { isAdministr
             const problem_nm = parsed.kind === 'problem_id' ? parsed.problem_nm : data.problem.problem_nm
             const title = `${data.problem.problem_nm} — ${data.problem.title}`
 
-            const isExamOrContest = await jutge.student.exam.get().then(
-                () => true,
-                () => false,
-            )
+            const isExamOrContest = await resolveIsExamOrContestForCodeMetrics(site.kind)
 
             const [submissionDetail, problemSubmissions] = await Promise.all([
                 fetchSubmissionDetail(jutge, key, submission_id, {
-                    isAdministrator,
                     isExamOrContest,
                 }),
                 jutge.student.submissions.getForAbstractProblems(problem_nm),
@@ -98,7 +96,7 @@ function ProblemSubmissionCodeViewPageContent({ isAdministrator }: { isAdministr
                 isPending: submissionDetail.verdict === 'Pending',
             })
         })()
-    }, [isAdministrator, key, submission_id])
+    }, [key, site.kind, submission_id])
 
     if (pageData === undefined) {
         return <FullscreenEditorLoading title={`${submission_id} — source code`} />

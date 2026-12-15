@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { notFound, useParams } from 'next/navigation'
 
 import { AuthedGate } from '@/components/ClientGates'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import { FullscreenEditorLoading } from '@/components/general/FullscreenEditorLoading'
 import { DebugInformationEditor } from '@/components/submissions/DebugInformationEditor'
 import jutge from '@/lib/jutge'
@@ -11,7 +12,7 @@ import { getDebugInformationFields, hasDebugInformation } from '@/lib/debugInfor
 import { parseProblemKey } from '@/lib/problems'
 import { buildSubmissionNavLinks } from '@/lib/submissions'
 import { fetchInstructorOwnsProblem, fetchProblemShell, resolveProblemId } from '@/lib/data/problemDetail'
-import { fetchSubmissionDetail } from '@/lib/data/submissions'
+import { fetchSubmissionDetail, resolveIsExamOrContestForCodeMetrics } from '@/lib/data/submissions'
 
 type PageData = {
     fields: ReturnType<typeof getDebugInformationFields>
@@ -33,6 +34,7 @@ export default function ProblemSubmissionDebugViewPage() {
 }
 
 function ProblemSubmissionDebugViewPageContent({ isAdministrator }: { isAdministrator: boolean }) {
+    const site = useSiteMode()
     const params = useParams<{ key: string; submission_id: string }>()
     const key = params.key
     const submission_id = params.submission_id
@@ -61,14 +63,10 @@ function ProblemSubmissionDebugViewPageContent({ isAdministrator }: { isAdminist
                 return
             }
 
-            const isExamOrContest = await jutge.student.exam.get().then(
-                () => true,
-                () => false,
-            )
+            const isExamOrContest = await resolveIsExamOrContestForCodeMetrics(site.kind)
 
             const [submissionDetail, problemSubmissions] = await Promise.all([
                 fetchSubmissionDetail(jutge, key, submission_id, {
-                    isAdministrator,
                     isExamOrContest,
                 }),
                 jutge.student.submissions.getForAbstractProblems(problem_nm),
@@ -112,7 +110,7 @@ function ProblemSubmissionDebugViewPageContent({ isAdministrator }: { isAdminist
                 navigation,
             })
         })()
-    }, [isAdministrator, key, submission_id])
+    }, [isAdministrator, key, site.kind, submission_id])
 
     if (pageData === undefined) {
         return <FullscreenEditorLoading title={`${submission_id} — debug information`} />

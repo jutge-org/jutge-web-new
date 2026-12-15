@@ -87,12 +87,10 @@ export type SubmissionCodeMetricsData = {
 export function shouldShowCodeMetrics({
     submission,
     verdict,
-    isAdministrator,
     isExamOrContest,
 }: {
     submission: Submission
     verdict: string
-    isAdministrator: boolean
     isExamOrContest: boolean
 }): boolean {
     if (isExamOrContest) {
@@ -107,7 +105,7 @@ export function shouldShowCodeMetrics({
         return false
     }
 
-    if (!isAdministrator && verdict !== 'AC') {
+    if (verdict !== 'AC') {
         return false
     }
 
