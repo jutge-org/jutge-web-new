@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-14T18:26:04.090Z
+ * This file has been automatically generated at 2026-12-15T16:32:36.417Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -2680,7 +2680,7 @@ class Module_problems {
     /**
      * Get all available abstract problems.
      *
-     * Includes problems.
+     * Includes language variants (`problems`). Does not include problem summaries.
      *
      * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
@@ -2706,7 +2706,7 @@ class Module_problems {
     /**
      * Get available abstract problems whose keys are in `problem_nms`.
      *
-     * Includes problems.
+     * Includes language variants (`problems`). Does not include problem summaries.
      *
      * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
@@ -2719,7 +2719,7 @@ class Module_problems {
     /**
      * Get some available abstract problems with a given regexp and a limit.
      *
-     * Includes problems.
+     * Includes language variants (`problems`). Does not include problem summaries.
      *
      * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
@@ -2732,7 +2732,7 @@ class Module_problems {
     /**
      * Get available abstract problems that belong to a list.
      *
-     * Includes problems.
+     * Includes language variants (`problems`). Does not include problem summaries.
      *
      * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
@@ -3573,9 +3573,9 @@ class Module_student_submissions {
     }
 
     /**
-     * Get code metrics for a submission.
+     * Get code metrics for an accepted submission.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async getCodeMetrics(data: GetGameResultIn): Promise<CodeMetricsResult> {

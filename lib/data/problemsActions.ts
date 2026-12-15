@@ -1,4 +1,5 @@
-import { getCurrentClient, getProblemsApiClient, isAuthenticated } from '@/lib/data/auth'
+import { fetchCachedAbstractProblem } from '@/lib/data/abstractProblemCache'
+import { getCurrentClient, isAuthenticated } from '@/lib/data/auth'
 import type { AbstractProblem, JutgeApiClient } from '@/lib/jutge_api_client'
 import { rewriteStatementHtmlForDisplay } from '@/lib/statementHtml'
 
@@ -14,8 +15,7 @@ export async function fetchProblemsSearchCatalog() {
 }
 
 export async function fetchProblemAbstractProblem(problem_nm: string): Promise<AbstractProblem> {
-    const client = await getProblemsApiClient()
-    return client.problems.getAbstractProblem(problem_nm)
+    return fetchCachedAbstractProblem(problem_nm)
 }
 
 export async function problemsSemanticSearch(query: string) {

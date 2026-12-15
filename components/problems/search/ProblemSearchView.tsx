@@ -28,6 +28,7 @@ import dayjs from 'dayjs'
 import { useSearchParams } from 'next/navigation'
 import { usePublicPathname } from '@/hooks/usePublicPathname'
 import { useTheme } from 'next-themes'
+import { fetchCachedAbstractProblem } from '@/lib/data/abstractProblemCache'
 import { JSX, useEffect, useMemo, useState } from 'react'
 import { rewriteStatementHtmlForDisplay } from '@/lib/statementHtml'
 import {
@@ -924,7 +925,25 @@ function Result(props: ResultProps) {
     const [pbm, setPbm] = useState(
         Object.values(abspbm.problems).find((p) => p.original_language_id === p.language_id)!,
     )
+    const [abstractWithSummaries, setAbstractWithSummaries] = useState<AbstractProblem | null>(null)
     const [detailsOpen, setDetailsOpen] = useState(false)
+
+    useEffect(() => {
+        let cancelled = false
+        void fetchCachedAbstractProblem(props.result.problem_nm).then((problem) => {
+            if (!cancelled) {
+                setAbstractWithSummaries(problem)
+            }
+        })
+        return () => {
+            cancelled = true
+        }
+    }, [props.result.problem_nm])
+
+    const summaryVariant =
+        abstractWithSummaries?.problems[pbm.problem_id] ??
+        Object.values(abstractWithSummaries?.problems ?? {}).find((p) => p.language_id === pbm.language_id)
+    const summary = summaryVariant?.summary ?? null
 
     function click(language_id: string) {
         setPbm(Object.values(abspbm.problems).find((p) => p.language_id === language_id)!)
@@ -1040,30 +1059,30 @@ function Result(props: ResultProps) {
                             </div>
                         </div>
                     )}
-                    {pbm.summary && (
+                    {summary ? (
                         <div className="w-full flex flex-row">
                             <div className="w-8">
                                 <TagsIcon className="inline-block mr-1 mb-1" size={16} />
                             </div>
-                            <div className="w-full">{pbm.summary.keywords.replaceAll(',', ', ')}</div>
+                            <div className="w-full">{summary.keywords.replaceAll(',', ', ')}</div>
                         </div>
-                    )}
-                    {pbm.summary && (
+                    ) : null}
+                    {summary ? (
                         <div className="w-full flex flex-row ">
                             <div className="w-8">
                                 <ScrollIcon className="inline-block mr-1 mb-1" size={16} />
                             </div>
-                            <div className="w-full">{pbm.summary.summary_1s}</div>
+                            <div className="w-full">{summary.summary_1s}</div>
                         </div>
-                    )}
-                    {detailsOpen && pbm.summary && (
+                    ) : null}
+                    {detailsOpen && summary ? (
                         <div className="w-full flex flex-row ">
                             <div className="w-8">
                                 <ScrollTextIcon className="inline-block mr-1 mb-1" size={16} />
                             </div>
-                            <div className="w-full">{pbm.summary.summary_1p}</div>
+                            <div className="w-full">{summary.summary_1p}</div>
                         </div>
-                    )}
+                    ) : null}
                     {detailsOpen && abspbm.solution_tags && (
                         <div className="w-full flex flex-row">
                             <div className="w-8">

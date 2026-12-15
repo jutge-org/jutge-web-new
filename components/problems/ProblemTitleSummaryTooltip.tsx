@@ -4,13 +4,11 @@ import { BookmarkIcon, BotIcon, LanguagesIcon, ScrollIcon, ScrollTextIcon, Signa
 import { type ReactNode, useCallback, useRef, useState } from 'react'
 
 import { ProblemIconImage } from '@/components/problems/ProblemIconImage'
-import { fetchProblemAbstractProblem } from '@/lib/data/problemsActions'
+import { fetchCachedAbstractProblem, peekCachedAbstractProblem } from '@/lib/data/abstractProblemCache'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { problemIconUrl } from '@/lib/problems'
 import { getPreferredProblemVariant } from '@/lib/problemVariants'
 import type { AbstractProblem, ProblemSummary, SolutionTags } from '@/lib/jutge_api_client'
-
-const abstractProblemCache = new Map<string, AbstractProblem>()
 
 type ProblemTitleSummaryTooltipProps = {
     problem_nm: string
@@ -131,14 +129,14 @@ export function ProblemTitleSummaryTooltip({
     children,
 }: ProblemTitleSummaryTooltipProps) {
     const [abstractProblem, setAbstractProblem] = useState<AbstractProblem | null>(
-        () => abstractProblemCache.get(problem_nm) ?? null,
+        () => peekCachedAbstractProblem(problem_nm) ?? null,
     )
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(false)
     const fetchingRef = useRef(false)
 
     const loadProblem = useCallback(async () => {
-        const cached = abstractProblemCache.get(problem_nm)
+        const cached = peekCachedAbstractProblem(problem_nm)
         if (cached) {
             setAbstractProblem(cached)
             return
@@ -149,8 +147,7 @@ export function ProblemTitleSummaryTooltip({
         setLoading(true)
         setError(false)
         try {
-            const problem = await fetchProblemAbstractProblem(problem_nm)
-            abstractProblemCache.set(problem_nm, problem)
+            const problem = await fetchCachedAbstractProblem(problem_nm)
             setAbstractProblem(problem)
         } catch {
             setError(true)
