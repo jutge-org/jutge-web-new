@@ -10,8 +10,7 @@ import { CompilationErrorsCard } from '@/components/submissions/CompilationError
 import { DebugInformationCard } from '@/components/submissions/DebugInformationCard'
 import { ScoringCard } from '@/components/submissions/ScoringCard'
 import { SubmissionAnalysisCard } from '@/components/submissions/SubmissionAnalysisCard'
-// Awards temporarily unwired
-// import { SubmissionAwardsCard } from '@/components/submissions/SubmissionAwardsCard'
+import { SubmissionCollectibleCardsCard } from '@/components/submissions/SubmissionCollectibleCardsCard'
 import { SubmissionCodeMetricsCard } from '@/components/submissions/SubmissionCodeMetricsCard'
 import { SubmissionNavButton } from '@/components/submissions/SubmissionNavButton'
 import { SubmissionSourceCodeCard } from '@/components/submissions/SubmissionSourceCodeCard'
@@ -27,6 +26,7 @@ import { useCelebratePendingToAc } from '@/hooks/useCelebratePendingToAc'
 import { parseSubmissionTime, type SubmissionNavLinks } from '@/lib/submissions'
 import { cn } from '@/lib/utils'
 import type { SubmissionCodeMetricsData } from '@/lib/codeMetrics'
+import type { TradingCardRow } from '@/lib/data/tradingCards'
 import type {
     ScoringRow,
     SubmissionDetailCore,
@@ -55,6 +55,7 @@ type SubmissionDetailViewProps =
         sections?: never
         source?: never
         codeMetrics?: never
+        tradingCards?: never
         codeHref?: never
         debugHref?: never
         problemKey?: never
@@ -70,6 +71,8 @@ type SubmissionDetailViewProps =
         source?: SubmissionSourceContent | null
         /** undefined = still loading, null = none */
         codeMetrics?: SubmissionCodeMetricsData | null
+        /** undefined = still loading */
+        tradingCards?: TradingCardRow[]
         codeHref: string
         debugHref?: string
         problemKey: string
@@ -126,6 +129,7 @@ function SubmissionDetailViewLoaded({
     sections,
     source,
     codeMetrics,
+    tradingCards,
     codeHref,
     debugHref,
     problemKey,
@@ -235,8 +239,9 @@ function SubmissionDetailViewLoaded({
                     <CompilationErrorsCard data={sections.compilationErrors} compilerId={submission.compiler_id} />
                 ) : null}
 
-                {/* Awards temporarily unwired */}
-                {/* {data.awards.length > 0 ? <SubmissionAwardsCard awards={data.awards} /> : null} */}
+                {tradingCards && tradingCards.length > 0 ? (
+                    <SubmissionCollectibleCardsCard cards={tradingCards} />
+                ) : null}
 
                 {sections?.scoring ? <ScoringCard scoring={sections.scoring} /> : null}
 

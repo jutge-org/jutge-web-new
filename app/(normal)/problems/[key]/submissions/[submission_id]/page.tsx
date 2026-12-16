@@ -27,6 +27,7 @@ import {
     type SubmissionDetailSections,
     type SubmissionSourceContent,
 } from '@/lib/data/submissions'
+import { fetchTradingCardsForSubmission, type TradingCardRow } from '@/lib/data/tradingCards'
 import { fetchQuizAttempt } from '@/lib/data/quiz'
 import { isQuizCompilerId, isQuizProblem } from '@/lib/problems'
 import type { QuizAttempt } from '@/lib/jutge_api_client'
@@ -61,6 +62,7 @@ function ProblemSubmissionDetailPageContent({
     const [sections, setSections] = useState<SubmissionDetailSections | undefined>(undefined)
     const [source, setSource] = useState<SubmissionSourceContent | null | undefined>(undefined)
     const [codeMetrics, setCodeMetrics] = useState<SubmissionCodeMetricsData | null | undefined>(undefined)
+    const [tradingCards, setTradingCards] = useState<TradingCardRow[] | undefined>(undefined)
     const [navigation, setNavigation] = useState<SubmissionNavLinks | null | undefined>(undefined)
     const [quizAttempt, setQuizAttempt] = useState<QuizAttempt | null | undefined>(undefined)
 
@@ -87,6 +89,7 @@ function ProblemSubmissionDetailPageContent({
                 setSections(EMPTY_SUBMISSION_SECTIONS)
                 setSource(null)
                 setCodeMetrics(null)
+                setTradingCards([])
                 return true
             }
 
@@ -103,6 +106,11 @@ function ProblemSubmissionDetailPageContent({
                     if (!cancelled()) setCodeMetrics(result)
                 }),
             )
+            void fetchTradingCardsForSubmission(jutge, submission.problem_id, submission.submission_id).then(
+                (result) => {
+                    if (!cancelled()) setTradingCards(result)
+                },
+            )
             return true
         },
         [key, site.kind, submission_id],
@@ -114,6 +122,7 @@ function ProblemSubmissionDetailPageContent({
         setSections(undefined)
         setSource(undefined)
         setCodeMetrics(undefined)
+        setTradingCards(undefined)
         setQuizAttempt(undefined)
 
         void applyDetail({ cancelled: () => cancelled })
@@ -230,6 +239,7 @@ function ProblemSubmissionDetailPageContent({
                 sections={sections}
                 source={source}
                 codeMetrics={codeMetrics}
+                tradingCards={tradingCards}
                 codeHref={codeHref}
                 debugHref={debugHref}
                 problemKey={key}

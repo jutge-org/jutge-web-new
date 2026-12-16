@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 const SAMPLE_PROMPT = `A high resolution very detailed collectible trading card with the given character in a Hawaian beach. He is standing on the beach, taking a selfie of himself with a simple phone with one hand and making a thumbs up sign with other hand.
-The image and composition must follow award winning National Geographic style. Use realistic stunning colors, and a cinematic action and great lightning details.
+The image and composition must follow iconic National Geographic style. Use realistic stunning colors, and a cinematic action and great lightning details.
 Do not add icons, do not add stat box, do not add ability text area.
 Add a "Jutge.org" title integrated into the left bottom frame using some hawaian looking font.
 Use a frame with hawaian native motives.

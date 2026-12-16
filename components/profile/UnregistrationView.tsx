@@ -157,12 +157,6 @@ export function UnregistrationView({ recaptchaConfigured, executeRecaptcha }: Un
                                         </li>
                                         <li className="flex gap-2">
                                             <span className="shrink-0" aria-hidden>
-                                                ⚡
-                                            </span>
-                                            <span>You will lose all awards.</span>
-                                        </li>
-                                        <li className="flex gap-2">
-                                            <span className="shrink-0" aria-hidden>
                                                 💀
                                             </span>
                                             <span>

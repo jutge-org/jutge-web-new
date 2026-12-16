@@ -462,7 +462,7 @@ export async function fetchSupervisionSubmissionDetail(
         codeFilename: source?.codeFilename ?? null,
         codeDownload: source?.download ?? null,
         codeMetrics,
-        awards: [],
+        tradingCards: [],
         debugInformation: null,
     }
 }

@@ -1,6 +1,5 @@
 import type { JutgeApiClient, Submission } from '@/lib/jutge_api_client'
 import { fetchStudentAvatarDataUrl } from '@/lib/data/users'
-import { fetchFullAwards } from './awards'
 import {
     emptyRangeMessage,
     invalidRangeMessage,
@@ -40,19 +39,15 @@ export async function fetchWrappedData(client: JutgeApiClient, period: WrappedPe
     }
 
     try {
-        const [profile, avatarUrl, tables, hexColors, homepageStats, level, absoluteRanking, briefAwards] =
-            await Promise.all([
-                client.student.profile.get(),
-                fetchStudentAvatarDataUrl(client),
-                client.tables.get(),
-                client.misc.getHexColors(),
-                client.misc.getHomepageStats(),
-                client.student.dashboard.getLevel(),
-                client.student.dashboard.getAbsoluteRanking(),
-                client.student.awards.getAll(),
-            ])
-
-        const awards = await fetchFullAwards(client, briefAwards)
+        const [profile, avatarUrl, tables, hexColors, homepageStats, level, absoluteRanking] = await Promise.all([
+            client.student.profile.get(),
+            fetchStudentAvatarDataUrl(client),
+            client.tables.get(),
+            client.misc.getHexColors(),
+            client.misc.getHomepageStats(),
+            client.student.dashboard.getLevel(),
+            client.student.dashboard.getAbsoluteRanking(),
+        ])
 
         let dashboard
         let periodSubmissions: Submission[] | undefined
@@ -98,7 +93,6 @@ export async function fetchWrappedData(client: JutgeApiClient, period: WrappedPe
             period,
             submissions: periodSubmissions,
             problemTitles,
-            awards: awards && Object.keys(awards).length > 0 ? awards : undefined,
         }
 
         return {

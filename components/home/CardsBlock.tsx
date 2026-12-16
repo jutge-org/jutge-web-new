@@ -28,7 +28,7 @@ const COLLECTIBLE_CARD_STUBS: CollectibleCardStub[] = [
     {
         card_id: 'Coding/9rtv2s9rtv2s9rtv',
         title: 'Night Coder',
-        subtitle: 'Awarded for late-night submissions',
+        subtitle: 'Earned for late-night submissions',
     },
     {
         card_id: 'Coding/32p4ob32p4ob32p4',

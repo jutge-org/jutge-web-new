@@ -44,7 +44,6 @@ import { cn } from '@/lib/utils'
 import { useMainBreadcrumbs } from '@/store/MainBreadcrumbs'
 import {
     AccessibilityIcon,
-    Award,
     AudioLinesIcon,
     BookMarkedIcon,
     BookOpen,
@@ -146,8 +145,6 @@ function MainNavMenuItemIcon({ href }: { href: string }) {
             return <ActivityIcon aria-hidden />
         case '/collectible-cards':
             return <LayersIcon aria-hidden />
-        case '/awards':
-            return <Award aria-hidden />
         case '/profile':
             return <User aria-hidden />
         case '/supervision':

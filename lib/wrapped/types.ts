@@ -1,6 +1,5 @@
 import type {
     AllTables,
-    Award,
     ColorMapping,
     Dashboard,
     HomepageStats,
@@ -23,7 +22,6 @@ export type WrappedRawData = {
     submissions?: Submission[]
     /** Human-readable problem titles keyed by problem id. */
     problemTitles?: Record<string, string>
-    awards?: Record<string, Award>
 }
 
 export type DistributionItem = {
@@ -38,12 +36,6 @@ export type DistributionItem = {
 
 export type IntroMetricKind = 'accepted' | 'rejected' | 'submissions'
 
-export type IntroProblemAward = {
-    awardId: string
-    title: string
-    iconUrl: string
-}
-
 export type IntroProblemItem = {
     problemId: string
     problemLabel: string
@@ -52,7 +44,6 @@ export type IntroProblemItem = {
     attemptsBeforeAc?: number
     acceptedAtLabel?: string | null
     lastVerdictLabel?: string | null
-    awards?: IntroProblemAward[]
 }
 
 export type IntroSubmissionItem = {
@@ -200,25 +191,6 @@ export type SlowSolveInsight = {
     detail: string
 }
 
-export type AwardItem = {
-    awardId: string
-    title: string
-    info: string
-    iconUrl: string
-    type: string
-    timeLabel: string
-    youtube: string | null
-    problemId: string | null
-    problemLabel: string | null
-}
-
-export type AwardInsights = {
-    count: number
-    items: AwardItem[]
-    featured: AwardItem | null
-    title: string
-}
-
 export type PersonalizedInsights = {
     introSubtitle: string
     introActivity: string | null
@@ -248,6 +220,5 @@ export type WrappedInsights = {
     verdicts: VerdictInsights
     rank: RankInsights
     rankingHighlights: RankingHighlights
-    awards: AwardInsights
     personalized: PersonalizedInsights
 }

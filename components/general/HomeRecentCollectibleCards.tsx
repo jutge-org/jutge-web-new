@@ -84,7 +84,7 @@ export function HomeRecentCollectibleCards() {
                                 {recentCards.map((card) => {
                                     const cardName = tradingCardDisplayName(card)
                                     return (
-                                        <Tooltip key={card.card_id}>
+                                        <Tooltip key={card.earned_card_id}>
                                             <TooltipTrigger asChild>
                                                 <button
                                                     type="button"

@@ -1,4 +1,4 @@
-import type { AllTables, Award, Dashboard, HeatmapCalendar, Submission } from '@/lib/jutge_api_client'
+import type { AllTables, Dashboard, HeatmapCalendar, Submission } from '@/lib/jutge_api_client'
 import { abstractProblemKey } from '@/lib/problems'
 import { t } from './strings'
 
@@ -126,25 +126,6 @@ export function submissionInPeriod(submission: Submission, period: WrappedPeriod
     if (period.start && dayTs < utcDayTsFromIso(period.start)) return false
     if (period.end && dayTs > utcDayTsFromIso(period.end)) return false
     return true
-}
-
-export function awardInPeriod(award: Award, period: WrappedPeriod): boolean {
-    if (isAllTimePeriod(period)) return true
-    const dayTs = utcDayTimestamp(parseSubmissionTime(award.time))
-    if (period.start && dayTs < utcDayTsFromIso(period.start)) return false
-    if (period.end && dayTs > utcDayTsFromIso(period.end)) return false
-    return true
-}
-
-/** Awards scoped to the active wrapped period (all-time returns the full dict). */
-export function awardsForWrappedPeriod(
-    awards: Record<string, Award> | undefined,
-    period: WrappedPeriod,
-): Record<string, Award> | undefined {
-    if (!awards || Object.keys(awards).length === 0) return undefined
-    if (isAllTimePeriod(period)) return awards
-    const filtered = Object.fromEntries(Object.entries(awards).filter(([, award]) => awardInPeriod(award, period)))
-    return Object.keys(filtered).length > 0 ? filtered : undefined
 }
 
 const WEEKDAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const

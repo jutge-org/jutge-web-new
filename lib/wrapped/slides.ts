@@ -1,5 +1,3 @@
-import type { WrappedInsights } from './types'
-
 export const SLIDE_IDS = [
     'intro',
     'heatmap_stats',
@@ -7,7 +5,6 @@ export const SLIDE_IDS = [
     'rhythm',
     'course',
     'verdict',
-    'awards',
     'ranking',
     'performance',
     'recap',
@@ -15,11 +12,6 @@ export const SLIDE_IDS = [
 
 export type SlideId = (typeof SLIDE_IDS)[number]
 
-export function getActiveSlideIds(insights: WrappedInsights): SlideId[] {
-    if (insights.awards.count === 0) {
-        return SLIDE_IDS.filter((id) => id !== 'awards')
-    }
+export function getActiveSlideIds(): SlideId[] {
     return [...SLIDE_IDS]
 }
-
-export const AWARDS_PER_PAGE = 6

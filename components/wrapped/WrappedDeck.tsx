@@ -7,7 +7,6 @@ import { useSimulatedAmplitude } from '@/components/smoothui/ai-core'
 import type { StepItem } from '@/components/smoothui/animated-stepper'
 import SiriOrb from '@/components/smoothui/siri-orb'
 import SmoothButton from '@/components/smoothui/smooth-button'
-import { AwardsSlide } from '@/components/wrapped/slides/AwardsSlide'
 import { CourseArcSlide } from '@/components/wrapped/slides/CourseArcSlide'
 import { HeatmapCalendarSlide } from '@/components/wrapped/slides/HeatmapCalendarSlide'
 import { HeatmapStatsSlide } from '@/components/wrapped/slides/HeatmapStatsSlide'
@@ -54,8 +53,6 @@ function renderSlide(slideId: SlideId, raw: WrappedRawData, insights: WrappedIns
             return <CourseArcSlide insights={insights} />
         case 'verdict':
             return <VerdictSlide insights={insights} />
-        case 'awards':
-            return <AwardsSlide insights={insights} />
         case 'ranking':
             return <RankingSlide insights={insights} />
         case 'performance':
@@ -84,7 +81,7 @@ export function WrappedDeck({ period, onChangeDates }: WrappedDeckProps) {
     }, [period])
 
     const activeSlideIds = useMemo(() => {
-        if (result?.status === 'ready') return getActiveSlideIds(result.insights)
+        if (result?.status === 'ready') return getActiveSlideIds()
         return []
     }, [result])
 

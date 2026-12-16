@@ -1,6 +1,5 @@
 import type {
     AllTables,
-    Award,
     ColorMapping,
     Dashboard,
     HeatmapCalendar,
@@ -9,11 +8,9 @@ import type {
 } from '@/lib/jutge_api_client'
 import { abstractProblemKey } from '@/lib/problems'
 import { compilerColor } from './colors'
-import { jutgeAwardIconUrl, resolveAwardYoutube } from './jutgeLinks'
 import { formatDays, formatHours, formatMinutes, formatSubmissions, t } from './strings'
 import { resolveProblemTitle } from './problemTitles'
 import {
-    awardInPeriod,
     formatActivitySpan,
     formatPeriodLabel,
     isAllTimePeriod,
@@ -24,8 +21,6 @@ import {
 import type { WrappedPeriod } from './period'
 import { estimateActiveMinutes } from './timeSpent'
 import type {
-    AwardInsights,
-    AwardItem,
     ChronoArchetypeKey,
     ChronoInsights,
     RhythmTitleKey,
@@ -36,7 +31,6 @@ import type {
     HeroMomentInsight,
     HeroMomentKind,
     IntroMetricDrilldowns,
-    IntroProblemAward,
     IntroProblemItem,
     IntroSubmissionItem,
     JourneyInsights,
@@ -377,40 +371,6 @@ function toIntroProblemItem(
     }
 }
 
-function buildAwardsByProblem(
-    awards: Record<string, Award> | undefined,
-    period: WrappedPeriod | undefined,
-    acceptedProblemIds: Set<string>,
-): Map<string, IntroProblemAward[]> {
-    const byProblem = new Map<string, IntroProblemAward[]>()
-    if (!awards || !period) return byProblem
-
-    for (const award of Object.values(awards)) {
-        if (!awardInPeriod(award, period)) continue
-        const problemId = award.submission?.problem_id
-        if (!problemId) continue
-        const problemKey = abstractProblemKey(problemId)
-        if (!acceptedProblemIds.has(problemKey)) continue
-
-        const list = byProblem.get(problemKey) ?? []
-        list.push({
-            awardId: award.award_id,
-            title: award.title,
-            iconUrl: jutgeAwardIconUrl(award.icon, award.type),
-        })
-        byProblem.set(problemKey, list)
-    }
-
-    for (const [problemId, list] of byProblem) {
-        byProblem.set(
-            problemId,
-            [...list].sort((a, b) => a.title.localeCompare(b.title)),
-        )
-    }
-
-    return byProblem
-}
-
 function latestSubmissionForProblem(submissions: Submission[], problemId: string): Submission | null {
     let latest: Submission | null = null
     for (const sub of submissions) {
@@ -443,8 +403,6 @@ export function buildIntroMetricDrilldowns(
     submissions: Submission[] | undefined,
     tables: AllTables | undefined,
     problemTitles?: Record<string, string>,
-    awards?: Record<string, Award>,
-    period?: WrappedPeriod,
 ): IntroMetricDrilldowns {
     if (!submissions?.length) return EMPTY_INTRO_DRILLDOWNS
 
@@ -463,21 +421,17 @@ export function buildIntroMetricDrilldowns(
         submissionsByProblem.set(problemKey, list)
     }
 
-    const awardsByProblem = buildAwardsByProblem(awards, period, problemsWithAc)
-
     const acceptedProblems = [...problemsWithAc]
         .sort((a, b) => a.localeCompare(b))
         .map((problemId) => {
             const problemSubs = submissionsByProblem.get(problemId) ?? []
             const item = toIntroProblemItem(problemId, problemTitles, problemSubs)
             const firstAc = firstAcceptedSubmission(problemSubs)
-            const problemAwards = awardsByProblem.get(problemId)
             return {
                 ...item,
                 submissionCount: problemSubs.length,
                 attemptsBeforeAc: attemptsBeforeFirstAc(problemSubs),
                 acceptedAtLabel: firstAc ? formatSubmissionTime(firstAc.time_in) : null,
-                ...(problemAwards?.length ? { awards: problemAwards } : {}),
             }
         })
 
@@ -1163,109 +1117,6 @@ export function buildRankInsights(rank: number, homepage: HomepageStats): RankIn
     }
 }
 
-function formatAwardTime(time: Award['time']): string {
-    return parseSubmissionTime(time).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-    })
-}
-
-const EMPTY_AWARD_INSIGHTS: AwardInsights = {
-    count: 0,
-    items: [],
-    featured: null,
-    title: '',
-}
-
-function shuffleCopy<T>(items: T[], random: () => number): T[] {
-    const copy = [...items]
-    for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(random() * (i + 1))
-        ;[copy[i], copy[j]] = [copy[j]!, copy[i]!]
-    }
-    return copy
-}
-
-function interleaveAwardPools(withYoutube: Award[], withoutYoutube: Award[], random: () => number): Award[] {
-    const youtube = [...withYoutube]
-    const plain = [...withoutYoutube]
-    const result: Award[] = []
-
-    while (youtube.length > 0 || plain.length > 0) {
-        const pickYoutube = youtube.length === 0 ? false : plain.length === 0 ? true : random() < 0.5
-
-        if (pickYoutube) result.push(youtube.shift()!)
-        else result.push(plain.shift()!)
-    }
-
-    return result
-}
-
-/** Mix YouTube and non-YouTube awards with random order on each wrap. */
-export function shuffleAwardsForDisplay(awards: Award[], random: () => number = Math.random): Award[] {
-    const withYoutube = shuffleCopy(
-        awards.filter((award) => resolveAwardYoutube(award.youtube)),
-        random,
-    )
-    const withoutYoutube = shuffleCopy(
-        awards.filter((award) => !resolveAwardYoutube(award.youtube)),
-        random,
-    )
-
-    if (withYoutube.length === 0) return withoutYoutube
-    if (withoutYoutube.length === 0) return withYoutube
-
-    const youtubeQueue = [...withYoutube]
-    const plainQueue = [...withoutYoutube]
-    const head = [youtubeQueue.shift()!, plainQueue.shift()!]
-    shuffleCopy(head, random)
-
-    return [...head, ...interleaveAwardPools(youtubeQueue, plainQueue, random)]
-}
-
-export function buildAwardInsights(
-    awards: Record<string, Award> | undefined,
-    period: WrappedPeriod,
-    random: () => number = Math.random,
-): AwardInsights {
-    if (!awards || Object.keys(awards).length === 0) {
-        return EMPTY_AWARD_INSIGHTS
-    }
-
-    const shuffled = shuffleAwardsForDisplay(
-        Object.values(awards).filter((award) => awardInPeriod(award, period)),
-        random,
-    )
-
-    const allItems: AwardItem[] = shuffled.map((award) => {
-        const problemId = award.submission?.problem_id ?? null
-        return {
-            awardId: award.award_id,
-            title: award.title,
-            info: award.info,
-            iconUrl: jutgeAwardIconUrl(award.icon, award.type),
-            type: award.type,
-            timeLabel: formatAwardTime(award.time),
-            youtube: resolveAwardYoutube(award.youtube),
-            problemId: problemId ? abstractProblemKey(problemId) : null,
-            problemLabel: problemId ? abstractProblemKey(problemId) : null,
-        }
-    })
-
-    if (allItems.length === 0) return EMPTY_AWARD_INSIGHTS
-
-    const featured = allItems[0]!
-    const title = allItems.length === 1 ? t('awards.titleOne') : t('awards.titleMany', { count: allItems.length })
-
-    return {
-        count: allItems.length,
-        items: allItems,
-        featured,
-        title,
-    }
-}
-
 export function buildWrappedInsights(raw: WrappedRawData): WrappedInsights {
     const { profile, dashboard, level, absoluteRanking, homepageStats, hexColors, tables } = raw
     const displayName = profile.nickname || profile.name || profile.email.split('@')[0] || 'Coder'
@@ -1276,7 +1127,7 @@ export function buildWrappedInsights(raw: WrappedRawData): WrappedInsights {
     const estimatedActiveMinutes = estimateActiveMinutes(raw.submissions)
     const journey = buildJourneyInsights(
         dashboard,
-        buildIntroMetricDrilldowns(raw.submissions, tables, raw.problemTitles, raw.awards, raw.period),
+        buildIntroMetricDrilldowns(raw.submissions, tables, raw.problemTitles),
         estimatedActiveMinutes,
     )
     const heatmap = buildHeatmapInsights(dashboard, raw.period)
@@ -1286,7 +1137,6 @@ export function buildWrappedInsights(raw: WrappedRawData): WrappedInsights {
     const verdicts = buildVerdictInsights(dashboard, tables, hexColors)
     const rank = buildRankInsights(absoluteRanking, homepageStats)
     const rankingHighlights = buildRankingHighlights(raw)
-    const awards = buildAwardInsights(raw.awards, raw.period)
 
     return {
         displayName,
@@ -1302,7 +1152,6 @@ export function buildWrappedInsights(raw: WrappedRawData): WrappedInsights {
         verdicts,
         rank,
         rankingHighlights,
-        awards,
         personalized: buildPersonalizedInsights(raw, journey, heatmap, weekday, chrono, rank),
     }
 }

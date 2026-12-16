@@ -46,13 +46,6 @@ const collectibleCardsLink: SiteNavLink = {
     match: (pathname) => pathname === '/collectible-cards' || pathname.startsWith('/collectible-cards/'),
 }
 
-/** Kept for rewiring; not included in `authenticatedLinks`. */
-export const awardsLink: SiteNavLink = {
-    href: '/awards',
-    label: 'Awards',
-    match: (pathname) => pathname === '/awards' || pathname.startsWith('/awards/'),
-}
-
 const profileLink: SiteNavLink = {
     href: '/profile',
     label: 'Profile',
@@ -139,7 +132,6 @@ const authenticatedLinks: readonly SiteNavLink[] = [
     examsLink,
     activityLink,
     collectibleCardsLink,
-    // awardsLink, // Awards temporarily unwired
     profileLink,
     interpretersLink,
     utilitiesLink,
@@ -162,7 +154,6 @@ export const authenticatedNavLinkDescriptions: Record<string, string> = {
     '/courses': 'Browse your courses and assignments',
     '/activity': 'Check your activity and progress',
     '/collectible-cards': 'Browse your collectible cards',
-    '/awards': 'Badges and achievements you have earned',
     '/profile': 'See and update your Jutge.org profile',
     '/interpreters': 'Run Python and C++ in the browser',
     '/utilities': 'Translate text and other tools',

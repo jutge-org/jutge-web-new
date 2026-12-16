@@ -1,5 +1,6 @@
 import { getPreferredLanguageId } from '@/lib/data/auth'
 import { fetchStudentProblemStatuses } from '@/lib/data/problems'
+import { fetchTradingCards, type TradingCardRow } from '@/lib/data/tradingCards'
 import { buildSolvedProblems, type SolvedProblemRow } from '@/lib/statistics/data'
 import type {
     AbstractProblem,
@@ -17,6 +18,7 @@ export type StatisticsData = {
     hexColors: ColorMapping
     submissions: Submission[]
     solvedProblems: SolvedProblemRow[]
+    collectedCards: TradingCardRow[]
 }
 
 export type DashboardOverview = {
@@ -38,15 +40,17 @@ export async function fetchDashboardOverview(client: JutgeApiClient): Promise<Da
 }
 
 export async function fetchStatisticsData(client: JutgeApiClient): Promise<StatisticsData> {
-    const [dashboard, level, tables, hexColors, submissions, statuses, preferredLanguageId] = await Promise.all([
-        client.student.dashboard.getDashboard(),
-        client.student.dashboard.getLevel(),
-        client.tables.get(),
-        client.misc.getHexColors(),
-        client.student.submissions.getAll(),
-        fetchStudentProblemStatuses(client),
-        getPreferredLanguageId(),
-    ])
+    const [dashboard, level, tables, hexColors, submissions, statuses, preferredLanguageId, collectedCards] =
+        await Promise.all([
+            client.student.dashboard.getDashboard(),
+            client.student.dashboard.getLevel(),
+            client.tables.get(),
+            client.misc.getHexColors(),
+            client.student.submissions.getAll(),
+            fetchStudentProblemStatuses(client),
+            getPreferredLanguageId(),
+            fetchTradingCards(client),
+        ])
 
     const acceptedProblemNms = Object.values(statuses)
         .filter((status) => status.status === 'accepted')
@@ -63,5 +67,5 @@ export async function fetchStatisticsData(client: JutgeApiClient): Promise<Stati
 
     const solvedProblems = buildSolvedProblems(statuses, abstractProblems, preferredLanguageId)
 
-    return { dashboard, level, tables, hexColors, submissions, solvedProblems }
+    return { dashboard, level, tables, hexColors, submissions, solvedProblems, collectedCards }
 }

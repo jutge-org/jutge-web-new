@@ -34,7 +34,7 @@ const plans: AccountPlan[] = [
             'Instant automatic judging and verdicts',
             'Submission history and activity stats',
             'Public and enrolled courses',
-            'Awards and progress tracking',
+            'Collectible cards and progress tracking',
         ],
     },
     {

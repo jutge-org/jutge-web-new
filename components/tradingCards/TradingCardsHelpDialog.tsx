@@ -57,7 +57,7 @@ export function TradingCardsHelpDialog() {
                             complete challenges. Each card belongs to a family and has its own artwork.
                         </p>
                         <p>
-                            Collectible cards are awarded by the system as you solve problems and complete challenges.
+                            Collectible cards are granted by the system as you solve problems and complete challenges.
                         </p>
                         <p className="flex items-center gap-2 text-xs text-yellow-500">
                             <AlertTriangleIcon aria-hidden className="size-3 shrink-0" />

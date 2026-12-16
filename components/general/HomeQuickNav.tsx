@@ -1,7 +1,6 @@
 import { getSiteNavLinkDescription, getSiteNavLinks, type SiteNavLinksContext } from '@/lib/siteNavLinks'
 import { cn } from '@/lib/utils'
 import {
-    Award,
     BookOpen,
     BookText,
     ActivityIcon,
@@ -42,8 +41,6 @@ function NavIcon({ href, className }: { href: string; className?: string }) {
             return <ActivityIcon className={iconClass} aria-hidden />
         case '/collectible-cards':
             return <LayersIcon className={iconClass} aria-hidden />
-        case '/awards':
-            return <Award className={iconClass} aria-hidden />
         case '/profile':
             return <User className={iconClass} aria-hidden />
         case '/supervision':
@@ -72,7 +69,6 @@ const cardAccent: Record<string, string> = {
     '/courses': 'border-l-4 border-l-cyan-500 text-cyan-600 dark:text-cyan-400',
     '/activity': 'border-l-4 border-l-sky-500 text-sky-600 dark:text-sky-400',
     '/collectible-cards': 'border-l-4 border-l-rose-500 text-rose-600 dark:text-rose-400',
-    '/awards': 'border-l-4 border-l-yellow-500 text-yellow-600 dark:text-yellow-400',
     '/profile': 'border-l-4 border-l-amber-500 text-amber-600 dark:text-amber-400',
     '/supervision': 'border-l-4 border-l-emerald-500 text-emerald-600 dark:text-emerald-400',
     '/instructor': 'border-l-4 border-l-purple-500 text-purple-600 dark:text-purple-400',

@@ -67,7 +67,7 @@ function compareTradingCards(
                 sensitivity: 'base',
             })
             if (byName !== 0) return byName
-            return a.card_id.localeCompare(b.card_id)
+            return a.earned_card_id.localeCompare(b.earned_card_id)
         }
         case 'family': {
             const byFamily = tradingCardFamily(a.card_id).localeCompare(tradingCardFamily(b.card_id), undefined, {
@@ -81,7 +81,7 @@ function compareTradingCards(
         case 'date': {
             const byDate = createdAtMs(b.created_at) - createdAtMs(a.created_at)
             if (byDate !== 0) return byDate
-            return a.card_id.localeCompare(b.card_id)
+            return a.earned_card_id.localeCompare(b.earned_card_id)
         }
     }
 }

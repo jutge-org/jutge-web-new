@@ -19,7 +19,7 @@ import {
     type ProblemSubmissionRow,
     type SubmissionRow,
 } from '@/lib/submissions'
-import type { AwardRow } from '@/lib/awards'
+import type { TradingCardRow } from '@/lib/data/tradingCards'
 import type {
     AllTables,
     CompilationErrors,
@@ -35,8 +35,7 @@ import jutge from '@/lib/jutge'
 import { isLiveKind, type SiteKind } from '@/lib/siteMode'
 
 import { abstractProblemsToIconUrlMap, abstractProblemsToTitleMap } from './problems'
-// Awards temporarily unwired
-// import { fetchSubmissionAwards } from './awards'
+import { fetchTradingCardsForSubmission } from './tradingCards'
 import { fetchAbstractProblem, resolveProblemId } from './problemDetail'
 
 function submissionProblemNms(submissions: { problem_id: string }[]): string[] {
@@ -188,7 +187,7 @@ export type SubmissionDetailData = SubmissionDetailCore &
         codeFilename: string | null
         codeDownload: SubmissionSourceDownload | null
         codeMetrics: SubmissionCodeMetricsData | null
-        awards: AwardRow[]
+        tradingCards: TradingCardRow[]
         debugInformation: DebugInformation | null
     }
 
@@ -531,11 +530,12 @@ export async function fetchSubmissionDetail(
     const { tables } = resolved
     const { submission } = resolved.core
 
-    const [problemTitle, sections, source, codeMetrics] = await Promise.all([
+    const [problemTitle, sections, source, codeMetrics, tradingCards] = await Promise.all([
         fetchSubmissionProblemTitle(client, submission),
         fetchSubmissionSections(client, submission, tables),
         fetchSubmissionSource(client, submission, tables),
         fetchSubmissionCodeMetricsForDetail(client, submission, resolved.core.verdict, options ?? {}),
+        fetchTradingCardsForSubmission(client, submission.problem_id, submission.submission_id),
     ])
 
     return {
@@ -547,7 +547,7 @@ export async function fetchSubmissionDetail(
         codeFilename: source?.codeFilename ?? null,
         codeDownload: source?.download ?? null,
         codeMetrics,
-        awards: [],
+        tradingCards,
         debugInformation: null,
     }
 }

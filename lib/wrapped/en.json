@@ -74,7 +74,6 @@
             "rhythm": "Rhythm",
             "course": "Languages",
             "verdict": "Verdicts",
-            "awards": "Awards",
             "ranking": "Ranking",
             "performance": "Wins",
             "recap": "Recap"
@@ -105,8 +104,7 @@
                 "rejectedMeta": "{{submissions}} · last {{verdict}}",
                 "acceptedFirstTry": "{{submissions}} · first-try AC",
                 "acceptedMeta": "{{submissions}} · {{attempts}} tries before AC",
-                "acceptedOn": "AC on {{date}}",
-                "awardForProblem": "{{title}}"
+                "acceptedOn": "AC on {{date}}"
             }
         },
         "heatmap": {
@@ -164,18 +162,6 @@
             "eyebrow": "Verdict distribution",
             "title": "Verdict Distribution",
             "subtitle": "The jutge has spoken"
-        },
-        "awards": {
-            "eyebrow": "Trophy case",
-            "iconAlt": "Award: {{title}}",
-            "moreAwards": "+{{count}} more awards",
-            "totalLabel": "awards in this period",
-            "watchYoutube": "Watch on YouTube",
-            "problemAwarded": "Problem {{problem}}",
-            "showingOf": "{{current}} of {{total}}",
-            "paginationLabel": "Browse awards",
-            "prevPage": "Previous page",
-            "nextPage": "Next page"
         },
         "ranking": {
             "eyebrow": "Ranking",
@@ -239,10 +225,6 @@
         "executionErrors": "execution errors",
         "scoredAttempts": "scored attempts",
         "presentationErrors": "presentation errors"
-    },
-    "awards": {
-        "titleOne": "1 award earned",
-        "titleMany": "{{count}} awards earned"
     },
     "rank": {
         "eliteLabel": "Top {{percent}}% of Jutge users",
@@ -348,8 +330,6 @@
             "rhythm": "My Jutge.org Wrapped! Busiest day: {{busiestDay}}, peak hour {{peakHour}}:00 — {{archetype}}!",
             "course": "My Jutge.org Wrapped! Top language: {{topLanguage}}!",
             "verdict": "My Jutge.org Wrapped! AC runs: {{ac}} ({{acRate}}% AC rate)!",
-            "awards": "My Jutge.org Wrapped! {{count}} awards — latest: {{title}}!",
-            "awardsPage": "On this page: {{titles}}",
             "ranking": "My Jutge.org Wrapped! {{elite}}!",
             "performance": "My Jutge.org Wrapped! Rank #{{rank}}!",
             "recap": "My Jutge.org Wrapped! Estimated active time: {{minutes}} minutes, {{accepted}} accepted problems, {{submissions}} submissions."

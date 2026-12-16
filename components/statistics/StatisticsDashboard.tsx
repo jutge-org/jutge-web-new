@@ -10,6 +10,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { Spinner } from '@/components/ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { CollectedCardsCard } from '@/components/statistics/CollectedCardsCard'
 import { SolvedProblemsCard } from '@/components/statistics/SolvedProblemsCard'
 import { StatisticsSummaryCards } from '@/components/statistics/StatisticsSummaryCards'
 import { SubmissionCalendar } from '@/components/statistics/SubmissionCalendar'
@@ -90,6 +91,7 @@ function StatisticsDashboardLoading() {
             </section>
 
             <SolvedProblemsCard problems={[]} loading />
+            <CollectedCardsCard cards={[]} loading />
         </div>
     )
 }
@@ -99,7 +101,7 @@ export function StatisticsDashboard({ data }: StatisticsDashboardProps) {
         return <StatisticsDashboardLoading />
     }
 
-    const { dashboard, level, tables, hexColors, submissions, solvedProblems } = data
+    const { dashboard, level, tables, hexColors, submissions, solvedProblems, collectedCards } = data
     const summary = dashboardSummary(dashboard, level)
     const verdictSlices = distributionToSlices(dashboard.distributions.verdicts, tables, hexColors, 'verdicts')
     const languageSlices = distributionToSlices(dashboard.distributions.proglangs, tables, hexColors, 'proglangs')
@@ -390,6 +392,7 @@ export function StatisticsDashboard({ data }: StatisticsDashboardProps) {
             </section>
 
             <SolvedProblemsCard problems={solvedProblems} />
+            <CollectedCardsCard cards={collectedCards} />
         </div>
     )
 }

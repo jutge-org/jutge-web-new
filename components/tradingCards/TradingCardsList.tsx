@@ -1,10 +1,11 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { LayersIcon, SearchIcon, XIcon } from 'lucide-react'
+import { ArrowRightIcon, LayersIcon, SearchIcon, XIcon } from 'lucide-react'
+import Link from 'next/link'
 
+import SmoothButton from '@/components/smoothui/smooth-button'
 import { TradingCardsListToolbar } from '@/components/tradingCards/TradingCardsListToolbar'
-import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -16,6 +17,7 @@ import {
     type TradingCardsFamilyFilter,
     type TradingCardsSortField,
 } from '@/lib/tradingCards'
+import { buildSubmissionHref } from '@/lib/submissions'
 import { cn } from '@/lib/utils'
 
 type TradingCardsListProps = {
@@ -51,10 +53,13 @@ export function TradingCardDialog({
     card,
     open,
     onOpenChange,
+    showSubmissionLink = true,
 }: {
     card: TradingCardRow | null
     open: boolean
     onOpenChange: (open: boolean) => void
+    /** When false, omits “See submission” (e.g. dialog opened on the submission page). */
+    showSubmissionLink?: boolean
 }) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -76,15 +81,24 @@ export function TradingCardDialog({
                             {tradingCardDisplayName(card)}
                         </p>
                         <div className="flex w-full flex-col gap-2">
-                            <Button
+                            {showSubmissionLink && card.submission_id && card.problem_id ? (
+                                <SmoothButton asChild color="blue" variant="candy" className="w-full">
+                                    <Link href={buildSubmissionHref(card.problem_id, card.submission_id)}>
+                                        <ArrowRightIcon className="size-4" aria-hidden />
+                                        See submission
+                                    </Link>
+                                </SmoothButton>
+                            ) : null}
+                            <SmoothButton
                                 type="button"
-                                variant="outline"
+                                color="blue"
+                                variant="candy"
                                 className="w-full"
+                                prefix={<XIcon className="size-4" aria-hidden />}
                                 onClick={() => onOpenChange(false)}
                             >
-                                <XIcon className="mr-2 h-4 w-4" aria-hidden />
                                 Close
-                            </Button>
+                            </SmoothButton>
                         </div>
                     </>
                 )}
@@ -185,7 +199,7 @@ export function TradingCardsList({ cards, onRefresh, refreshing = false }: Tradi
                         {visibleCards.map((card) => {
                             const name = tradingCardDisplayName(card)
                             return (
-                                <li key={card.card_id}>
+                                <li key={card.earned_card_id}>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <button

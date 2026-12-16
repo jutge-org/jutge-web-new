@@ -10,7 +10,7 @@ Students solve programming problems, submit code, take exams, and follow courses
 
 | Area               | What it covers                                                                               |
 | ------------------ | -------------------------------------------------------------------------------------------- |
-| **Students**       | Problems, submissions, diffs, exams, courses, activity, awards, profile                      |
+| **Students**       | Problems, submissions, diffs, exams, courses, activity, collectible cards, profile             |
 | **Instructors**    | Courses, lists, exams, documents, problem authoring, semantic search, JutgeAI                |
 | **Supervisors**    | A student's problems, submissions, and solutions inside a course                             |
 | **Administrators** | Users, statistics, heatmaps, queue, rankings                                                 |

@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-15T16:32:36.417Z
+ * This file has been automatically generated at 2026-12-16T15:57:31.535Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -921,27 +921,6 @@ export type AbstractStatus = {
     status: string
 }
 
-export type Award = {
-    award_id: string
-    time: Iso8601Date
-    type: string
-    icon: string
-    title: string
-    info: string
-    youtube: string | null
-    submission: Submission | null
-}
-
-export type BriefAward = {
-    award_id: string
-    time: Iso8601Date
-    type: string
-    icon: string
-    title: string
-    info: string
-    youtube: string | null
-}
-
 export type Settings = Record<string, any>
 
 export type Setting = {
@@ -950,10 +929,13 @@ export type Setting = {
 }
 
 export type TradingCard = {
-    card_id: string
-    title: string
-    created_at: Iso8601Date
-    updated_at: Iso8601Date
+    earned_card_id: string // Unique identifier for this earned card.
+    card_id: string // Trading card key (family and id), e.g. `Animals/4t47bl4t47bl4t47`.
+    title: string // Display title of the trading card.
+    problem_id: string | null
+    submission_id: string | null
+    created_at: Iso8601Date // When this card was earned.
+    updated_at: Iso8601Date // When this earned card record was last updated.
 }
 
 export type TradingCards = TradingCard[]
@@ -2076,6 +2058,7 @@ export class JutgeApiClient {
         this.arena = new Module_arena(this)
         this.admin = new Module_admin(this)
 
+        this.clientTTLs.set("misc.getHomepageStats", 120)
         this.clientTTLs.set("misc.getAvatarPacks", 3600)
         this.clientTTLs.set("misc.getExamIcons", 3600)
         this.clientTTLs.set("misc.getDemosForCompiler", 3600)
@@ -3121,7 +3104,6 @@ class Module_student {
     readonly exam: Module_student_exam
     readonly exams: Module_student_exams
     readonly statuses: Module_student_statuses
-    readonly awards: Module_student_awards
     readonly settings: Module_student_settings
     readonly tradingCards: Module_student_tradingCards
 
@@ -3138,7 +3120,6 @@ class Module_student {
         this.exam = new Module_student_exam(root)
         this.exams = new Module_student_exams(root)
         this.statuses = new Module_student_statuses(root)
-        this.awards = new Module_student_awards(root)
         this.settings = new Module_student_settings(root)
         this.tradingCards = new Module_student_tradingCards(root)
     }
@@ -3591,17 +3572,6 @@ class Module_student_submissions {
      */
     async getScoring(data: GetGameResultIn): Promise<Scoring> {
         const [output, ofiles] = await this.root.execute("student.submissions.getScoring", data)
-        return output
-    }
-
-    /**
-     * Get list of awards ids for a submission.
-     *
-     * 🗂️ Domains: jutge, exam, contest
-     * 🔐 Authentication: user
-     */
-    async getAwards(data: GetGameResultIn): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute("student.submissions.getAwards", data)
         return output
     }
 
@@ -4153,41 +4123,6 @@ class Module_student_statuses {
 
 /**
  *
- * This module is not yet finished.
- *
- */
-class Module_student_awards {
-    private readonly root: JutgeApiClient
-
-    constructor(root: JutgeApiClient) {
-        this.root = root
-    }
-
-    /**
-     * Get all awards.
-     *
-     * 🗂️ Domains: jutge
-     * 🔐 Authentication: user
-     */
-    async getAll(): Promise<Record<string, BriefAward>> {
-        const [output, ofiles] = await this.root.execute("student.awards.getAll", null)
-        return output
-    }
-
-    /**
-     * Get an award.
-     *
-     * 🗂️ Domains: jutge
-     * 🔐 Authentication: user
-     */
-    async get(award_id: string): Promise<Award> {
-        const [output, ofiles] = await this.root.execute("student.awards.get", award_id)
-        return output
-    }
-}
-
-/**
- *
  * User-specific settings stored as key-value pairs.
  *
  */
@@ -4245,13 +4180,35 @@ class Module_student_tradingCards {
     }
 
     /**
-     * Get all trading cards.
+     * Get all trading cards earned by the user.
      *
      * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async getAll(): Promise<TradingCards> {
         const [output, ofiles] = await this.root.execute("student.tradingCards.getAll", null)
+        return output
+    }
+
+    /**
+     * Get a trading card earned by the user.
+     *
+     * 🗂️ Domains: jutge
+     * 🔐 Authentication: user
+     */
+    async get(earned_card_id: string): Promise<TradingCard> {
+        const [output, ofiles] = await this.root.execute("student.tradingCards.get", earned_card_id)
+        return output
+    }
+
+    /**
+     * Get all trading cards earned for a submission.
+     *
+     * 🗂️ Domains: jutge
+     * 🔐 Authentication: user
+     */
+    async getForSubmission(data: GetGameResultIn): Promise<TradingCards> {
+        const [output, ofiles] = await this.root.execute("student.tradingCards.getForSubmission", data)
         return output
     }
 }
@@ -4872,22 +4829,6 @@ class Module_tutor_normalSupervision_submissions {
     }
 
     /**
-     * Get list of awards ids for a submission.
-     *
-     * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutorOrAdmin
-     */
-    async getAwards(data: {
-        course_key: string
-        email: string
-        problem_id: string
-        submission_id: string
-    }): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getAwards", data)
-        return output
-    }
-
-    /**
      * Get analysis of a submission.
      *
      * 🗂️ Domains: jutge
@@ -5197,21 +5138,6 @@ class Module_tutor_examSupervision_submissions {
         submission_id: string /* Exam submission id */
     }): Promise<Scoring> {
         const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getScoring", data)
-        return output
-    }
-
-    /**
-     * Get list of awards ids for a submission.
-     *
-     * 🗂️ Domains: exam, contest
-     * 🔐 Authentication: examctl
-     */
-    async getAwards(data: {
-        email: string
-        problem_id: string
-        submission_id: string /* Exam submission id */
-    }): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getAwards", data)
         return output
     }
 
