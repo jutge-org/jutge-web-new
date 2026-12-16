@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-16T15:57:31.535Z
+ * This file has been automatically generated at 2026-12-16T16:30:43.979Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
