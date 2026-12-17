@@ -4,6 +4,7 @@ import { fetchSupervisionCourseStudents } from '@/lib/data/supervisionActions'
 import { CommandSearchInput } from '@/components/CommandSearchInput'
 import { CourseIconImage } from '@/components/courses/CourseIconImage'
 import { ProfileFormRow } from '@/components/profile/ProfileFormRow'
+import { SupervisionEntryAnalyzeButton } from '@/components/supervision/SupervisionEntryAnalyzeButton'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import {
     Command,
@@ -24,6 +25,7 @@ import {
     EXAM_SUPERVISION_ROSTER_KEY,
     supervisionHref,
     type SupervisionCourseOption,
+    type SupervisionContext,
     type SupervisionStudentOption,
 } from '@/lib/supervision'
 import { cn, includesForSearch } from '@/lib/utils'
@@ -470,6 +472,8 @@ export function SupervisionForm({ userId, courses }: SupervisionFormProps) {
                     : 'Select a student…'
 
     const superviseHref = courseKey && studentEmail ? supervisionHref(courseKey, studentEmail) : null
+    const supervisionContext: SupervisionContext | null =
+        courseKey && studentEmail ? { courseKey, email: studentEmail, scope: 'course' } : null
 
     return (
         <section className="flex justify-center rounded-xl border border-border bg-card shadow-xs">
@@ -499,21 +503,18 @@ export function SupervisionForm({ userId, courses }: SupervisionFormProps) {
                 </ProfileFormRow>
                 <div className="grid gap-3 pt-2 sm:grid-cols-[10rem_1fr] sm:gap-4">
                     <div className="hidden sm:block" />
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 flex-col gap-2">
                         {superviseHref ? (
-                            <SmoothButton
-                                asChild
-                                color="accent"
-                                variant="candy"
-                                className="w-full gap-2"
-                                prefix={<EyeIcon className="size-4" aria-hidden />}
-                            >
-                                <Link href={superviseHref}>Supervise</Link>
+                            <SmoothButton asChild color="blue" variant="candy" className="w-full gap-2">
+                                <Link href={superviseHref}>
+                                    <EyeIcon className="size-4" aria-hidden />
+                                    Supervise
+                                </Link>
                             </SmoothButton>
                         ) : (
                             <SmoothButton
                                 type="button"
-                                color="accent"
+                                color="blue"
                                 variant="candy"
                                 disabled
                                 className="w-full gap-2"
@@ -522,6 +523,7 @@ export function SupervisionForm({ userId, courses }: SupervisionFormProps) {
                                 Supervise
                             </SmoothButton>
                         )}
+                        <SupervisionEntryAnalyzeButton context={supervisionContext} />
                     </div>
                 </div>
             </form>
@@ -592,7 +594,7 @@ export function AdminSupervisionForm() {
                     <div className="min-w-0">
                         <SmoothButton
                             type="button"
-                            color="accent"
+                            color="blue"
                             variant="candy"
                             disabled={!email}
                             loading={checking}
@@ -624,6 +626,9 @@ export function ExamSupervisionForm({ userId, students }: ExamSupervisionFormPro
             : 'Select a participant…'
 
     const superviseHref = studentEmail ? supervisionHref('', studentEmail, 'exam') : null
+    const supervisionContext: SupervisionContext | null = studentEmail
+        ? { courseKey: '', email: studentEmail, scope: 'exam' }
+        : null
 
     return (
         <section className="flex justify-center rounded-xl border border-border bg-card shadow-xs">
@@ -644,21 +649,18 @@ export function ExamSupervisionForm({ userId, students }: ExamSupervisionFormPro
                 </ProfileFormRow>
                 <div className="grid gap-3 pt-2 sm:grid-cols-[10rem_1fr] sm:gap-4">
                     <div className="hidden sm:block" />
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 flex-col gap-2">
                         {superviseHref ? (
-                            <SmoothButton
-                                asChild
-                                color="accent"
-                                variant="candy"
-                                className="w-full gap-2"
-                                prefix={<EyeIcon className="size-4" aria-hidden />}
-                            >
-                                <Link href={superviseHref}>Supervise</Link>
+                            <SmoothButton asChild color="blue" variant="candy" className="w-full gap-2">
+                                <Link href={superviseHref}>
+                                    <EyeIcon className="size-4" aria-hidden />
+                                    Supervise
+                                </Link>
                             </SmoothButton>
                         ) : (
                             <SmoothButton
                                 type="button"
-                                color="accent"
+                                color="blue"
                                 variant="candy"
                                 disabled
                                 className="w-full gap-2"
@@ -667,6 +669,7 @@ export function ExamSupervisionForm({ userId, students }: ExamSupervisionFormPro
                                 Supervise
                             </SmoothButton>
                         )}
+                        <SupervisionEntryAnalyzeButton context={supervisionContext} />
                     </div>
                 </div>
             </form>

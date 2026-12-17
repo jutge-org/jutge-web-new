@@ -7,6 +7,7 @@ import { AccessDeniedGate } from '@/components/AccessDeniedGate'
 import { useAuth } from '@/components/AuthProvider'
 import { SupervisorGate } from '@/components/ClientGates'
 import { SupervisionPageShell } from '@/components/supervision/SupervisionPageShell'
+import { SupervisionStudentAnalyzeButton } from '@/components/supervision/SupervisionStudentAnalyzeButton'
 import { SupervisionStudentView, SupervisionStudentViewLoading } from '@/components/supervision/SupervisionStudentView'
 import {
     fetchAdminSupervisionStudentPageData,
@@ -66,7 +67,12 @@ function SupervisionStudentPageContent() {
             {data === undefined ? (
                 <SupervisionStudentViewLoading />
             ) : (
-                <SupervisionStudentView key={context.email} data={data} />
+                <div className="flex flex-col gap-3">
+                    <div className="flex justify-end">
+                        <SupervisionStudentAnalyzeButton data={data} />
+                    </div>
+                    <SupervisionStudentView key={context.email} data={data} />
+                </div>
             )}
         </SupervisionPageShell>
     )

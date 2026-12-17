@@ -6,6 +6,7 @@ import {
     ADMIN_SUPERVISION_ROUTE_KEY,
     adminSupervisionContext,
     buildSupervisionLastSubmissionsByProblemNm,
+    supervisionApiCourseKey,
     type SupervisionContext,
     type SupervisionCourseOption,
     type SupervisionScope,
@@ -97,38 +98,53 @@ export type SupervisionStudentPageData = {
     statusProblemItems?: CourseListItemRow[]
 }
 
+export async function fetchSupervisionStudentAllSubmissions(ctx: SupervisionContext): Promise<TutorSubmission[]> {
+    if (ctx.scope === 'exam') {
+        return withExamControllerClient((client) =>
+            client.tutor.examSupervision.submissions.getAll({ email: ctx.email }),
+        )
+    }
+
+    return withSupervisorClient((client) =>
+        client.tutor.normalSupervision.submissions.getAll({
+            course_key: supervisionApiCourseKey(ctx),
+            email: ctx.email,
+        }),
+    )
+}
+
 export async function fetchSupervisionStudentPageData(
     courseKey: string,
     email: string,
 ): Promise<SupervisionStudentPageData | null> {
     const client = await getCurrentClient()
-    const [profile, submissions, statuses, courseResult, languages, preferredLanguageId, userProfile] =
-        await Promise.all([
-            withSupervisorClient((supervisorClient) => supervisorClient.tutor.normalSupervision.profile.get(email)),
-            withSupervisorClient((supervisorClient) =>
-                supervisorClient.tutor.normalSupervision.submissions.getAll({ course_key: courseKey, email }),
-            ),
-            withSupervisorClient((supervisorClient) =>
-                supervisorClient.tutor.normalSupervision.statuses.getAll({ course_key: courseKey, email }),
-            ),
-            fetchCourse(client, courseKey),
-            fetchLanguages(),
-            getPreferredLanguageId(),
-            client.student.profile.get(),
-        ])
-
+    const courseResult = await fetchCourse(client, courseKey)
     if (!courseResult) {
         return null
     }
 
-    const problems = await fetchAllAbstractProblems(preferredLanguageId)
-    const lists = await fetchCourseListsData(client, courseResult.course.lists, problems, userProfile)
-    const courseTitle = buildCourseRow(courseResult.course, courseResult.status, courseResult.courseKey).title
     const supervisionContext: SupervisionContext = {
         courseKey: courseResult.courseKey,
         email,
-        studentName: profile.name,
+        scope: 'course',
     }
+    const [profile, submissions, statuses, languages, preferredLanguageId, userProfile] = await Promise.all([
+        withSupervisorClient((supervisorClient) => supervisorClient.tutor.normalSupervision.profile.get(email)),
+        fetchSupervisionStudentAllSubmissions(supervisionContext),
+        withSupervisorClient((supervisorClient) =>
+            supervisorClient.tutor.normalSupervision.statuses.getAll({
+                course_key: supervisionContext.courseKey,
+                email,
+            }),
+        ),
+        fetchLanguages(),
+        getPreferredLanguageId(),
+        client.student.profile.get(),
+    ])
+
+    const problems = await fetchAllAbstractProblems(preferredLanguageId)
+    const lists = await fetchCourseListsData(client, courseResult.course.lists, problems, userProfile)
+    const courseTitle = buildCourseRow(courseResult.course, courseResult.status, courseResult.courseKey).title
 
     return {
         profile,
@@ -180,17 +196,19 @@ export async function fetchSupervisionStudentAvatarDataUrl(
 }
 
 export async function fetchAdminSupervisionStudentPageData(email: string): Promise<SupervisionStudentPageData | null> {
+    const supervisionContext = adminSupervisionContext(email)
     let profile: PublicProfile
     let submissions: TutorSubmission[]
     let statuses: Record<string, AbstractStatus>
     try {
         ;[profile, submissions, statuses] = await Promise.all([
             withSupervisorClient((client) => client.tutor.normalSupervision.profile.get(email)),
+            fetchSupervisionStudentAllSubmissions(supervisionContext),
             withSupervisorClient((client) =>
-                client.tutor.normalSupervision.submissions.getAll({ course_key: '', email }),
-            ),
-            withSupervisorClient((client) =>
-                client.tutor.normalSupervision.statuses.getAll({ course_key: '', email }),
+                client.tutor.normalSupervision.statuses.getAll({
+                    course_key: supervisionApiCourseKey(supervisionContext),
+                    email,
+                }),
             ),
         ])
     } catch {
@@ -205,7 +223,6 @@ export async function fetchAdminSupervisionStudentPageData(email: string): Promi
     ])
     const problemTitles = abstractProblemsToTitleMap(abstractProblems, preferredLanguageId)
     const problemIconUrls = abstractProblemsToIconUrlMap(abstractProblems)
-    const supervisionContext = adminSupervisionContext(email)
     supervisionContext.studentName = profile.name
     const byNm = new Map(Object.values(abstractProblems).map((problem) => [problem.problem_nm, problem]))
     const statusProblemNms = Object.keys(statuses).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
@@ -249,13 +266,18 @@ export async function fetchAdminSupervisionStudentPageData(email: string): Promi
 }
 
 export async function fetchExamSupervisionStudentPageData(email: string): Promise<SupervisionStudentPageData | null> {
+    const supervisionContext: SupervisionContext = {
+        scope: 'exam',
+        courseKey: 'exam',
+        email,
+    }
     let profile: PublicProfile
     let submissions: TutorSubmission[]
     let statuses: Record<string, AbstractStatus>
     try {
         ;[profile, submissions, statuses] = await Promise.all([
             withExamControllerClient((client) => client.tutor.examSupervision.profile.get(email)),
-            withExamControllerClient((client) => client.tutor.examSupervision.submissions.getAll({ email })),
+            fetchSupervisionStudentAllSubmissions(supervisionContext),
             withExamControllerClient((client) => client.tutor.examSupervision.statuses.getAll({ email })),
         ])
     } catch {
@@ -298,12 +320,7 @@ export async function fetchExamSupervisionStudentPageData(email: string): Promis
             isOwner: false,
         },
     ]
-    const supervisionContext: SupervisionContext = {
-        scope: 'exam',
-        courseKey: 'exam',
-        email,
-        studentName: profile.name,
-    }
+    supervisionContext.studentName = profile.name
 
     return {
         profile,
