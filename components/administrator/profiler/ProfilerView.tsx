@@ -16,10 +16,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { fetchAdminProfilerEndpoints } from '@/lib/administrator/client'
+import {
+    collectProfilerJutgeAiAppliedFilters,
+    saveProfilerJutgeAiContext,
+} from '@/lib/administrator/profilerJutgeAi'
+import {
+    profilerYearOptions,
+    readProfilerToolbarPrefs,
+    writeProfilerToolbarPrefs,
+} from '@/lib/administrator/profilerToolbarPrefs'
 import type { EndpointProfilerRow } from '@/lib/jutge_api_client'
 import { cn } from '@/lib/utils'
 import type { ColDef, GridApi, GridReadyEvent, ValueFormatterParams } from 'ag-grid-community'
 import {
+    BotIcon,
     CheckIcon,
     DownloadIcon,
     EraserIcon,
@@ -28,23 +38,9 @@ import {
     PercentIcon,
     RotateCwIcon,
 } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-
-const PROFILER_FIRST_YEAR = 2025
-
-function currentCalendarParts() {
-    const now = new Date()
-    return { year: now.getFullYear(), month: now.getMonth() + 1 }
-}
-
-function profilerYearOptions(currentYear: number): number[] {
-    const years: number[] = []
-    for (let y = PROFILER_FIRST_YEAR; y <= currentYear; y++) {
-        years.push(y)
-    }
-    return years
-}
 
 function formatNumber(value: number): string {
     if (!Number.isFinite(value)) return '—'
@@ -110,14 +106,15 @@ function filterProfilerRows(rows: EndpointProfilerRow[], patterns: RegExp[]): En
 export default function ProfilerView() {
     const currentYear = new Date().getFullYear()
     const yearOptions = useMemo(() => profilerYearOptions(currentYear), [currentYear])
+    const initialToolbarPrefsRef = useRef(readProfilerToolbarPrefs(currentYear))
 
-    const [year, setYear] = useState(() => currentCalendarParts().year)
-    const [month, setMonth] = useState(() => currentCalendarParts().month)
+    const [year, setYear] = useState(initialToolbarPrefsRef.current.year)
+    const [month, setMonth] = useState(initialToolbarPrefsRef.current.month)
     const [rows, setRows] = useState<EndpointProfilerRow[] | null>(null)
     const [loading, setLoading] = useState(true)
-    const [showPercentages, setShowPercentages] = useState(true)
+    const [showPercentages, setShowPercentages] = useState(initialToolbarPrefsRef.current.showPercentages)
     const [resetCacheOnNextRefresh, setResetCacheOnNextRefresh] = useState(false)
-    const [excludePatternsText, setExcludePatternsText] = useState('')
+    const [excludePatternsText, setExcludePatternsText] = useState(initialToolbarPrefsRef.current.excludePatternsText)
     const [excludeFilterDialogOpen, setExcludeFilterDialogOpen] = useState(false)
     const [draftExcludePatternsText, setDraftExcludePatternsText] = useState('')
 
@@ -140,6 +137,10 @@ export default function ProfilerView() {
     useEffect(() => {
         void load(false)
     }, [load])
+
+    useEffect(() => {
+        writeProfilerToolbarPrefs({ year, month, showPercentages, excludePatternsText })
+    }, [year, month, showPercentages, excludePatternsText])
 
     const excludePatterns = useMemo(
         () => compileExcludePatterns(excludePatternsText).patterns,
@@ -207,6 +208,26 @@ export default function ProfilerView() {
         const monthPart = String(month).padStart(2, '0')
         api.exportDataAsCsv({ fileName: `profiler-${year}-${monthPart}.csv` })
     }, [month, year])
+
+    const persistProfilerAnalyzeContext = useCallback(() => {
+        const api = gridApiRef.current
+        if (!api) {
+            toast.error('Table is not ready yet.')
+            return false
+        }
+        const csv = api.getDataAsCsv()
+        if (!csv?.trim()) {
+            toast.error('The table has no rows to analyze.')
+            return false
+        }
+        const appliedFilters = collectProfilerJutgeAiAppliedFilters({
+            excludePatternsText,
+            showPercentages,
+            gridFilterModel: (api.getFilterModel() ?? {}) as Record<string, unknown>,
+        })
+        saveProfilerJutgeAiContext({ year, month, csv, appliedFilters })
+        return true
+    }, [excludePatternsText, month, showPercentages, year])
 
     const colDefs = useMemo((): ColDef<EndpointProfilerRow>[] => {
         const queriesColumn: ColDef<EndpointProfilerRow> = showPercentages
@@ -296,23 +317,51 @@ export default function ProfilerView() {
         <>
             <TooltipProvider>
                 <div className="mb-3 flex flex-row flex-wrap items-center justify-between gap-2">
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="justify-center gap-2 w-36"
-                                disabled={loading || rows === null}
-                                onClick={exportCsv}
-                            >
-                                <DownloadIcon className="size-4" aria-hidden />
-                                Download
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent side="top">
-                            Download the current table view as CSV (filters, sort, and display mode)
-                        </TooltipContent>
-                    </Tooltip>
+                    <div className="flex flex-row flex-wrap items-center gap-2">
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="justify-center gap-2 w-36"
+                                    disabled={loading || rows === null}
+                                    asChild
+                                >
+                                    <Link
+                                        href="/administrator/profiler/analyze"
+                                        onClick={(event) => {
+                                            if (!persistProfilerAnalyzeContext()) {
+                                                event.preventDefault()
+                                            }
+                                        }}
+                                    >
+                                        <BotIcon className="size-4" aria-hidden />
+                                        Analyze
+                                    </Link>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top">
+                                Send the current table view to JutgeAI for analysis (same data as CSV download)
+                            </TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="justify-center gap-2 w-36"
+                                    disabled={loading || rows === null}
+                                    onClick={exportCsv}
+                                >
+                                    <DownloadIcon className="size-4" aria-hidden />
+                                    Download
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top">
+                                Download the current table view as CSV (filters, sort, and display mode)
+                            </TooltipContent>
+                        </Tooltip>
+                    </div>
                     <div className="flex flex-row flex-wrap items-center justify-end gap-2">
                         <ButtonGroup>
                             <Tooltip>

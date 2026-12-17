@@ -224,6 +224,8 @@ function MainNavAdministratorSubItemIcon({ href }: { href: string }) {
             return <BotIcon aria-hidden />
         case '/administrator/profiler':
             return <GaugeIcon aria-hidden />
+        case '/administrator/profiler/analyze':
+            return <BotIcon aria-hidden />
         case GITHUB_REPO_URL:
             return <GithubIcon className="size-4 shrink-0" />
         default:
