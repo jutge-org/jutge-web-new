@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-12-16T16:30:43.979Z
+ * This file has been automatically generated at 2026-12-17T07:23:35.332Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -1761,6 +1761,21 @@ export type UserRanking = UserRankingEntry[]
 export type DateRange = {
     start: string
     end: string
+}
+
+export type EndpointProfilerRow = {
+    endpoint: string
+    queries: number
+    min: number
+    avg: number
+    max: number
+    tot: number
+}
+
+export type GetEndpointsInput = {
+    year: number
+    month: number // Month 1–12
+    reset_cache: boolean // Delete monthly cache and rebuild from query logs
 }
 
 // Client types
@@ -6361,6 +6376,7 @@ class Module_admin {
     readonly queue: Module_admin_queue
     readonly tasks: Module_admin_tasks
     readonly stats: Module_admin_stats
+    readonly profiler: Module_admin_profiler
     readonly problems: Module_admin_problems
 
     constructor(root: JutgeApiClient) {
@@ -6373,6 +6389,7 @@ class Module_admin {
         this.queue = new Module_admin_queue(root)
         this.tasks = new Module_admin_tasks(root)
         this.stats = new Module_admin_stats(root)
+        this.profiler = new Module_admin_profiler(root)
         this.problems = new Module_admin_problems(root)
     }
 }
@@ -7063,6 +7080,32 @@ class Module_admin_stats {
      */
     async getDistributionOfDomains(): Promise<Record<string, number>> {
         const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfDomains", null)
+        return output
+    }
+}
+
+/**
+ *
+ * No description yet
+ *
+ */
+class Module_admin_profiler {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * API endpoint timing stats for a month from query logs.
+     *
+     * Returns per-endpoint query counts and durations in milliseconds for the given calendar month. All endpoints in the aggregate are included; filter and sort on the client.
+     *
+     * 🗂️ Domains: jutge
+     * 🔐 Authentication: admin
+     */
+    async getEndpoints(data: GetEndpointsInput): Promise<EndpointProfilerRow[]> {
+        const [output, ofiles] = await this.root.execute("admin.profiler.getEndpoints", data)
         return output
     }
 }

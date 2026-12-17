@@ -1,5 +1,5 @@
 import jutge from '@/lib/jutge'
-import type { GetInstructorAiUsageInput, JutgeApiClient } from '@/lib/jutge_api_client'
+import type { GetEndpointsInput, GetInstructorAiUsageInput, JutgeApiClient } from '@/lib/jutge_api_client'
 
 export async function withAdminClient<T>(fn: (client: JutgeApiClient) => Promise<T>): Promise<T> {
     if (!jutge.meta?.token) {
@@ -202,4 +202,8 @@ function buildAdminInstructorAiUsageInput(data: AdminInstructorAiUsageQuery): Ge
 
 export async function fetchAdminInstructorAiUsage(data: AdminInstructorAiUsageQuery = {}) {
     return withAdminClient((c) => c.admin.jutgeai.getInstructorAiUsage(buildAdminInstructorAiUsageInput(data)))
+}
+
+export async function fetchAdminProfilerEndpoints(data: GetEndpointsInput) {
+    return withAdminClient((c) => c.admin.profiler.getEndpoints(data))
 }

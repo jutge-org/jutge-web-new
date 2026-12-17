@@ -11,6 +11,7 @@ export type AdministratorTab =
     | 'heatmaps'
     | 'ranking'
     | 'jutgeai'
+    | 'profiler'
 
 export type AdministratorNavItem = {
     tab: AdministratorTab
@@ -29,6 +30,7 @@ export const administratorNavItems: AdministratorNavItem[] = [
     { tab: 'heatmaps', label: 'Heatmaps', href: '/administrator/heatmaps' },
     { tab: 'ranking', label: 'Ranking', href: '/administrator/ranking' },
     { tab: 'jutgeai', label: 'JutgeAI', href: '/administrator/jutgeai' },
+    { tab: 'profiler', label: 'Profiler', href: '/administrator/profiler' },
 ]
 
 /** External links shown after admin section tabs (sub-nav and main menu footer). */
@@ -101,6 +103,11 @@ export const administratorIndexItems = [
         href: '/administrator/jutgeai',
         label: 'JutgeAI',
         description: 'Instructor LLM usage and estimated costs',
+    },
+    {
+        href: '/administrator/profiler',
+        label: 'Profiler',
+        description: 'API endpoint timing from query logs',
     },
 ] as const
 

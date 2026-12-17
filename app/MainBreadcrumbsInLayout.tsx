@@ -62,6 +62,7 @@ import {
     GitBranchIcon,
     FolderGit2Icon,
     GavelIcon,
+    GaugeIcon,
     HelpCircleIcon,
     ListIcon,
     MegaphoneIcon,
@@ -221,6 +222,8 @@ function MainNavAdministratorSubItemIcon({ href }: { href: string }) {
             return <TrophyIcon aria-hidden />
         case '/administrator/jutgeai':
             return <BotIcon aria-hidden />
+        case '/administrator/profiler':
+            return <GaugeIcon aria-hidden />
         case GITHUB_REPO_URL:
             return <GithubIcon className="size-4 shrink-0" />
         default:
