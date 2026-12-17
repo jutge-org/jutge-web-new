@@ -17,7 +17,7 @@ import jutge from '@/lib/jutge'
 import { dashboardSummary, type DashboardSummary } from '@/lib/statistics/data'
 import { buildHeatmapWeekGrid } from '@/lib/statistics/heatmap'
 import type { SubmissionRow } from '@/lib/submissions'
-import { dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
+import { dashboardCardTitleIconClass, dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
 import { cn } from '@/lib/utils'
 import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
@@ -84,7 +84,13 @@ export function HomeActivityStats() {
             >
                 <CardHeader>
                     <CardTitle className="gap-2 text-base font-semibold">
-                        <CalendarIcon className="size-4 shrink-0 text-yellow-600 dark:text-yellow-400" aria-hidden />
+                        <CalendarIcon
+                            className={cn(
+                                'size-4 shrink-0',
+                                dashboardCardTitleIconClass('text-yellow-600 dark:text-yellow-400', cardAccentsEnabled),
+                            )}
+                            aria-hidden
+                        />
                         Submission calendar
                     </CardTitle>
                 </CardHeader>
@@ -139,7 +145,13 @@ function SummaryMetricsCard({
                     className="group flex min-h-11 items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                     <CardTitle className="gap-2 text-base font-semibold">
-                        <ActivityIcon className="size-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden />
+                        <ActivityIcon
+                            className={cn(
+                                'size-4 shrink-0',
+                                dashboardCardTitleIconClass('text-sky-600 dark:text-sky-400', cardAccentsEnabled),
+                            )}
+                            aria-hidden
+                        />
                         Activity
                     </CardTitle>
                     <ArrowRightIcon

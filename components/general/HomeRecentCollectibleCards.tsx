@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { fetchTradingCards, type TradingCardRow } from '@/lib/data/tradingCards'
 import jutge from '@/lib/jutge'
 import { tradingCardDisplayName } from '@/lib/tradingCards'
-import { dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
+import { dashboardCardTitleIconClass, dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
 import { cn } from '@/lib/utils'
 import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
@@ -56,7 +56,13 @@ export function HomeRecentCollectibleCards() {
                         className="group flex min-h-11 items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     >
                         <CardTitle className="gap-2 text-base font-semibold">
-                            <LayersIcon className="size-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden />
+                            <LayersIcon
+                                className={cn(
+                                    'size-4 shrink-0',
+                                    dashboardCardTitleIconClass('text-rose-600 dark:text-rose-400', cardAccentsEnabled),
+                                )}
+                                aria-hidden
+                            />
                             Latest collected cards
                         </CardTitle>
                         <ArrowRightIcon

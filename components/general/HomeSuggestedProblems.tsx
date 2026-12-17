@@ -91,7 +91,8 @@ export function HomeSuggestedProblems() {
             // It seems usefull but takes place and changes the layout
             // subtitle={pool ? `from ${pool.sourceLabel}` : undefined}
             accentClassName="border-t-emerald-500"
-            icon={<SparklesIcon className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />}
+            Icon={SparklesIcon}
+            iconColorClassName="text-emerald-600 dark:text-emerald-400"
             action={
                 <div className="flex shrink-0 items-center gap-0.5">
                     {mode === 'random' ? (

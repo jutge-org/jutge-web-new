@@ -91,7 +91,8 @@ export function HomeRecentSubmissions() {
             size={cardSize}
             href="/submissions"
             accentClassName="border-t-blue-500"
-            icon={<SendIcon className="size-4 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden />}
+            Icon={SendIcon}
+            iconColorClassName="text-blue-600 dark:text-blue-400"
         >
             {rows === null ? (
                 <HomeWidgetLoading label="Loading recent submissions" />

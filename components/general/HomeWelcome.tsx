@@ -21,7 +21,8 @@ export function HomeWelcome() {
         <HomeWidgetCard
             title="Welcome!"
             accentClassName="border-t-sky-500"
-            icon={<HandIcon className="size-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden />}
+            Icon={HandIcon}
+            iconColorClassName="text-sky-600 dark:text-sky-400"
             action={
                 <TooltipProvider>
                     <Tooltip>

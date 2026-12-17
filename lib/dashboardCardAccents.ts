@@ -27,6 +27,11 @@ export function dashboardCardShellBorderClass(accentClassName: string, accentsEn
     return accentsEnabled ? `border-t-2 ${accentClassName}` : ''
 }
 
+/** Title-row icon color; matches card top accents when enabled, otherwise muted. */
+export function dashboardCardTitleIconClass(colorClassName: string, accentsEnabled: boolean): string {
+    return accentsEnabled ? colorClassName : 'text-muted-foreground'
+}
+
 /** Base chrome for home dashboard widgets that use shadcn `Card` (drops the default card ring). */
 export const DASHBOARD_HOME_WIDGET_SHELL_CLASS = 'border border-border bg-card shadow-sm ring-0'
 

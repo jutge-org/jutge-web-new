@@ -7,7 +7,7 @@ import HistogramDayWidget from '@/components/administrator/dashboard/HistogramDa
 import HistogramHourWidget from '@/components/administrator/dashboard/HistogramHourWidget'
 import ZombiesWidget from '@/components/administrator/dashboard/ZombiesWidget'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
+import { dashboardCardTitleIconClass, dashboardHomeWidgetShellClass } from '@/lib/dashboardCardAccents'
 import { cn } from '@/lib/utils'
 import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
@@ -23,7 +23,13 @@ export function HomeAdmin() {
                     className="group flex min-h-11 items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                     <h2 className="flex min-w-0 items-center gap-2 font-heading text-base font-semibold leading-snug text-foreground">
-                        <CrownIcon className="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+                        <CrownIcon
+                            className={cn(
+                                'size-4 shrink-0',
+                                dashboardCardTitleIconClass('text-amber-600 dark:text-amber-400', cardAccentsEnabled),
+                            )}
+                            aria-hidden
+                        />
                         <span className="truncate">Admin</span>
                     </h2>
                     <ArrowRightIcon

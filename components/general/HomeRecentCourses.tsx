@@ -36,7 +36,8 @@ export function HomeRecentCourses() {
             size={cardSize}
             href="/courses"
             accentClassName="border-t-amber-500"
-            icon={<BookOpenIcon className="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />}
+            Icon={BookOpenIcon}
+            iconColorClassName="text-amber-600 dark:text-amber-400"
         >
             {recents.courses.length === 0 ? (
                 <HomeWidgetMessage>No recent courses.</HomeWidgetMessage>

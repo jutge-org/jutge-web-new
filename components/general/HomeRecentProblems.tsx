@@ -37,7 +37,8 @@ export function HomeRecentProblems() {
             size={cardSize}
             href="/problems"
             accentClassName="border-t-violet-500"
-            icon={<FileCodeIcon className="size-4 shrink-0 text-violet-600 dark:text-violet-400" aria-hidden />}
+            Icon={FileCodeIcon}
+            iconColorClassName="text-violet-600 dark:text-violet-400"
         >
             {recents.problems.length === 0 ? (
                 <HomeWidgetMessage>No recent problems.</HomeWidgetMessage>

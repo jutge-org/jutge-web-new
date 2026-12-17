@@ -1,12 +1,12 @@
 'use client'
 
-import { ArrowRightIcon } from 'lucide-react'
+import { ArrowRightIcon, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { Spinner } from '@/components/ui/spinner'
 import type { DashboardCardSize } from '@/lib/dashboardModules'
-import { dashboardCardShellBorderClass } from '@/lib/dashboardCardAccents'
+import { dashboardCardShellBorderClass, dashboardCardTitleIconClass } from '@/lib/dashboardCardAccents'
 import { cn } from '@/lib/utils'
 import { useDashboardCardAccentsEnabled } from '@/store/openWebSettings'
 
@@ -22,7 +22,8 @@ type HomeWidgetCardProps = {
     subtitle?: string
     /** Body height: small (default) or large (double the small height). */
     size?: DashboardCardSize
-    icon: ReactNode
+    Icon: LucideIcon
+    iconColorClassName: string
     /** Top border accent, e.g. 'border-t-blue-500'. */
     accentClassName: string
     /** When given, the whole header is a link to this route. */
@@ -36,7 +37,8 @@ export function HomeWidgetCard({
     title,
     subtitle,
     size = 'small',
-    icon,
+    Icon,
+    iconColorClassName,
     accentClassName,
     href,
     action,
@@ -48,7 +50,13 @@ export function HomeWidgetCard({
         <>
             <div className="min-w-0 flex-1">
                 <h2 className="flex min-h-7 min-w-0 items-center gap-2 font-heading text-base font-semibold leading-snug text-foreground">
-                    {icon}
+                    <Icon
+                        className={cn(
+                            'size-4 shrink-0',
+                            dashboardCardTitleIconClass(iconColorClassName, cardAccentsEnabled),
+                        )}
+                        aria-hidden
+                    />
                     <span className="truncate">{title}</span>
                 </h2>
                 {subtitle ? (
