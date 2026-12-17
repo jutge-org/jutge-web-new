@@ -1,3 +1,5 @@
+import { problemSupportsSolutionsAndTestcases } from '@/lib/problems'
+
 export type InstructorSubNavItem = {
     key: string
     label: string
@@ -37,16 +39,32 @@ export const instructorExamSubNav = (exam_nm: string): InstructorSubNavItem[] =>
     ]
 }
 
-export const instructorProblemSubNav = (problem_nm: string): InstructorSubNavItem[] => {
+export const instructorProblemSubNav = (
+    problem_nm: string,
+    driverId?: string | null,
+): InstructorSubNavItem[] => {
     void problem_nm
-    return [
+    const items: InstructorSubNavItem[] = [
         { key: 'properties', label: 'Properties', segment: 'properties' },
+    ]
+
+    if (
+        driverId !== undefined &&
+        driverId !== null &&
+        problemSupportsSolutionsAndTestcases(driverId)
+    ) {
+        items.push({ key: 'analyze', label: 'Analyze', segment: 'analyze' })
+    }
+
+    items.push(
         { key: 'health', label: 'Health', segment: 'health' },
         { key: 'sharing', label: 'Sharing', segment: 'sharing' },
         { key: 'statistics', label: 'Statistics', segment: 'statistics' },
         { key: 'update', label: 'Update', segment: 'update' },
         { key: 'dangerzone', label: 'Danger Zone', segment: 'dangerzone' },
-    ]
+    )
+
+    return items
 }
 
 export const instructorJutgeaiSubNav: InstructorSubNavItem[] = [

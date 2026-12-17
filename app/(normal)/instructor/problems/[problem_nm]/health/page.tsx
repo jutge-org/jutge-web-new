@@ -3,8 +3,7 @@
 import { useParams } from 'next/navigation'
 import { ProblemCheckingView } from '@/components/instructor/problems/ProblemCheckingView'
 import { InstructorPageShell } from '@/components/instructor/InstructorPageShell'
-import { InstructorSubNav } from '@/components/instructor/InstructorSubNav'
-import { instructorProblemSubNav } from '@/lib/instructor/menus'
+import { InstructorProblemSubNav } from '@/components/instructor/problems/InstructorProblemSubNav'
 
 export default function InstructorProblemHealthPage() {
     const { problem_nm } = useParams<{ problem_nm: string }>()
@@ -18,7 +17,7 @@ export default function InstructorProblemHealthPage() {
                 { title: problem_nm, url: `${baseHref}/properties` },
             ]}
         >
-            <InstructorSubNav items={instructorProblemSubNav(problem_nm)} baseHref={baseHref} activeSegment="health" />
+            <InstructorProblemSubNav problem_nm={problem_nm} baseHref={baseHref} activeSegment="health" />
             <ProblemCheckingView />
         </InstructorPageShell>
     )

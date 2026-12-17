@@ -3,8 +3,7 @@
 import { useParams } from 'next/navigation'
 import { ProblemDangerZoneView } from '@/components/instructor/problems/ProblemDangerZoneView'
 import { InstructorPageShell } from '@/components/instructor/InstructorPageShell'
-import { InstructorSubNav } from '@/components/instructor/InstructorSubNav'
-import { instructorProblemSubNav } from '@/lib/instructor/menus'
+import { InstructorProblemSubNav } from '@/components/instructor/problems/InstructorProblemSubNav'
 
 export default function InstructorProblemDangerZonePage() {
     const { problem_nm } = useParams<{ problem_nm: string }>()
@@ -18,11 +17,7 @@ export default function InstructorProblemDangerZonePage() {
                 { title: problem_nm, url: `${baseHref}/properties` },
             ]}
         >
-            <InstructorSubNav
-                items={instructorProblemSubNav(problem_nm)}
-                baseHref={baseHref}
-                activeSegment="dangerzone"
-            />
+            <InstructorProblemSubNav problem_nm={problem_nm} baseHref={baseHref} activeSegment="dangerzone" />
             <ProblemDangerZoneView />
         </InstructorPageShell>
     )
