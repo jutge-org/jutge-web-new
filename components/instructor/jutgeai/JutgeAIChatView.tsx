@@ -10,10 +10,23 @@ import AISuggestions from '@/components/smoothui/ai-suggestions'
 import SiriOrb from '@/components/smoothui/siri-orb'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { JutgeAiProblemAttachDialog } from '@/components/instructor/jutgeai/JutgeAiProblemAttachDialog'
+import { fetchLanguages } from '@/lib/data/problems'
 import { fetchInstructorApiUrl, fetchJutgeaiSupportedModels, jutgeaiChatMessages } from '@/lib/instructor/client'
+import {
+    buildJutgeAiResponseLanguagePrompt,
+    humanLanguageMenuLabel,
+    jutgeAiResponseLanguageDisplayLabel,
+} from '@/lib/jutgeAi/jutgeAiResponseLanguage'
+import type { Language } from '@/lib/jutge_api_client'
 import {
     buildJutgeAiProblemAttachmentsPrompt,
     jutgeAiProblemAttachChipName,
@@ -23,13 +36,15 @@ import type { ChatMessage } from '@/lib/jutge_api_client'
 import {
     ChevronDownIcon,
     ChevronUpIcon,
+    LanguagesIcon,
     PaperclipIcon,
     ReceiptIcon,
+    SparklesIcon,
     TriangleAlertIcon,
     UserIcon,
 } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 const USAGE_JSON_START = '---USAGE_JSON_START---'
 const USAGE_JSON_END = '---USAGE_JSON_END---'
@@ -95,6 +110,7 @@ export function JutgeAIChatView({
     const [problemAttachDialogOpen, setProblemAttachDialogOpen] = useState(false)
     const [problemAttachments, setProblemAttachments] = useState<JutgeAiProblemAttachSelection[]>([])
     const [loadingProblemAttachments, setLoadingProblemAttachments] = useState(false)
+    const [languagesById, setLanguagesById] = useState<Record<string, Language>>({})
     const idRef = useRef(0)
     const requestRef = useRef(0)
     const abortRef = useRef<AbortController | null>(null)
@@ -121,6 +137,10 @@ export function JutgeAIChatView({
     }, [lockModel, preferredModel, resolvedPreferred])
 
     useEffect(() => {
+        void fetchLanguages().then(setLanguagesById)
+    }, [])
+
+    useEffect(() => {
         if (phase !== 'done') return
         const timeout = setTimeout(() => setPhase('idle'), 900)
         return () => clearTimeout(timeout)
@@ -128,7 +148,8 @@ export function JutgeAIChatView({
 
     const busy = phase === 'thinking' || phase === 'streaming' || loadingProblemAttachments
     const orbState: AIState = phase === 'thinking' ? 'thinking' : phase
-    const promptState: AIState = phase === 'thinking' ? 'streaming' : phase
+    const promptState: AIState =
+        phase === 'thinking' ? 'streaming' : phase === 'done' ? 'idle' : phase
 
     function nextId() {
         idRef.current += 1
@@ -342,10 +363,39 @@ export function JutgeAIChatView({
         return <p className="text-sm font-medium leading-snug text-foreground">{text}</p>
     }
 
+    const availableFollowUpSuggestions = useMemo(() => {
+        if (!followUpSuggestions || followUpSuggestions.length === 0) return []
+        const usedIds = new Set<string>()
+        for (const message of messages) {
+            if (message.role !== 'user') continue
+            for (const suggestion of followUpSuggestions) {
+                if (message.content === suggestion.message) {
+                    usedIds.add(suggestion.id)
+                }
+            }
+        }
+        return followUpSuggestions.filter((suggestion) => !usedIds.has(suggestion.id))
+    }, [followUpSuggestions, messages])
+
     function handleFollowUpSuggestion(id: string) {
-        const suggestion = followUpSuggestions?.find((entry) => entry.id === id)
+        const suggestion = availableFollowUpSuggestions.find((entry) => entry.id === id)
         if (!suggestion || busy || !selectedModel) return
         submitUserTurn(suggestion.message, followUpSuggestionDisplay(suggestion))
+    }
+
+    const humanLanguages = useMemo(
+        () => Object.values(languagesById).sort((a, b) => a.eng_name.localeCompare(b.eng_name)),
+        [languagesById],
+    )
+
+    function handleResponseLanguage(languageId: string) {
+        const language = languagesById[languageId]
+        if (!language || busy || !selectedModel) return
+        const displayLabel = jutgeAiResponseLanguageDisplayLabel(language)
+        submitUserTurn(
+            buildJutgeAiResponseLanguagePrompt(language),
+            <p className="text-sm font-medium leading-snug text-foreground">{displayLabel}</p>,
+        )
     }
 
     const lastMessage = messages.length > 0 ? messages[messages.length - 1] : null
@@ -353,13 +403,15 @@ export function JutgeAIChatView({
         (message) => message.role === 'assistant' && message.content.trim() !== '',
     ).length
     const showFollowUpSuggestions = Boolean(
-        followUpSuggestions &&
-        followUpSuggestions.length > 0 &&
+        availableFollowUpSuggestions.length > 0 &&
         !busy &&
         assistantReplyCount === 1 &&
         lastMessage?.role === 'assistant' &&
         lastMessage.content.trim() !== '' &&
         !lastMessage.failed,
+    )
+    const showFollowUpSuggestionsMenu = Boolean(
+        availableFollowUpSuggestions.length > 0 && !showFollowUpSuggestions && assistantReplyCount >= 1,
     )
 
     return (
@@ -425,7 +477,7 @@ export function JutgeAIChatView({
                         className="pl-9"
                         disabled={busy}
                         onSelect={handleFollowUpSuggestion}
-                        suggestions={followUpSuggestions!.map(({ id, label }) => ({ id, label }))}
+                        suggestions={availableFollowUpSuggestions.map(({ id, label }) => ({ id, label }))}
                     />
                 ) : null}
             </div>
@@ -450,22 +502,91 @@ export function JutgeAIChatView({
                         disabled={!selectedModel || loadingProblemAttachments}
                         headerEnd={
                             <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon-sm"
-                                            className="size-8 text-muted-foreground"
-                                            disabled={!selectedModel || busy}
-                                            aria-label="Attach problem data"
-                                            onClick={() => setProblemAttachDialogOpen(true)}
-                                        >
-                                            <PaperclipIcon className="size-4" aria-hidden />
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent side="bottom">Attach problem statements or solutions</TooltipContent>
-                                </Tooltip>
+                                <div className="flex items-center gap-1">
+                                    {showFollowUpSuggestionsMenu ? (
+                                        <DropdownMenu>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon-sm"
+                                                            className="size-8 text-muted-foreground"
+                                                            disabled={!selectedModel || busy}
+                                                            aria-label="Suggested follow ups"
+                                                        >
+                                                            <SparklesIcon className="size-4" aria-hidden />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                </TooltipTrigger>
+                                                <TooltipContent side="top">Suggested follow ups</TooltipContent>
+                                            </Tooltip>
+                                            <DropdownMenuContent align="end" className="w-96 max-w-[calc(100vw-2rem)]">
+                                                {availableFollowUpSuggestions.map((suggestion) => (
+                                                    <DropdownMenuItem
+                                                        key={suggestion.id}
+                                                        className="cursor-pointer justify-end whitespace-normal text-right"
+                                                        onSelect={() => handleFollowUpSuggestion(suggestion.id)}
+                                                    >
+                                                        {suggestion.label}
+                                                    </DropdownMenuItem>
+                                                ))}
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    ) : null}
+                                    {humanLanguages.length > 0 ? (
+                                        <DropdownMenu>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon-sm"
+                                                            className="size-8 text-muted-foreground"
+                                                            disabled={!selectedModel || busy}
+                                                            aria-label="Change response language"
+                                                        >
+                                                            <LanguagesIcon className="size-4" aria-hidden />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                </TooltipTrigger>
+                                                <TooltipContent side="top">Change response language</TooltipContent>
+                                            </Tooltip>
+                                            <DropdownMenuContent
+                                                align="end"
+                                                className="max-h-80 w-96 max-w-[calc(100vw-2rem)] overflow-y-auto"
+                                            >
+                                                {humanLanguages.map((language) => (
+                                                    <DropdownMenuItem
+                                                        key={language.language_id}
+                                                        className="cursor-pointer justify-end whitespace-normal text-right"
+                                                        onSelect={() => handleResponseLanguage(language.language_id)}
+                                                    >
+                                                        {humanLanguageMenuLabel(language)}
+                                                    </DropdownMenuItem>
+                                                ))}
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    ) : null}
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                className="size-8 text-muted-foreground"
+                                                disabled={!selectedModel || busy}
+                                                aria-label="Attach problem data"
+                                                onClick={() => setProblemAttachDialogOpen(true)}
+                                            >
+                                                <PaperclipIcon className="size-4" aria-hidden />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent side="top">Attach problem statements or solutions</TooltipContent>
+                                    </Tooltip>
+                                </div>
                             </TooltipProvider>
                         }
                         onRemoveAttachment={removeProblemAttachment}
