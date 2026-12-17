@@ -19,7 +19,15 @@ import { fetchAdminProfilerEndpoints } from '@/lib/administrator/client'
 import type { EndpointProfilerRow } from '@/lib/jutge_api_client'
 import { cn } from '@/lib/utils'
 import type { ColDef, GridApi, GridReadyEvent, ValueFormatterParams } from 'ag-grid-community'
-import { CheckIcon, EraserIcon, FunnelIcon, HashIcon, PercentIcon, RotateCwIcon } from 'lucide-react'
+import {
+    CheckIcon,
+    DownloadIcon,
+    EraserIcon,
+    FunnelIcon,
+    HashIcon,
+    PercentIcon,
+    RotateCwIcon,
+} from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -190,54 +198,64 @@ export default function ProfilerView() {
         setExcludeFilterDialogOpen(false)
     }, [draftExcludePatternsText])
 
+    const exportCsv = useCallback(() => {
+        const api = gridApiRef.current
+        if (!api) {
+            toast.error('Table is not ready yet.')
+            return
+        }
+        const monthPart = String(month).padStart(2, '0')
+        api.exportDataAsCsv({ fileName: `profiler-${year}-${monthPart}.csv` })
+    }, [month, year])
+
     const colDefs = useMemo((): ColDef<EndpointProfilerRow>[] => {
         const queriesColumn: ColDef<EndpointProfilerRow> = showPercentages
             ? {
-                  field: 'queries',
-                  width: 184,
-                  type: 'rightAligned',
-                  filter: false,
-                  sort: 'desc',
-                  headerName: 'Queries (%)',
-                  valueGetter: (p) => {
-                      const value = p.data?.queries ?? 0
-                      return queryTotal > 0 ? (value / queryTotal) * 100 : 0
-                  },
-                  valueFormatter: (p: ValueFormatterParams<EndpointProfilerRow, number>) =>
-                      formatNumber(p.value ?? 0),
-              }
+                field: 'queries',
+                width: 184,
+                type: 'rightAligned',
+                filter: false,
+                sort: 'desc',
+                headerName: 'Queries (%)',
+                valueGetter: (p) => {
+                    const value = p.data?.queries ?? 0
+                    return queryTotal > 0 ? (value / queryTotal) * 100 : 0
+                },
+                valueFormatter: (p: ValueFormatterParams<EndpointProfilerRow, number>) =>
+                    formatNumber(p.value ?? 0),
+            }
             : {
-                  field: 'queries',
-                  headerName: 'Queries',
-                  width: 148,
-                  type: 'rightAligned',
-                  filter: false,
-                  sort: 'desc',
-                  valueFormatter: (p) => formatNumber(p.value ?? 0),
-              }
+                field: 'queries',
+                headerName: 'Queries',
+                width: 148,
+                type: 'rightAligned',
+                filter: false,
+                sort: 'desc',
+                valueFormatter: (p) => formatNumber(p.value ?? 0),
+            }
 
         const totColumn: ColDef<EndpointProfilerRow> = showPercentages
             ? {
-                  field: 'tot',
-                  headerName: 'Tot (%)',
-                  width: 128,
-                  type: 'rightAligned',
-                  filter: false,
-                  valueGetter: (p) => {
-                      const value = p.data?.tot ?? 0
-                      return durationTotal > 0 ? (value / durationTotal) * 100 : 0
-                  },
-                  valueFormatter: (p: ValueFormatterParams<EndpointProfilerRow, number>) =>
-                      formatNumber(p.value ?? 0),
-              }
+                field: 'tot',
+                headerName: 'Tot (%)',
+                width: 128,
+                type: 'rightAligned',
+                filter: false,
+                valueGetter: (p) => {
+                    const value = p.data?.tot ?? 0
+                    return durationTotal > 0 ? (value / durationTotal) * 100 : 0
+                },
+                valueFormatter: (p: ValueFormatterParams<EndpointProfilerRow, number>) =>
+                    formatNumber(p.value ?? 0),
+            }
             : {
-                  field: 'tot',
-                  headerName: 'Tot (ms)',
-                  width: 132,
-                  type: 'rightAligned',
-                  filter: false,
-                  valueFormatter: (p) => formatNumber(typeof p.value === 'number' ? p.value : 0),
-              }
+                field: 'tot',
+                headerName: 'Tot (ms)',
+                width: 132,
+                type: 'rightAligned',
+                filter: false,
+                valueFormatter: (p) => formatNumber(typeof p.value === 'number' ? p.value : 0),
+            }
 
         return [
             { field: 'endpoint', flex: 2, filter: true, type: 'rightAligned' },
@@ -277,7 +295,25 @@ export default function ProfilerView() {
     return (
         <>
             <TooltipProvider>
-                <div className="mb-3 flex flex-row flex-wrap items-center justify-end gap-2">
+                <div className="mb-3 flex flex-row flex-wrap items-center justify-between gap-2">
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="justify-center gap-2 w-36"
+                                disabled={loading || rows === null}
+                                onClick={exportCsv}
+                            >
+                                <DownloadIcon className="size-4" aria-hidden />
+                                Download
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">
+                            Download the current table view as CSV (filters, sort, and display mode)
+                        </TooltipContent>
+                    </Tooltip>
+                    <div className="flex flex-row flex-wrap items-center justify-end gap-2">
                         <ButtonGroup>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -375,6 +411,7 @@ export default function ProfilerView() {
                             <RotateCwIcon className={cn('size-4', loading && 'animate-spin')} aria-hidden />
                             Refresh
                         </SmoothButton>
+                    </div>
                 </div>
             </TooltipProvider>
             <Dialog open={excludeFilterDialogOpen} onOpenChange={setExcludeFilterDialogOpen}>
