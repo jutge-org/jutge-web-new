@@ -54,6 +54,8 @@ export type AIPromptInputProps = {
     children?: ReactNode
     /** Extra controls on the right of the toolbar, before the counter and submit. */
     toolbarEnd?: ReactNode
+    /** Controls in the top-right corner of the composer (above the draft). */
+    headerEnd?: ReactNode
     className?: string
     disabled?: boolean
     /** Shows a counter once the draft passes 80% of the limit. */
@@ -106,6 +108,7 @@ const AIPromptInput = ({
     placeholder = 'Ask anything…',
     state = 'idle',
     toolbarEnd,
+    headerEnd,
     value,
 }: AIPromptInputProps) => {
     const shouldReduceMotion = useReducedMotion()
@@ -190,6 +193,7 @@ const AIPromptInput = ({
             }
             transition={shouldReduceMotion ? { duration: 0 } : SPRING_DEFAULT}
         >
+            {headerEnd ? <div className="absolute top-2 right-2 z-10 flex items-center gap-1">{headerEnd}</div> : null}
             <AnimatePresence initial={false}>
                 {attachments.length > 0 && (
                     <motion.ul
@@ -248,7 +252,10 @@ const AIPromptInput = ({
 
             <textarea
                 aria-label={ariaLabel}
-                className="max-h-64 w-full resize-none bg-transparent px-4 pt-3 pb-2 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+                className={cn(
+                    'max-h-64 w-full resize-none bg-transparent px-4 pt-3 pb-2 text-base outline-none placeholder:text-muted-foreground md:text-sm',
+                    headerEnd && 'pt-9 pr-12',
+                )}
                 disabled={disabled}
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}

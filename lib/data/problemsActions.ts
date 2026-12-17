@@ -47,6 +47,10 @@ export async function fetchProblemSearchMarkdownStatement(problem_id: string) {
     return withAuthenticatedClient((c) => c.problems.getMarkdownStatement(problem_id))
 }
 
+export async function fetchProblemSearchShortMarkdownStatement(problem_id: string) {
+    return withAuthenticatedClient((c) => c.problems.getShortMarkdownStatement(problem_id))
+}
+
 export async function fetchProblemSearchTextStatement(problem_id: string) {
     return withAuthenticatedClient((c) => c.problems.getTextStatement(problem_id))
 }

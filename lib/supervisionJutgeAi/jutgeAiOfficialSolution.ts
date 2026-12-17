@@ -66,3 +66,13 @@ export function pickOfficialSolutionProglang(
 
     return null
 }
+
+/** Prefer Python, then C++, then any other official solution language. */
+export function pickPreferredProblemSolutionProglang(available: readonly string[]): string | null {
+    const preferred = pickOfficialSolutionProglang(available, null)
+    if (preferred) {
+        return preferred
+    }
+    const proglangs = available.filter((entry) => !isMakeSolutionProglang(entry))
+    return proglangs[0] ?? null
+}

@@ -4,7 +4,7 @@ import { MarkdownText } from '@/components/general/MarkdownText'
 import type { AIState } from '@/components/smoothui/ai-core'
 import AILoader from '@/components/smoothui/ai-loader'
 import AIMessage from '@/components/smoothui/ai-message'
-import AIPromptInput from '@/components/smoothui/ai-prompt-input'
+import AIPromptInput, { type AIPromptAttachment } from '@/components/smoothui/ai-prompt-input'
 import AIResponse from '@/components/smoothui/ai-response'
 import AISuggestions from '@/components/smoothui/ai-suggestions'
 import SiriOrb from '@/components/smoothui/siri-orb'
@@ -12,9 +12,22 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { JutgeAiProblemAttachDialog } from '@/components/instructor/jutgeai/JutgeAiProblemAttachDialog'
 import { fetchInstructorApiUrl, fetchJutgeaiSupportedModels, jutgeaiChatMessages } from '@/lib/instructor/client'
+import {
+    buildJutgeAiProblemAttachmentsPrompt,
+    jutgeAiProblemAttachChipName,
+    type JutgeAiProblemAttachSelection,
+} from '@/lib/jutgeAi/jutgeAiProblemAttachments'
 import type { ChatMessage } from '@/lib/jutge_api_client'
-import { ChevronDownIcon, ChevronUpIcon, ReceiptIcon, TriangleAlertIcon, UserIcon } from 'lucide-react'
+import {
+    ChevronDownIcon,
+    ChevronUpIcon,
+    PaperclipIcon,
+    ReceiptIcon,
+    TriangleAlertIcon,
+    UserIcon,
+} from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
@@ -22,7 +35,7 @@ const USAGE_JSON_START = '---USAGE_JSON_START---'
 const USAGE_JSON_END = '---USAGE_JSON_END---'
 /** ASCII RS; server sends this on idle webstreams to keep the connection alive. */
 const WEBSTREAM_KEEPALIVE = '\x1E'
-const DEFAULT_PREFERRED_MODEL = 'openai/gpt-4.1-mini'
+const DEFAULT_PREFERRED_MODEL = 'openai/gpt-6-luna'
 
 export type JutgeAIChatViewProps = {
     /** Default / locked model id (e.g. supervision flow). */
@@ -79,6 +92,9 @@ export function JutgeAIChatView({
     const [messages, setMessages] = useState<UiMessage[]>([])
     const [input, setInput] = useState('')
     const [phase, setPhase] = useState<Phase>('idle')
+    const [problemAttachDialogOpen, setProblemAttachDialogOpen] = useState(false)
+    const [problemAttachments, setProblemAttachments] = useState<JutgeAiProblemAttachSelection[]>([])
+    const [loadingProblemAttachments, setLoadingProblemAttachments] = useState(false)
     const idRef = useRef(0)
     const requestRef = useRef(0)
     const abortRef = useRef<AbortController | null>(null)
@@ -110,7 +126,7 @@ export function JutgeAIChatView({
         return () => clearTimeout(timeout)
     }, [phase])
 
-    const busy = phase === 'thinking' || phase === 'streaming'
+    const busy = phase === 'thinking' || phase === 'streaming' || loadingProblemAttachments
     const orbState: AIState = phase === 'thinking' ? 'thinking' : phase
     const promptState: AIState = phase === 'thinking' ? 'streaming' : phase
 
@@ -227,11 +243,68 @@ export function JutgeAIChatView({
         void streamReply(history)
     }
 
-    function handleSubmit(value: string) {
+    function mergeProblemAttachments(selections: JutgeAiProblemAttachSelection[]) {
+        setProblemAttachments((prev) => {
+            const byProblem = new Map(prev.map((entry) => [entry.problem_nm, entry]))
+            for (const entry of selections) {
+                byProblem.set(entry.problem_nm, entry)
+            }
+            return [...byProblem.values()]
+        })
+    }
+
+    function removeProblemAttachment(id: string) {
+        setProblemAttachments((prev) => prev.filter((entry) => entry.id !== id))
+    }
+
+    function problemAttachmentChips(): AIPromptAttachment[] {
+        return problemAttachments.map((entry) => ({
+            id: entry.id,
+            name: jutgeAiProblemAttachChipName(entry),
+        }))
+    }
+
+    function problemAttachmentDisplay(userText: string, attachments: JutgeAiProblemAttachSelection[]): ReactNode {
+        const labels = attachments.map((entry) => jutgeAiProblemAttachChipName(entry)).join(', ')
+        return (
+            <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                    Attached problem data: {labels}. Expand to view the full message including statements and solutions.
+                </p>
+                <MarkdownText className={USER_MARKDOWN_CLASS}>{userText}</MarkdownText>
+            </div>
+        )
+    }
+
+    async function handleSubmit(value: string) {
         const text = value.trim()
         if (!text || !selectedModel || busy) return
+
+        const attachments = [...problemAttachments]
         setInput('')
-        submitUserTurn(text)
+        setProblemAttachments([])
+
+        let content = text
+        let display: ReactNode | undefined
+
+        if (attachments.length > 0) {
+            setLoadingProblemAttachments(true)
+            try {
+                const prefix = await buildJutgeAiProblemAttachmentsPrompt(attachments)
+                if (prefix.trim()) {
+                    content = `${prefix}\n\n---\n\n${text}`
+                    display = problemAttachmentDisplay(text, attachments)
+                }
+            } catch {
+                setInput(text)
+                setProblemAttachments(attachments)
+                setLoadingProblemAttachments(false)
+                return
+            }
+            setLoadingProblemAttachments(false)
+        }
+
+        submitUserTurn(content, display)
     }
 
     function handleStop() {
@@ -365,15 +438,42 @@ export function JutgeAIChatView({
                             'linear-gradient(to bottom, color-mix(in oklab, white 24%, var(--blue)), var(--blue-hover))',
                     }}
                 >
+                    <JutgeAiProblemAttachDialog
+                        open={problemAttachDialogOpen}
+                        onConfirm={mergeProblemAttachments}
+                        onOpenChange={setProblemAttachDialogOpen}
+                    />
                     <AIPromptInput
                         aria-label="Message JutgeAI"
+                        attachments={problemAttachmentChips()}
                         className="rounded-[calc(var(--radius-2xl)-1px)]"
-                        disabled={!selectedModel}
+                        disabled={!selectedModel || loadingProblemAttachments}
+                        headerEnd={
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            className="size-8 text-muted-foreground"
+                                            disabled={!selectedModel || busy}
+                                            aria-label="Attach problem data"
+                                            onClick={() => setProblemAttachDialogOpen(true)}
+                                        >
+                                            <PaperclipIcon className="size-4" aria-hidden />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="bottom">Attach problem statements or solutions</TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        }
+                        onRemoveAttachment={removeProblemAttachment}
                         onStop={handleStop}
-                        onSubmit={handleSubmit}
+                        onSubmit={(value) => void handleSubmit(value)}
                         onValueChange={setInput}
-                        placeholder="Ask JutgeAI…"
-                        state={promptState}
+                        placeholder={loadingProblemAttachments ? 'Loading attachments…' : 'Ask JutgeAI…'}
+                        state={loadingProblemAttachments ? 'streaming' : promptState}
                         toolbarEnd={
                             <div className="flex items-center gap-1">
                                 <Badge variant="secondary" className="h-auto font-normal">
