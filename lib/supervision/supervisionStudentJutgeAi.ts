@@ -152,10 +152,11 @@ export function buildSupervisionStudentJutgeAiSnapshot(
         rows: list.items.map((item) => mapListItemToSnapshotRow(item, data.statuses, data.lastSubmissions)),
     }))
 
-    if (lists.length === 0 && (data.statusProblemItems?.length ?? 0) > 0) {
+    const statusProblemItems = data.statusProblemItems
+    if (lists.length === 0 && statusProblemItems && statusProblemItems.length > 0) {
         lists.push({
             title: 'Problems',
-            rows: data.statusProblemItems.map((item) =>
+            rows: statusProblemItems.map((item) =>
                 mapListItemToSnapshotRow(item, data.statuses, data.lastSubmissions),
             ),
         })
