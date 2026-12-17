@@ -20,6 +20,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const USAGE_JSON_START = '---USAGE_JSON_START---'
 const USAGE_JSON_END = '---USAGE_JSON_END---'
+/** ASCII RS; server sends this on idle webstreams to keep the connection alive. */
+const WEBSTREAM_KEEPALIVE = '\x1E'
 const DEFAULT_PREFERRED_MODEL = 'openai/gpt-4.1-mini'
 
 export type JutgeAIChatViewProps = {
@@ -174,7 +176,7 @@ export function JutgeAIChatView({
             while (true) {
                 const { done, value } = await reader.read()
                 if (done || !stillCurrent()) break
-                fullText += decoder.decode(value, { stream: true })
+                fullText += decoder.decode(value, { stream: true }).replaceAll(WEBSTREAM_KEEPALIVE, '')
                 const visible = visibleReply(fullText, false)
                 if (!started && visible.trim()) {
                     started = true
