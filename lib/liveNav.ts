@@ -51,13 +51,17 @@ export function liveNavItems(
         return items
     }
     if (role === 'student') {
-        const items: LiveNavItem[] = [
-            { href: '/', label: 'Home' },
+        const items: LiveNavItem[] = [{ href: '/', label: 'Home' }]
+        if (!started) {
+            if (liveExamShowsDocuments(kind, exam)) items.push({ href: '/documents', label: 'Documents' })
+            return appendLiveMetaNav(items)
+        }
+        items.push(
             { href: '/problems', label: 'Problems' },
             { href: '/submissions', label: 'Submissions' },
-        ]
+        )
         if (liveExamShowsDocuments(kind, exam)) items.push({ href: '/documents', label: 'Documents' })
-        if (kind === 'contest' && started) items.push({ href: '/ranking', label: 'Rankings' })
+        if (kind === 'contest') items.push({ href: '/ranking', label: 'Rankings' })
         return appendLiveMetaNav(items)
     }
     const items: LiveNavItem[] = [{ href: '/', label: 'Home' }]
@@ -128,15 +132,16 @@ export function liveTutorHomeNavItems(kind: SiteKind, exam: RunningExam | null):
 
 /** Participant quick links in the sticky sub-nav (exam or contest; no meta sections). */
 export function liveStudentLiveNavItems(kind: SiteKind, exam: RunningExam | null): LiveNavItem[] {
-    const items: LiveNavItem[] = [
-        { href: '/', label: 'Home' },
-        { href: '/problems', label: 'Problems' },
-    ]
+    const started = examStatus(exam) !== 'waiting'
+    const items: LiveNavItem[] = [{ href: '/', label: 'Home' }]
+    if (!started) {
+        if (liveExamShowsDocuments(kind, exam)) items.push({ href: '/documents', label: 'Documents' })
+        return items
+    }
+    items.push({ href: '/problems', label: 'Problems' })
     if (liveExamShowsDocuments(kind, exam)) items.push({ href: '/documents', label: 'Documents' })
     items.push({ href: '/submissions', label: 'Submissions' })
-    if (kind === 'contest' && examStatus(exam) !== 'waiting') {
-        items.push({ href: '/ranking', label: 'Ranking' })
-    }
+    if (kind === 'contest') items.push({ href: '/ranking', label: 'Ranking' })
     return items
 }
 

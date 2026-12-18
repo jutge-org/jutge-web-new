@@ -203,7 +203,7 @@ function ExamFloatingWidgetSubmissions({
 
     if (submissions.length === 0) {
         return (
-            <div className="flex min-h-0 flex-1 items-center justify-center px-4 text-sm text-muted-foreground">
+            <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-4 text-sm text-muted-foreground">
                 No submissions
             </div>
         )
@@ -455,7 +455,7 @@ function ExamFloatingWidgetProblems({
 
     if (problems.length === 0) {
         return (
-            <div className="flex min-h-0 flex-1 items-center justify-center px-4 text-sm text-muted-foreground">
+            <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-4 text-sm text-muted-foreground">
                 No problems
             </div>
         )
@@ -531,6 +531,14 @@ function WidgetSpinner() {
     return (
         <div className="flex min-h-0 flex-1 items-center justify-center" role="status" aria-label="Loading">
             <div className="size-6 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
+        </div>
+    )
+}
+
+function WidgetNotStartedYet({ contest }: { contest: boolean }) {
+    return (
+        <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-4 text-center text-sm text-muted-foreground">
+            {contest ? 'Contest not started yet' : 'Exam not started yet'}
         </div>
     )
 }
@@ -634,13 +642,16 @@ export function ExamFloatingWidget({ className }: { className?: string }) {
     } else if (!session.exam) {
         panel = <WidgetSpinner />
     } else if (tab === 'ranking') {
-        panel = rankingAvailable ? (
-            <ExamFloatingWidgetRanking active={tab === 'ranking'} />
-        ) : (
-            <div className="flex min-h-0 flex-1 items-center justify-center px-4 text-center text-sm text-muted-foreground">
-                The ranking is not available yet.
-            </div>
-        )
+        panel =
+            liveStatus === 'waiting' ? (
+                <WidgetNotStartedYet contest={isContest} />
+            ) : rankingAvailable ? (
+                <ExamFloatingWidgetRanking active={tab === 'ranking'} />
+            ) : (
+                <div className="flex min-h-0 flex-1 items-center justify-center px-4 text-center text-sm text-muted-foreground">
+                    The ranking is not available yet.
+                </div>
+            )
     } else if (tab === 'info') {
         panel = (
             <ExamFloatingWidgetInfo
@@ -654,16 +665,29 @@ export function ExamFloatingWidget({ className }: { className?: string }) {
         )
     } else if (tab === 'clock') {
         panel = (
-            <div className="flex min-h-0 flex-1 items-center justify-center p-2">
+            <div className="flex min-h-0 flex-1 items-center justify-center px-2 pb-2 pt-4">
                 <CompactClock size={172} />
             </div>
         )
     } else if (tab === 'problems') {
-        panel = <ExamFloatingWidgetProblems problems={session.exam.problems} statuses={session.problemStatuses} />
+        panel =
+            liveStatus === 'waiting' ? (
+                <WidgetNotStartedYet contest={isContest} />
+            ) : (
+                <ExamFloatingWidgetProblems problems={session.exam.problems} statuses={session.problemStatuses} />
+            )
     } else if (tab === 'documents') {
         panel = <ExamFloatingWidgetDocuments documents={session.exam.documents} />
     } else if (tab === 'submissions') {
-        panel = <ExamFloatingWidgetSubmissions submissions={session.submissions} examProblems={session.exam.problems} />
+        panel =
+            liveStatus === 'waiting' ? (
+                <WidgetNotStartedYet contest={isContest} />
+            ) : (
+                <ExamFloatingWidgetSubmissions
+                    submissions={session.submissions}
+                    examProblems={session.exam.problems}
+                />
+            )
     } else {
         panel = (
             <ExamTimerCard
