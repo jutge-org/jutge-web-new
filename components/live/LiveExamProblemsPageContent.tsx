@@ -7,7 +7,7 @@ import { useLiveExamListLayout } from '@/hooks/useLiveExamListLayout'
 import type { RunningExam } from '@/lib/jutge_api_client'
 
 export function LiveExamProblemsPageContent({ exam }: { exam: RunningExam }) {
-    const { layout, toggleLayout } = useLiveExamListLayout('problems')
+    const { layout, toggleLayout } = useLiveExamListLayout('problems', { problemCount: exam.problems.length })
 
     return (
         <LivePage>

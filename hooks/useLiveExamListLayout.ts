@@ -8,6 +8,7 @@ import {
     LIVE_EXAM_LIST_LAYOUT_PARAM,
     type LiveExamListLayout,
     type LiveExamListLayoutScope,
+    defaultLiveExamProblemsLayout,
     getNextLiveExamListLayout,
     parseLiveExamListLayout,
     readLiveExamListLayout,
@@ -16,11 +17,21 @@ import {
     writeLiveExamListLayout,
 } from '@/lib/liveExamListLayout'
 
-export function useLiveExamListLayout(scope: LiveExamListLayoutScope) {
+type UseLiveExamListLayoutOptions = {
+    problemCount?: number
+}
+
+export function useLiveExamListLayout(scope: LiveExamListLayoutScope, options?: UseLiveExamListLayoutOptions) {
     const router = useRouter()
     const pathname = usePublicPathname()
     const searchParams = useSearchParams()
-    const [layout, setLayoutState] = useState<LiveExamListLayout>(() => readLiveExamListLayout(scope))
+    const fallbackLayout: LiveExamListLayout =
+        scope === 'problems' && options?.problemCount !== undefined
+            ? defaultLiveExamProblemsLayout(options.problemCount)
+            : 'cards'
+    const [layout, setLayoutState] = useState<LiveExamListLayout>(() =>
+        readLiveExamListLayout(scope, fallbackLayout),
+    )
 
     useEffect(() => {
         const fromUrl = parseLiveExamListLayout(searchParams.get(LIVE_EXAM_LIST_LAYOUT_PARAM))

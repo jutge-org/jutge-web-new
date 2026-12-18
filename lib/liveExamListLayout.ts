@@ -28,9 +28,19 @@ export function getNextLiveExamListLayout(
     return 'cards'
 }
 
-export function readLiveExamListLayout(scope: LiveExamListLayoutScope): LiveExamListLayout {
-    if (typeof window === 'undefined') return 'cards'
-    return parseLiveExamListLayout(localStorage.getItem(STORAGE_KEYS[scope])) ?? 'cards'
+/** Default problems list layout from exam size when the user has no saved preference. */
+export function defaultLiveExamProblemsLayout(problemCount: number): LiveExamListLayout {
+    if (problemCount <= 4) return 'rows'
+    if (problemCount <= 8) return 'cards'
+    return 'table'
+}
+
+export function readLiveExamListLayout(
+    scope: LiveExamListLayoutScope,
+    fallback: LiveExamListLayout = 'cards',
+): LiveExamListLayout {
+    if (typeof window === 'undefined') return fallback
+    return parseLiveExamListLayout(localStorage.getItem(STORAGE_KEYS[scope])) ?? fallback
 }
 
 export function writeLiveExamListLayout(scope: LiveExamListLayoutScope, layout: LiveExamListLayout): void {
