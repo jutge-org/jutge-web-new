@@ -96,20 +96,20 @@ export function LiveSignOutDialog({
 
     const title = finish ? `Finish ${noun}` : 'Sign out'
     const description = finish
-        ? `Finishing closes your access to this ${noun}. You cannot sign in to this ${noun} again.`
-        : 'Signing out ends this session only. You can sign in again later.'
+        ? `Finishing closes your access to this ${noun}. You will not be able to enter in this ${noun} again.`
+        : `Signing out ends this session only. You can enter the ${noun} again later.`
 
     const actionLabel = finish
         ? finishPending
             ? 'Finishing…'
             : confirmed
-              ? `Yes, finish ${noun}`
-              : `Finish ${noun}`
+                ? `Yes, finish ${noun}`
+                : `Finish ${noun}`
         : signOutPending
-          ? 'Signing out…'
-          : confirmed
-            ? 'Yes, sign out'
-            : 'Sign out'
+            ? 'Signing out…'
+            : confirmed
+                ? 'Yes, sign out'
+                : 'Sign out'
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
