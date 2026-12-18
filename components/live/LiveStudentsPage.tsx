@@ -458,7 +458,7 @@ function LiveStudentManageDialog({
                         )}
                         {pending ? 'Applying…' : confirmed ? 'Yes, apply changes' : 'Apply'}
                     </SmoothButton>
-                    <SmoothButton asChild color="accent" variant="candy" className="w-full gap-2">
+                    <SmoothButton asChild color="blue" variant="candy" className="w-full gap-2">
                         <Link href={supervisionHref('', student.email, 'exam')}>
                             <EyeIcon className="size-4" aria-hidden />
                             Supervision
