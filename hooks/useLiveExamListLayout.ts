@@ -9,7 +9,6 @@ import {
     type LiveExamListLayout,
     type LiveExamListLayoutScope,
     defaultLiveExamProblemsLayout,
-    getNextLiveExamListLayout,
     parseLiveExamListLayout,
     readLiveExamListLayout,
     shouldSyncLiveExamListLayoutUrl,
@@ -54,18 +53,5 @@ export function useLiveExamListLayout(scope: LiveExamListLayoutScope, options?: 
         [pathname, router, scope, searchParams],
     )
 
-    const toggleLayout = useCallback(() => {
-        setLayoutState((current) => {
-            const next = getNextLiveExamListLayout(current, scope)
-            writeLiveExamListLayout(scope, next)
-            if (shouldSyncLiveExamListLayoutUrl(scope, pathname)) {
-                const params = liveExamListLayoutSearchParams(searchParams, next)
-                const qs = params.toString()
-                router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
-            }
-            return next
-        })
-    }, [pathname, router, scope, searchParams])
-
-    return { layout, setLayout, toggleLayout }
+    return { layout, setLayout }
 }

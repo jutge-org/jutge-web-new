@@ -10,7 +10,7 @@ import type { RunningExam } from '@/lib/jutge_api_client'
 import { defaultLiveExamProblemsLayout } from '@/lib/liveExamListLayout'
 
 function LiveExamProblemsCardsInner({ exam }: { exam: RunningExam }) {
-    const { layout, toggleLayout } = useLiveExamListLayout('problems', { problemCount: exam.problems.length })
+    const { layout, setLayout } = useLiveExamListLayout('problems', { problemCount: exam.problems.length })
 
     return (
         <div className="flex flex-col gap-4">
@@ -18,7 +18,7 @@ function LiveExamProblemsCardsInner({ exam }: { exam: RunningExam }) {
                 <LiveSectionHeading id="live-problems-heading" href="/problems">
                     Problems
                 </LiveSectionHeading>
-                <LiveListLayoutToggle layout={layout} scope="problems" onToggle={toggleLayout} />
+                <LiveListLayoutToggle layout={layout} onLayoutChange={setLayout} />
             </div>
             <LiveExamProblemsList exam={exam} layout={layout} />
         </div>

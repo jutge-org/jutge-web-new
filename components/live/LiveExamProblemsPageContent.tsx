@@ -7,12 +7,12 @@ import { useLiveExamListLayout } from '@/hooks/useLiveExamListLayout'
 import type { RunningExam } from '@/lib/jutge_api_client'
 
 export function LiveExamProblemsPageContent({ exam }: { exam: RunningExam }) {
-    const { layout, toggleLayout } = useLiveExamListLayout('problems', { problemCount: exam.problems.length })
+    const { layout, setLayout } = useLiveExamListLayout('problems', { problemCount: exam.problems.length })
 
     return (
         <LivePage>
             <div className="flex justify-end">
-                <LiveListLayoutToggle layout={layout} scope="problems" onToggle={toggleLayout} />
+                <LiveListLayoutToggle layout={layout} onLayoutChange={setLayout} />
             </div>
             <LiveExamProblemsList exam={exam} layout={layout} />
         </LivePage>

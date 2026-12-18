@@ -19,15 +19,6 @@ export function parseLiveExamListLayout(value: string | null | undefined): LiveE
     return null
 }
 
-export function getNextLiveExamListLayout(
-    current: LiveExamListLayout,
-    _scope: LiveExamListLayoutScope,
-): LiveExamListLayout {
-    if (current === 'cards') return 'rows'
-    if (current === 'rows') return 'table'
-    return 'cards'
-}
-
 /** Default problems list layout from exam size when the user has no saved preference. */
 export function defaultLiveExamProblemsLayout(problemCount: number): LiveExamListLayout {
     if (problemCount <= 4) return 'rows'

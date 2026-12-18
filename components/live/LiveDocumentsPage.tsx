@@ -14,7 +14,7 @@ function LiveDocumentsPageAuthenticated() {
     const session = useLiveSession()
     const [error, setError] = useState<string | null>(null)
     const onError = useCallback((message: string | null) => setError(message), [])
-    const { layout, toggleLayout } = useLiveExamListLayout('documents')
+    const { layout, setLayout } = useLiveExamListLayout('documents')
 
     const documents = useMemo(() => {
         const list = session.exam?.documents ?? []
@@ -25,7 +25,7 @@ function LiveDocumentsPageAuthenticated() {
         <LivePage>
             {documents.length > 0 ? (
                 <div className="flex justify-end">
-                    <LiveListLayoutToggle layout={layout} scope="documents" onToggle={toggleLayout} />
+                    <LiveListLayoutToggle layout={layout} onLayoutChange={setLayout} />
                 </div>
             ) : null}
             {error ? <LiveNotice>{error}</LiveNotice> : null}

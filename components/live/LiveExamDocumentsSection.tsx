@@ -16,7 +16,7 @@ type LiveExamDocumentsSectionProps = {
 }
 
 function LiveExamDocumentsSectionInner({ documents, docError, onError }: LiveExamDocumentsSectionProps) {
-    const { layout, toggleLayout } = useLiveExamListLayout('documents')
+    const { layout, setLayout } = useLiveExamListLayout('documents')
 
     return (
         <div className="flex flex-col gap-4">
@@ -24,7 +24,7 @@ function LiveExamDocumentsSectionInner({ documents, docError, onError }: LiveExa
                 <LiveSectionHeading id="live-documents-heading" href="/documents">
                     Documents
                 </LiveSectionHeading>
-                <LiveListLayoutToggle layout={layout} scope="documents" onToggle={toggleLayout} />
+                <LiveListLayoutToggle layout={layout} onLayoutChange={setLayout} />
             </div>
             {docError ? <LiveNotice>{docError}</LiveNotice> : null}
             <LiveExamDocumentsList documents={documents} layout={layout} onError={onError} />
