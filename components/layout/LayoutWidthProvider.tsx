@@ -1,6 +1,7 @@
 'use client'
 
-import { DEFAULT_LAYOUT_WIDTH, type LayoutWidth } from '@/lib/layoutWidth'
+import { useSiteMode } from '@/components/SiteModeProvider'
+import { defaultLayoutWidthForSiteKind, type LayoutWidth } from '@/lib/layoutWidth'
 import { useOpenWebLayoutWidth, useOpenWebSettingsStore } from '@/store/openWebSettings'
 import { createContext, useContext, type ReactNode } from 'react'
 
@@ -16,7 +17,10 @@ function syncLayoutWidthDataset(layoutWidth: LayoutWidth) {
 }
 
 export function LayoutWidthProvider({ children }: { children: ReactNode }) {
-    const layoutWidth = useOpenWebLayoutWidth()
+    const site = useSiteMode()
+    const storedLayoutWidth = useOpenWebLayoutWidth()
+    const settingsReady = useOpenWebSettingsStore((state) => state.ready)
+    const layoutWidth = settingsReady ? storedLayoutWidth : defaultLayoutWidthForSiteKind(site.kind)
     const setLayoutWidthInStore = useOpenWebSettingsStore((state) => state.setLayoutWidth)
 
     function setLayoutWidth(next: LayoutWidth) {
@@ -36,4 +40,4 @@ export function useLayoutWidth() {
     return context
 }
 
-export { DEFAULT_LAYOUT_WIDTH }
+export { DEFAULT_LAYOUT_WIDTH } from '@/lib/layoutWidth'

@@ -457,7 +457,7 @@ export function migrateLegacyLocalStorageSettings(siteKind: SiteKind = resolveCl
 
 export function readLocalOpenWebSettings(): OpenWebSettings {
     if (typeof window === 'undefined') {
-        return createDefaultOpenWebSettings()
+        return createDefaultOpenWebSettings('normal')
     }
 
     const siteKind = resolveClientSiteKind()

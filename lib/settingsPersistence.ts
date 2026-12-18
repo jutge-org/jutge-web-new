@@ -1,5 +1,5 @@
 import { fetchOpenWebSettings, saveOpenWebSettings } from '@/lib/data/settingsActions'
-import { isStudentSettingsApiAvailable } from '@/lib/siteMode'
+import { isStudentSettingsApiAvailable, resolveClientSiteKind } from '@/lib/siteMode'
 import {
     clearLegacySettingsStorage,
     clearLocalOpenWebSettings,
@@ -166,7 +166,7 @@ export async function hydrateOpenWebSettingsFromApi(): Promise<boolean> {
     }
 
     if (!settings) {
-        finishApiHydration(createDefaultOpenWebSettings(), false)
+        finishApiHydration(createDefaultOpenWebSettings(resolveClientSiteKind()), false)
         return false
     }
 

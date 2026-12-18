@@ -6,6 +6,8 @@ import { SettingsProvider } from '@/components/SettingsProvider'
 import { SiteModeProvider } from '@/components/SiteModeProvider'
 import { SkipLink } from '@/components/SkipLink'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import { defaultLayoutWidthForSiteKind, layoutWidthBootstrapScript } from '@/lib/layoutWidth'
+import { LOCAL_SETTINGS_STORAGE_KEY } from '@/lib/openWebSettings'
 import { isLiveKind, resolveSiteModeFromRequest, siteBrand } from '@/lib/siteMode'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
@@ -30,9 +32,22 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
     const headerList = await headers()
     const site = resolveSiteModeFromRequest(headerList.get('host'), headerList.get('x-forwarded-host'))
+    const defaultLayoutWidth = defaultLayoutWidthForSiteKind(site.kind)
 
     return (
-        <html lang="en" className="bg-background" suppressHydrationWarning>
+        <html
+            lang="en"
+            className="bg-background"
+            data-layout-width={defaultLayoutWidth}
+            suppressHydrationWarning
+        >
+            <head>
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: layoutWidthBootstrapScript(defaultLayoutWidth, LOCAL_SETTINGS_STORAGE_KEY),
+                    }}
+                />
+            </head>
             <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">
                 <SkipLink />
                 <ThemeProvider defaultTheme={isLiveKind(site.kind) ? 'dark' : 'system'}>
