@@ -4,6 +4,7 @@ import { HljsThemeSelect } from '@/components/appearance/HljsThemeSelect'
 import { MonacoThemeSelect } from '@/components/appearance/MonacoThemeSelect'
 import { useAppearancePreferences, useAppearanceThemePreference } from '@/components/AppearancePreferencesProvider'
 import { useAuth } from '@/components/AuthProvider'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import { useLayoutWidth } from '@/components/layout/LayoutWidthProvider'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -77,6 +78,8 @@ export type SettingsCategory = {
     icon: LucideIcon
     /** Categories that only make sense for signed-in users are hidden for guests. */
     requiresAuth?: boolean
+    /** Hidden on exam and contest hosts (no student dashboard home). */
+    requiresNormalSite?: boolean
 }
 
 export const SETTINGS_CATEGORIES: SettingsCategory[] = [
@@ -85,8 +88,26 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     { id: 'reading', label: 'Reading & text', icon: TypeIcon },
     { id: 'code', label: 'Code', icon: CodeIcon },
     { id: 'feedback', label: 'Motion & sound', icon: AudioLinesIcon },
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboardIcon, requiresAuth: true },
+    {
+        id: 'dashboard',
+        label: 'Dashboard',
+        icon: LayoutDashboardIcon,
+        requiresAuth: true,
+        requiresNormalSite: true,
+    },
 ]
+
+export function visibleSettingsCategories(options: { authenticated: boolean; normalSite: boolean }): SettingsCategory[] {
+    return SETTINGS_CATEGORIES.filter((category) => {
+        if (category.requiresAuth && !options.authenticated) {
+            return false
+        }
+        if (category.requiresNormalSite && !options.normalSite) {
+            return false
+        }
+        return true
+    })
+}
 
 export function settingsSectionDomId(id: SettingsCategoryId): string {
     return `settings-section-${id}`
@@ -179,6 +200,8 @@ export function AppearanceSettings({ className, onNavigateAway }: AppearanceSett
     const [theme, setTheme] = useAppearanceThemePreference()
     const { layoutWidth, setLayoutWidth } = useLayoutWidth()
     const { user } = useAuth()
+    const site = useSiteMode()
+    const showDashboardSettings = user !== null && site.kind === 'normal'
     const router = useRouter()
     const startEditing = useDashboardCustomizationStore((state) => state.startEditing)
     const showHeaderSearch = useOpenWebShowHeaderSearch()
@@ -452,7 +475,7 @@ export function AppearanceSettings({ className, onNavigateAway }: AppearanceSett
                 </SettingSection>
             </SettingsCategorySection>
 
-            {user ? (
+            {showDashboardSettings ? (
                 <SettingsCategorySection category={categoryById('dashboard')}>
                     <SettingSection
                         title="Dashboard modules"

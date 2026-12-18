@@ -2,11 +2,12 @@
 
 import {
     AppearanceSettings,
-    SETTINGS_CATEGORIES,
     settingsSectionDomId,
+    visibleSettingsCategories,
     type SettingsCategoryId,
 } from '@/components/appearance/AppearanceSettings'
 import { useAuth } from '@/components/AuthProvider'
+import { useSiteMode } from '@/components/SiteModeProvider'
 import { APPEARANCE_SETTINGS_OPEN_EVENT } from '@/lib/appearanceSettings'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { Button } from '@/components/ui/button'
@@ -27,9 +28,13 @@ export function AppearanceSettingsDialog() {
     const [mounted, setMounted] = useState(false)
     const [activeCategory, setActiveCategory] = useState<SettingsCategoryId>('theme')
     const { user } = useAuth()
+    const site = useSiteMode()
     const authenticated = user !== null
 
-    const categories = SETTINGS_CATEGORIES.filter((category) => !category.requiresAuth || authenticated)
+    const categories = visibleSettingsCategories({
+        authenticated,
+        normalSite: site.kind === 'normal',
+    })
     const contentScrollRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
