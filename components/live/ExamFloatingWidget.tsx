@@ -558,6 +558,9 @@ function ExamFloatingWidgetInfo({
     instructions: string | null | undefined
     showInstructions: boolean
 }) {
+    const showDescription = Boolean(description?.trim())
+    const showMarkdownActions = showDescription || showInstructions
+
     return (
         <div className="flex min-h-0 flex-1 flex-col justify-center gap-4 px-4 py-3">
             <div>
@@ -579,22 +582,26 @@ function ExamFloatingWidgetInfo({
                     </div>
                 ) : null}
             </div>
-            <div className="flex flex-wrap gap-4">
-                <LiveExamMarkdownDialog
-                    buttonLabel="Description"
-                    dialogTitle="Description"
-                    emptyText="No description"
-                    markdown={description}
-                />
-                {showInstructions ? (
-                    <LiveExamMarkdownDialog
-                        buttonLabel="Instructions"
-                        dialogTitle="Instructions"
-                        emptyText="No instructions"
-                        markdown={instructions}
-                    />
-                ) : null}
-            </div>
+            {showMarkdownActions ? (
+                <div className="flex flex-wrap gap-4">
+                    {showDescription ? (
+                        <LiveExamMarkdownDialog
+                            buttonLabel="Description"
+                            dialogTitle="Description"
+                            emptyText="No description"
+                            markdown={description}
+                        />
+                    ) : null}
+                    {showInstructions ? (
+                        <LiveExamMarkdownDialog
+                            buttonLabel="Instructions"
+                            dialogTitle="Instructions"
+                            emptyText="No instructions"
+                            markdown={instructions}
+                        />
+                    ) : null}
+                </div>
+            ) : null}
         </div>
     )
 }

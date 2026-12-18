@@ -132,7 +132,9 @@ export function LiveExamInfoCard({
     className,
 }: LiveExamInfoCardProps) {
     const rows = useMemo(() => buildExamInfoRows(exam, status, now, finishMs), [exam, status, now, finishMs])
+    const showDescription = Boolean(exam.description?.trim())
     const showInstructions = status === 'running' || status === 'finished'
+    const showMarkdownActions = showDescription || showInstructions
     const courseTitle = useLiveExamCourseTitle(exam, examKey)
     const instructorName = runningExamInstructorName(exam)
 
@@ -147,7 +149,10 @@ export function LiveExamInfoCard({
                         <tr>
                             <th scope="row" className={LABEL_CLASS} aria-hidden />
                             <td className={VALUE_CLASS}>
-                                <h2 id={headingId} className="text-lg font-semibold tracking-tight text-foreground">
+                                <h2
+                                    id={headingId}
+                                    className="min-w-0 text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+                                >
                                     {exam.title}
                                 </h2>
                                 {courseTitle || instructorName ? (
@@ -171,27 +176,31 @@ export function LiveExamInfoCard({
                         {rows.map((row) => (
                             <DataRow key={row.label} label={row.label} value={row.value} live={row.live} />
                         ))}
-                        <tr>
-                            <th scope="row" className={LABEL_CLASS} aria-hidden />
-                            <td className={VALUE_CLASS}>
-                                <div className="mt-2 flex flex-wrap gap-4">
-                                    <LiveExamMarkdownDialog
-                                        buttonLabel="Description"
-                                        dialogTitle="Description"
-                                        emptyText="No description"
-                                        markdown={exam.description}
-                                    />
-                                    {showInstructions ? (
-                                        <LiveExamMarkdownDialog
-                                            buttonLabel="Instructions"
-                                            dialogTitle="Instructions"
-                                            emptyText="No instructions"
-                                            markdown={exam.instructions}
-                                        />
-                                    ) : null}
-                                </div>
-                            </td>
-                        </tr>
+                        {showMarkdownActions ? (
+                            <tr>
+                                <th scope="row" className={LABEL_CLASS} aria-hidden />
+                                <td className={VALUE_CLASS}>
+                                    <div className="mt-2 flex flex-wrap gap-4">
+                                        {showDescription ? (
+                                            <LiveExamMarkdownDialog
+                                                buttonLabel="Description"
+                                                dialogTitle="Description"
+                                                emptyText="No description"
+                                                markdown={exam.description}
+                                            />
+                                        ) : null}
+                                        {showInstructions ? (
+                                            <LiveExamMarkdownDialog
+                                                buttonLabel="Instructions"
+                                                dialogTitle="Instructions"
+                                                emptyText="No instructions"
+                                                markdown={exam.instructions}
+                                            />
+                                        ) : null}
+                                    </div>
+                                </td>
+                            </tr>
+                        ) : null}
                     </tbody>
                 </table>
             </CardContent>
