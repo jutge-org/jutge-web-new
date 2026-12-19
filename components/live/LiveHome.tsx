@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 
 import { LiveDashboard } from '@/components/live/LiveDashboard'
 import { ApiStatusCard, SHOW_LIVE_GUEST_DEV_CARD } from '@/components/live/ApiStatusCard'
@@ -68,6 +68,8 @@ const ADMIN_EXAM_SCOPE_LABELS: Record<AdminExamScope, string> = {
 }
 
 const ONE_YEAR_MS = 365.25 * 24 * 60 * 60 * 1000
+
+const livePreExamSelectPageClassName = 'min-h-0 flex-1 pt-20'
 
 function parseReadyExamUsername(examKey: string): string | null {
     const colon = examKey.indexOf(':')
@@ -130,7 +132,7 @@ function ExamHome() {
     const inPreExam = session.phase === 'pre-exam'
 
     return (
-        <LivePage className={cn('min-h-0 flex-1', inPreExam && 'pt-24')}>
+        <LivePage className={cn(inPreExam ? livePreExamSelectPageClassName : 'min-h-0 flex-1')}>
             {inPreExam ? null : <LiveArenaHeroImage contest={false} />}
             <LiveSignInCardShell contest={false} inPreExam={inPreExam}>
                 <LiveSignIn contest={false} polished className="w-full text-left" />
@@ -149,7 +151,7 @@ function ContestHome() {
 
     if (inPreExam) {
         return (
-            <LivePage className="min-h-0 flex-1 pt-24">
+            <LivePage className={livePreExamSelectPageClassName}>
                 <LiveSignInCardShell contest inPreExam>
                     <LiveSignIn contest polished className="w-full text-left" />
                 </LiveSignInCardShell>
@@ -241,7 +243,7 @@ function LiveSignInCardShell({
             <div className="flex shrink-0 justify-center">
                 <Image
                     alt="Select an exam or contest on Jutge.org"
-                    className="h-auto w-96 max-w-full"
+                    className="h-auto w-96 max-w-full pt-8"
                     height={384}
                     priority
                     src="/jutge/select-exam.png"
@@ -272,12 +274,13 @@ function LiveSignIn({
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [examKey, setExamKey] = useState('')
-    const [examPassword, setExamPassword] = useState('0000')
+    const [examPassword, setExamPassword] = useState('')
     const [error, setError] = useState<string | null>(null)
     const [pending, setPending] = useState(false)
     const [examPickerOpen, setExamPickerOpen] = useState(false)
     const [examPickerSearch, setExamPickerSearch] = useState<string | null>(null)
     const [adminExamScope, setAdminExamScope] = useState<AdminExamScope>('default')
+    const examPasswordRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
         if (session.email && inPreExam) {
@@ -316,8 +319,16 @@ function LiveSignIn({
 
     useEffect(() => {
         if (!inPreExam) return
-        setExamPassword(controllerEntry ? '' : '0000')
+        setExamPassword(controllerEntry ? '' : '')
     }, [controllerEntry, inPreExam])
+
+    useEffect(() => {
+        if (!inPreExam || !readyExams?.length || controllerEntry || pending) return
+        const frame = requestAnimationFrame(() => {
+            examPasswordRef.current?.focus()
+        })
+        return () => cancelAnimationFrame(frame)
+    }, [controllerEntry, inPreExam, pending, readyExams])
 
     async function continueToExams() {
         setError(null)
@@ -490,14 +501,14 @@ function LiveSignIn({
                                     className={cn(
                                         'w-full',
                                         showExamPickerSummary &&
-                                            'h-auto [&_[data-slot=input-group-addon]]:self-center [&_[data-slot=input-group-control]]:h-auto [&_[data-slot=input-group-control]]:min-h-12 [&_[data-slot=input-group-control]]:py-2.5 [&_[data-slot=input-group-control]]:text-transparent [&_[data-slot=input-group-control]]:caret-transparent',
+                                        'h-auto [&_[data-slot=input-group-addon]]:self-center [&_[data-slot=input-group-control]]:h-auto [&_[data-slot=input-group-control]]:min-h-12 [&_[data-slot=input-group-control]]:py-2.5 [&_[data-slot=input-group-control]]:text-transparent [&_[data-slot=input-group-control]]:caret-transparent',
                                     )}
                                     disabled={pending}
                                     id="live-exam"
                                     placeholder={`Search ${contest ? 'contests' : 'exams'}…`}
                                 >
                                     {showExamPickerSummary && selectedReadyExam ? (
-                                        <div className="pointer-events-none absolute inset-y-0 right-9 left-0 z-10 flex items-center px-2.5 py-2">
+                                        <div className="pointer-events-none absolute inset-y-0 right-9 left-0 z-10 flex min-w-0 items-center overflow-hidden px-2.5 py-2">
                                             <LiveExamPickerOption row={readyExamToPickerRow(selectedReadyExam)} />
                                         </div>
                                     ) : null}
@@ -509,7 +520,7 @@ function LiveSignIn({
                                             <Fragment key={item.value}>
                                                 {index > 0 ? <ComboboxSeparator className="mx-0 my-0" /> : null}
                                                 <ComboboxItem
-                                                    className="items-start rounded-none py-3 pr-8 pl-2.5"
+                                                    className="min-w-0 items-start rounded-none py-3 pr-8 pl-2.5"
                                                     value={item}
                                                 >
                                                     <LiveExamPickerOption row={readyExamToPickerRow(item.exam)} />
@@ -528,6 +539,7 @@ function LiveSignIn({
                                 {contest ? 'Contest' : 'Exam'} password
                             </Label>
                             <Input
+                                ref={examPasswordRef}
                                 id="live-exam-password"
                                 type="text"
                                 autoComplete="off"

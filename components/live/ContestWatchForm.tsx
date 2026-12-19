@@ -134,7 +134,7 @@ export function ContestWatchForm({ className, mode = 'watch' }: ContestWatchForm
                             showClear={!richPicker}
                         >
                             {richPicker && showPickerSummary && selectedRow ? (
-                                <div className="pointer-events-none absolute inset-y-0 right-9 left-0 z-10 flex items-center px-2.5 py-2">
+                                <div className="pointer-events-none absolute inset-y-0 right-9 left-0 z-10 flex min-w-0 items-center overflow-hidden px-2.5 py-2">
                                     <LiveExamPickerOption row={selectedRow} />
                                 </div>
                             ) : null}
@@ -147,7 +147,7 @@ export function ContestWatchForm({ className, mode = 'watch' }: ContestWatchForm
                                         <Fragment key={item.value}>
                                             {index > 0 ? <ComboboxSeparator className="mx-0 my-0" /> : null}
                                             <ComboboxItem
-                                                className="items-start rounded-none py-3 pr-8 pl-2.5"
+                                                className="min-w-0 items-start rounded-none py-3 pr-8 pl-2.5"
                                                 value={item}
                                             >
                                                 <LiveExamPickerOption row={item.row} />

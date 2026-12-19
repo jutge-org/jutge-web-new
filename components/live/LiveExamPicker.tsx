@@ -37,6 +37,22 @@ function liveExamPickerMetaText(value: string | undefined): string {
     return trimmed || '—'
 }
 
+function liveExamPickerMetaAriaLabel(row: LiveExamPickerRow): string {
+    const time = liveExamPickerTimeLabel(row.exp_time_start)
+    const course = liveExamPickerMetaText(row.course_name)
+    const owner = liveExamPickerMetaText(row.instructor_name)
+    return `Start time ${time}. Course ${course}. Owner ${owner}.`
+}
+
+function LiveExamPickerMetaSegment({ icon, text }: { icon: ReactNode; text: string }) {
+    return (
+        <span className="mr-3 inline-flex max-w-full min-w-0 items-center gap-1.5 last:mr-0">
+            <span className="inline-flex shrink-0 text-muted-foreground">{icon}</span>
+            <span>{text}</span>
+        </span>
+    )
+}
+
 export function readyExamToPickerRow(exam: ReadyExam): LiveExamPickerRow {
     return {
         title: exam.title,
@@ -58,25 +74,6 @@ export function arenaContestToPickerRow(contest: ArenaContestListEntry): LiveExa
 
 export function liveExamPickerItemLabel(row: LiveExamPickerRow): string {
     return `${row.title} ${liveExamPickerCourseLine(row)}`
-}
-
-function LiveExamPickerMetaItem({
-    icon,
-    label,
-    value,
-}: {
-    icon: ReactNode
-    label: string
-    value: string
-}) {
-    return (
-        <span className="inline-flex min-w-0 max-w-full items-center gap-1">
-            <span className="inline-flex shrink-0 text-muted-foreground" role="img" aria-label={label}>
-                {icon}
-            </span>
-            <span className="min-w-0 truncate">{value}</span>
-        </span>
-    )
 }
 
 function LiveExamPickerRoleIcon({ role }: { role: string }) {
@@ -106,27 +103,30 @@ function LiveExamPickerRoleIcon({ role }: { role: string }) {
 
 export function LiveExamPickerOption({ row }: { row: LiveExamPickerRow }) {
     const roleIcon = row.role ? <LiveExamPickerRoleIcon role={row.role} /> : null
+    const time = liveExamPickerTimeLabel(row.exp_time_start)
+    const course = liveExamPickerMetaText(row.course_name)
+    const owner = liveExamPickerMetaText(row.instructor_name)
     return (
-        <div className="flex min-w-0 flex-col gap-1 text-left">
-            <span className="flex min-w-0 items-center gap-1.5 leading-snug">
-                <span className="min-w-0 truncate font-medium">{row.title}</span>
+        <div className="flex w-full min-w-0 flex-col gap-1 overflow-hidden text-left">
+            <span className="flex min-w-0 items-center gap-1.5 overflow-hidden leading-snug">
+                <span className="min-w-0 flex-1 truncate font-medium">{row.title}</span>
                 {roleIcon}
             </span>
-            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs leading-snug text-muted-foreground">
-                <LiveExamPickerMetaItem
-                    icon={<ClockIcon aria-hidden className="size-3.5" />}
-                    label="Start time"
-                    value={liveExamPickerTimeLabel(row.exp_time_start)}
+            <span
+                aria-label={liveExamPickerMetaAriaLabel(row)}
+                className="block min-w-0 truncate text-xs leading-snug text-muted-foreground"
+            >
+                <LiveExamPickerMetaSegment
+                    icon={<ClockIcon aria-hidden className="size-3" />}
+                    text={time}
                 />
-                <LiveExamPickerMetaItem
-                    icon={<BookOpenIcon aria-hidden className="size-3.5" />}
-                    label="Course"
-                    value={liveExamPickerMetaText(row.course_name)}
+                <LiveExamPickerMetaSegment
+                    icon={<BookOpenIcon aria-hidden className="size-3" />}
+                    text={course}
                 />
-                <LiveExamPickerMetaItem
-                    icon={<SignatureIcon aria-hidden className="size-3.5" />}
-                    label="Owner"
-                    value={liveExamPickerMetaText(row.instructor_name)}
+                <LiveExamPickerMetaSegment
+                    icon={<SignatureIcon aria-hidden className="size-3" />}
+                    text={owner}
                 />
             </span>
         </div>
