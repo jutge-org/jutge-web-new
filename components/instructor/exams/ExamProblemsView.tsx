@@ -96,7 +96,8 @@ export function ExamProblemsView({ profile }: ExamProblemsViewProps) {
             {
                 field: 'problem_nm',
                 headerName: 'Problem',
-                width: 125,
+                width: 168,
+                minWidth: 168,
                 sortable: false,
                 rowDrag: true,
                 cellRenderer: (p: { data: InstructorExamProblem }) => {
