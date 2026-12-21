@@ -22,6 +22,7 @@ import { cn, commandFilter } from '@/lib/utils'
 import { DateTimePicker } from '@/components/instructor/DateTime'
 import { MultiSelect } from '@/components/instructor/MultiSelect'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import AnimatedToggle, { XS_BLUE_CANDY_MORPH_TOGGLE } from '@/components/smoothui/animated-toggle'
 import SmoothButton from '@/components/smoothui/smooth-button'
 import { CommandSearchInput } from '@/components/CommandSearchInput'
@@ -809,19 +810,22 @@ function JSelectComponent(props: JSelectComponentProps) {
         <div className="">
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
-                    <SmoothButton
+                    <Button
                         type="button"
-                        color="blue"
-                        variant="candy"
+                        variant="outline"
                         role="combobox"
                         aria-expanded={open}
+                        disabled={props.field.disabled}
                         className="w-full justify-between font-normal"
-                        suffix={<ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden />}
                     >
-                        {props.field.value !== null
-                            ? props.field.options.find((framework) => framework.value === props.field.value)?.label
-                            : ''}
-                    </SmoothButton>
+                        <span className="truncate">
+                            {props.field.value !== null
+                                ? props.field.options.find((framework) => framework.value === props.field.value)
+                                      ?.label
+                                : ''}
+                        </span>
+                        <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" aria-hidden />
+                    </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-[400px] p-0 shadow-xl">
                     <Command filter={commandFilter}>
