@@ -46,18 +46,24 @@ export function HomePageUser({ user }: HomePageUserProps) {
             <PasswordExpirationHomeAlert />
 
             <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                    <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4">
+                    <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold tracking-tight text-foreground">
                         <LayoutDashboardIcon className="size-5 shrink-0 text-primary" aria-hidden />
                         <Link
                             href="/profile"
-                            className="rounded-md text-xl font-bold tracking-tight text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="truncate rounded-md text-xl font-bold tracking-tight text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {userName}
                         </Link>{' '}
                     </h1>
-                    <div className="flex items-center gap-2">
-                        <RoleButtons user={user} />
+                    <div className="flex min-w-0 items-center gap-2 sm:justify-end">
+                        <div
+                            className="no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto"
+                            role="group"
+                            aria-label="Role shortcuts"
+                        >
+                            <RoleButtons user={user} />
+                        </div>
                         {!editing ? (
                             <TooltipProvider>
                                 <Tooltip>
@@ -67,7 +73,7 @@ export function HomePageUser({ user }: HomePageUserProps) {
                                             color="blue"
                                             variant="candy"
                                             size="xs"
-                                            className="size-7 px-0"
+                                            className="size-7 shrink-0 px-0"
                                             aria-label="Customize dashboard"
                                             onClick={startEditing}
                                         >
@@ -164,7 +170,7 @@ function RoleButtons({ user }: { user: SessionUser | null }) {
 
 function RoleButton({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
     return (
-        <SmoothButton asChild color="blue" variant="candy" size="xs" className="w-32 font-semibold">
+        <SmoothButton asChild color="blue" variant="candy" size="xs" className="w-32 shrink-0 font-semibold">
             <Link href={href}>
                 {children}
                 {label}
