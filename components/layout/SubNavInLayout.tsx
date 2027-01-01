@@ -19,7 +19,7 @@ export function SubNavInLayout() {
 
     return (
         <nav aria-label={ariaLabel || 'Section navigation'}>
-            <LayoutWidthContainer className="px-4 sm:px-6">
+            <LayoutWidthContainer className="px-2 sm:px-6">
                 <ul className="-mb-px flex min-w-0 gap-0 overflow-x-auto">
                     {items.map((item) => {
                         const isActive = item.key === activeKey

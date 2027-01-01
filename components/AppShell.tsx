@@ -51,7 +51,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
             <RootShell
                 header={
                     <header className={headerBarClassName(pathname, gradientsEnabled)}>
-                        <LayoutWidthContainer className="flex h-11 items-center justify-between gap-4 px-4 sm:px-6">
+                        <LayoutWidthContainer className="flex h-11 items-center justify-between gap-4 px-2 sm:px-6">
                             <MainBreadcrumbsInLayout />
                             <div className="flex shrink-0 items-center gap-1">
                                 <CommandPalette />

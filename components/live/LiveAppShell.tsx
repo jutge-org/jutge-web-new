@@ -41,7 +41,7 @@ function LiveAppShellInner({ children }: { children: ReactNode }) {
                 <header
                     className={cn('sticky top-0 z-50 border-b border-border', supervisionChrome ?? 'bg-background')}
                 >
-                    <LayoutWidthContainer className="flex h-11 items-center justify-between gap-4 px-4 sm:px-6">
+                    <LayoutWidthContainer className="flex h-11 items-center justify-between gap-4 px-2 sm:px-6">
                         <LiveBreadcrumbsInLayout />
                         <div className="flex shrink-0 items-center gap-1">
                             <LiveHeaderClock />
