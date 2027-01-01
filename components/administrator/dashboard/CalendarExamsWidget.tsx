@@ -2,6 +2,12 @@
 
 import { fetchAdminDashboardUpcomingExams } from '@/lib/administrator/client'
 import {
+    ADMIN_UPCOMING_EXAMS_DAYS_AFTER,
+    ADMIN_UPCOMING_EXAMS_DAYS_BEFORE,
+    upcomingExamsCalendarStart,
+    upcomingExamsCalendarWeekCount,
+} from '@/lib/administrator/upcomingExamsRange'
+import {
     mdiNumeric0Circle,
     mdiNumeric0CircleOutline,
     mdiNumeric1Circle,
@@ -41,7 +47,12 @@ export default function CalendarExamsWidget() {
     const [exams, setExams] = useState<UpcomingExams | null>(null)
 
     async function fetchData() {
-        setExams(await fetchAdminDashboardUpcomingExams({ daysBefore: 31, daysAfter: 31 }))
+        setExams(
+            await fetchAdminDashboardUpcomingExams({
+                daysBefore: ADMIN_UPCOMING_EXAMS_DAYS_BEFORE,
+                daysAfter: ADMIN_UPCOMING_EXAMS_DAYS_AFTER,
+            }),
+        )
     }
 
     useEffect(() => {
@@ -50,12 +61,19 @@ export default function CalendarExamsWidget() {
         return () => clearInterval(interval)
     }, [])
 
-    const table = init_table(exams)
+    const weekCount = upcomingExamsCalendarWeekCount(
+        ADMIN_UPCOMING_EXAMS_DAYS_BEFORE,
+        ADMIN_UPCOMING_EXAMS_DAYS_AFTER,
+    )
+    const table = init_table(exams, weekCount)
     const today = dayjs()
 
     const content = (
-        <div className="w-full mx-1 grid grid-rows-5 gap-1 mb-2">
-            {seq(5).map((i) => (
+        <div
+            className="w-full mx-1 grid gap-1 mb-2"
+            style={{ gridTemplateRows: `repeat(${weekCount}, minmax(0, 1fr))` }}
+        >
+            {seq(weekCount).map((i) => (
                 <div key={i} className="grid grid-cols-7 gap-1">
                     {seq(7).map((j) => (
                         <Popover key={j}>
@@ -122,8 +140,8 @@ export interface Entry {
     info: JSX.Element | null
 }
 
-function init_table(exams: UpcomingExams | null): Entry[][] {
-    const table = seq(5).map(() =>
+function init_table(exams: UpcomingExams | null, weekCount: number): Entry[][] {
+    const table = seq(weekCount).map(() =>
         seq(7).map(() => ({
             date: dayjs(),
             exams: 0,
@@ -134,11 +152,8 @@ function init_table(exams: UpcomingExams | null): Entry[][] {
     )
 
     const today = dayjs()
-    const startOfWeek = today.startOf('isoWeek')
-    const oneWeekBefore = startOfWeek.subtract(1, 'week')
-
-    let day = oneWeekBefore
-    for (let w = 0; w < 5; w++) {
+    let day = upcomingExamsCalendarStart(ADMIN_UPCOMING_EXAMS_DAYS_BEFORE)
+    for (let w = 0; w < weekCount; w++) {
         for (let d = 0; d < 7; d++) {
             const filteredExams = exams
                 ? exams
