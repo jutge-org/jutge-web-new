@@ -2,6 +2,10 @@
 
 import { AgTableFull } from '@/components/administrator/AgTable'
 import { fetchAdminDashboardUpcomingExams } from '@/lib/administrator/client'
+import {
+    ADMIN_UPCOMING_EXAMS_DAYS_AFTER,
+    ADMIN_UPCOMING_EXAMS_DAYS_BEFORE,
+} from '@/lib/administrator/upcomingExamsRange'
 import dayjs from 'dayjs'
 import duration from 'dayjs/plugin/duration'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -102,8 +106,8 @@ export default function ExamsView() {
                         labelPosition="bottom"
                         value={range}
                         onValueChange={setRange}
-                        min={-14}
-                        max={14}
+                        min={-ADMIN_UPCOMING_EXAMS_DAYS_BEFORE}
+                        max={ADMIN_UPCOMING_EXAMS_DAYS_AFTER}
                         step={1}
                     />
                 </div>
