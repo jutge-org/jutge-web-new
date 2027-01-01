@@ -11,7 +11,7 @@ export function AppFooter({ className }: AppFooterProps) {
 
     return (
         <footer className={cn('relative z-10 mt-auto border-t border-border', className)}>
-            <LayoutWidthContainer className="flex flex-row flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-3 text-sm text-muted-foreground">
+            <LayoutWidthContainer className="flex flex-row flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2 py-3 text-sm text-muted-foreground sm:px-6">
                 <span>
                     © Universitat Politècnica de Catalunya
                     <span className="hidden sm:inline"> — BarcelonaTech, {currentYear}</span>

@@ -482,7 +482,7 @@ export function JutgeAIChatView({
                 ) : null}
             </div>
 
-            <div className="sticky bottom-0 z-20 -mx-4 bg-background px-4 pt-2 pb-4 sm:-mx-6 sm:px-6">
+            <div className="sticky bottom-0 z-20 -mx-2 bg-background px-2 pt-2 pb-4 sm:-mx-6 sm:px-6">
                 <div
                     className="mx-auto w-full max-w-3xl rounded-2xl p-px shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,var(--blue))]"
                     style={{
