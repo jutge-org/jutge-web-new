@@ -136,7 +136,7 @@ export function HomePageGuest() {
             <MainBreadcrumbs breadcrumbs={[{ title: 'Jutge.org', url: '/' }]} />
             <HomeYearsRibbon />
             <HomeSectionNav sections={GUEST_SECTIONS} />
-            <div className="-mx-4 mt-6 flex flex-col gap-16 px-2 sm:mx-0 sm:px-0 md:gap-24">
+            <div className="-mx-2 mt-6 flex flex-col gap-16 px-2 sm:mx-0 sm:px-0 md:gap-24">
                 <HeroBlock />
                 <SignInBlock activeTab={accountTab} onActiveTabChange={setAccountTab} focusEmailKey={focusEmailKey} />
                 <SubmissionDisabledBlock />
