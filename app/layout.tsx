@@ -9,7 +9,8 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import { defaultLayoutWidthForSiteKind, layoutWidthBootstrapScript } from '@/lib/layoutWidth'
 import { LOCAL_SETTINGS_STORAGE_KEY } from '@/lib/openWebSettings'
 import { isLiveKind, resolveSiteModeFromRequest, siteBrand } from '@/lib/siteMode'
-import type { Metadata } from 'next'
+import { WEB_APP_DESCRIPTION, webAppMetadataExtras } from '@/lib/webAppInstall'
+import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import './globals.css'
 
@@ -22,11 +23,15 @@ export async function generateMetadata(): Promise<Metadata> {
             default: brand,
             template: `%s — ${brand}`,
         },
-        description: 'The Open client for Jutge.org',
-        icons: {
-            icon: '/favicon.ico',
-        },
+        description: WEB_APP_DESCRIPTION,
+        ...webAppMetadataExtras(site.kind),
     }
+}
+
+export const viewport: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
