@@ -29,12 +29,13 @@ export function webAppThemeColors(kind: SiteKind): { themeColor: string; backgro
     return { themeColor: brand, backgroundColor: '#ffffff' }
 }
 
-export function buildWebAppManifest(kind: SiteKind): MetadataRoute.Manifest {
+export function buildWebAppManifest(kind: SiteKind, requestOrigin: string): MetadataRoute.Manifest {
     const { themeColor, backgroundColor } = webAppThemeColors(kind)
     const iconBase = webAppIconBase(kind)
+    const origin = requestOrigin.replace(/\/$/, '') || sitePublicOrigin(kind)
 
     return {
-        id: `${sitePublicOrigin(kind)}/`,
+        id: `${origin}/`,
         name: siteBrand(kind),
         short_name: webAppShortName(kind),
         description: WEB_APP_DESCRIPTION,

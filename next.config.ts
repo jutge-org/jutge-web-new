@@ -63,6 +63,20 @@ const nextConfig: NextConfig = {
 
     allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS?.split(',') || [],
 
+    async headers() {
+        return [
+            {
+                source: '/sw.js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'no-cache, no-store, must-revalidate',
+                    },
+                ],
+            },
+        ]
+    },
+
     images: {
         remotePatterns: [
             {

@@ -5,6 +5,7 @@ import { LayoutWidthProvider } from '@/components/layout/LayoutWidthProvider'
 import { SettingsProvider } from '@/components/SettingsProvider'
 import { SiteModeProvider } from '@/components/SiteModeProvider'
 import { SkipLink } from '@/components/SkipLink'
+import { WebAppInstallProvider } from '@/components/WebAppInstallProvider'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { defaultLayoutWidthForSiteKind, layoutWidthBootstrapScript } from '@/lib/layoutWidth'
 import { LOCAL_SETTINGS_STORAGE_KEY } from '@/lib/openWebSettings'
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             suppressHydrationWarning
         >
             <head>
+                <meta name="apple-mobile-web-app-capable" content="yes" />
                 <script
                     dangerouslySetInnerHTML={{
                         __html: layoutWidthBootstrapScript(defaultLayoutWidth, LOCAL_SETTINGS_STORAGE_KEY),
@@ -61,8 +63,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                             <SettingsProvider>
                                 <LayoutWidthProvider>
                                     <AppearancePreferencesProvider>
-                                        {children}
-                                        <AppToaster />
+                                        <WebAppInstallProvider>
+                                            {children}
+                                            <AppToaster />
+                                        </WebAppInstallProvider>
                                     </AppearancePreferencesProvider>
                                 </LayoutWidthProvider>
                             </SettingsProvider>

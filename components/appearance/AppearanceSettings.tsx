@@ -1,5 +1,6 @@
 'use client'
 
+import { InstallAppSetting } from '@/components/appearance/InstallAppSetting'
 import { HljsThemeSelect } from '@/components/appearance/HljsThemeSelect'
 import { MonacoThemeSelect } from '@/components/appearance/MonacoThemeSelect'
 import { useAppearancePreferences, useAppearanceThemePreference } from '@/components/AppearancePreferencesProvider'
@@ -291,6 +292,12 @@ export function AppearanceSettings({ className, onNavigateAway }: AppearanceSett
             </SettingsCategorySection>
 
             <SettingsCategorySection category={categoryById('layout')}>
+                <SettingSection
+                    title="Install app"
+                    description="Add Jutge to your home screen for a full-screen app experience on your phone or tablet."
+                >
+                    <InstallAppSetting />
+                </SettingSection>
                 <SettingSection title="Page width" description="Choose how wide the main content area should be.">
                     <ToggleGroup
                         type="single"

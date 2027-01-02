@@ -13,7 +13,14 @@ export const EXAM_API_URL = process.env.NEXT_PUBLIC_JUTGE_EXAM_API_URL?.trim() |
 export const CONTEST_API_URL =
     process.env.NEXT_PUBLIC_JUTGE_CONTEST_API_URL?.trim() || 'https://contest.api.jutge.org/api'
 
-const NORMAL_HOSTS = new Set(['www.jutge.net', 'www.jutge.org', 'jutge.org', 'new.jutge.org', 'dev.jutge.org'])
+const NORMAL_HOSTS = new Set([
+    'www.jutge.net',
+    'www.jutge.org',
+    'jutge.org',
+    'new.jutge.org',
+    'new.jutge.net',
+    'dev.jutge.org',
+])
 
 const EXAM_HOSTS_LIST = ['exam.jutge.net', 'exam.jutge.org', 'exambach.jutge.net', 'dev.exam.jutge.org']
 
@@ -119,6 +126,19 @@ export function siteBrand(kind: SiteKind): string {
     if (kind === 'exam') return 'Jutge.org: Exam'
     if (kind === 'contest') return 'Jutge.org: Contest'
     return 'Jutge.org'
+}
+
+/** HTTPS origin for the host the browser is using (PWA manifest id, canonical install scope). */
+export function publicRequestOrigin(hostHeader: string | null, forwardedHost: string | null): string {
+    const host = hostnameOf(hostHeader)
+    const fromHost = resolveSiteMode(host)
+    if (fromHost.kind !== 'normal' || isExplicitNormalHost(host)) {
+        if (host) return `https://${host}`
+    }
+    const forwarded = hostnameOf(forwardedHost?.split(',')[0] ?? null)
+    if (forwarded) return `https://${forwarded}`
+    if (host) return `https://${host}`
+    return sitePublicOrigin('normal')
 }
 
 /** Public site origin for static assets (problem icons, etc.). */
