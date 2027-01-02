@@ -6,6 +6,7 @@ import { useTheme } from 'next-themes'
 import { useHljsThemeStyles } from '@/hooks/use-hljs-theme-styles'
 import { highlightSubmissionCode } from '@/lib/highlightCode'
 import type { HljsThemeSelection } from '@/lib/hljsThemes'
+import { cn } from '@/lib/utils'
 
 import '@/styles/submission-hljs.css'
 
@@ -14,9 +15,16 @@ type HighlightedSourceCodeProps = {
     codeExtension: string | null
     fontScale: number
     highlightTheme: HljsThemeSelection
+    className?: string
 }
 
-export function HighlightedSourceCode({ code, codeExtension, fontScale, highlightTheme }: HighlightedSourceCodeProps) {
+export function HighlightedSourceCode({
+    code,
+    codeExtension,
+    fontScale,
+    highlightTheme,
+    className,
+}: HighlightedSourceCodeProps) {
     const { resolvedTheme } = useTheme()
     const [mounted, setMounted] = useState(false)
 
@@ -38,7 +46,7 @@ export function HighlightedSourceCode({ code, codeExtension, fontScale, highligh
             suppressHydrationWarning
         >
             <pre
-                className="max-h-72 overflow-auto p-4 font-mono leading-relaxed whitespace-pre"
+                className={cn('max-h-72 overflow-auto p-4 font-mono leading-relaxed whitespace-pre', className)}
                 style={{ fontSize: `calc(0.875rem * ${fontScale})` }}
             >
                 <code className="hljs" dangerouslySetInnerHTML={{ __html: highlightedCode }} />
