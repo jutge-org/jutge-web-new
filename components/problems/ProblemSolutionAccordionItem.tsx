@@ -20,7 +20,7 @@ import { useHljsThemePreference } from '@/hooks/use-hljs-theme-preference'
 import { SOURCE_CODE_FONT_SCALE_KEY } from '@/lib/fontScale'
 import type { HljsThemeSelection } from '@/lib/hljsThemes'
 import { downloadProblemSolution } from '@/lib/downloadProblemAssets'
-import { formatProglangName, isMakeSolutionProglang } from '@/lib/solutions'
+import { formatProglangName, isMakeSolutionProglang, solutionViewHref } from '@/lib/solutions'
 import { cn } from '@/lib/utils'
 
 type ProblemSolutionAccordionItemProps = {
@@ -130,8 +130,6 @@ export function ProblemSolutionAccordionItem({
                         </button>
                         {showToolbar && code && codeFilename ? (
                             <SolutionSourceCodeToolbar
-                                pageKey={pageKey}
-                                proglang={proglang}
                                 code={code}
                                 codeFilename={codeFilename}
                                 fontScale={fontScale}
@@ -139,7 +137,7 @@ export function ProblemSolutionAccordionItem({
                                 highlightTheme={highlightTheme}
                                 setHighlightTheme={setHighlightTheme}
                                 setPreviewTheme={setPreviewTheme}
-                                viewHrefOverride={solutionViewHrefOverride}
+                                viewHref={solutionViewHrefOverride ?? solutionViewHref(pageKey, proglang)}
                             />
                         ) : null}
                         <button

@@ -10,10 +10,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { HljsHighlightThemeMenu } from '@/components/submissions/HljsHighlightThemeMenu'
 import { FONT_SCALE_STEP, MAX_FONT_SCALE, MIN_FONT_SCALE } from '@/lib/fontScale'
 import type { HljsThemeSelection } from '@/lib/hljsThemes'
-import { solutionViewHref } from '@/lib/solutions'
+import { cn } from '@/lib/utils'
+
 type SolutionSourceCodeToolbarProps = {
-    pageKey: string
-    proglang: string
     code: string
     codeFilename: string
     fontScale: number
@@ -21,13 +20,13 @@ type SolutionSourceCodeToolbarProps = {
     highlightTheme: HljsThemeSelection
     setHighlightTheme: (theme: HljsThemeSelection) => void
     setPreviewTheme: (theme: HljsThemeSelection | null) => void
-    /** When set, used instead of the default `/problems/.../view` link. */
-    viewHrefOverride?: string
+    /** Full screen view. The button is left out without it. */
+    viewHref?: string
+    /** Replaces the download of `code`, for callers that have the original file. */
+    onDownload?: () => void
 }
 
 export function SolutionSourceCodeToolbar({
-    pageKey,
-    proglang,
     code,
     codeFilename,
     fontScale,
@@ -35,10 +34,9 @@ export function SolutionSourceCodeToolbar({
     highlightTheme,
     setHighlightTheme,
     setPreviewTheme,
-    viewHrefOverride,
+    viewHref,
+    onDownload,
 }: SolutionSourceCodeToolbarProps) {
-    const viewHref = viewHrefOverride ?? solutionViewHref(pageKey, proglang)
-
     function copyCode() {
         navigator.clipboard.writeText(code).then(
             () => toast.success('Copied to clipboard'),
@@ -115,30 +113,32 @@ export function SolutionSourceCodeToolbar({
                             variant="outline"
                             size="icon-sm"
                             aria-label="Download source code"
-                            onClick={downloadCode}
-                            className="rounded-none border-0 border-r border-input"
+                            onClick={onDownload ?? downloadCode}
+                            className={cn('rounded-none border-0', viewHref && 'border-r border-input')}
                         >
                             <DownloadIcon />
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="top">Download source code</TooltipContent>
                 </Tooltip>
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button
-                            asChild
-                            variant="outline"
-                            size="icon-sm"
-                            aria-label="Show source code in full screen (opens in new window)"
-                            className="rounded-none border-0"
-                        >
-                            <Link href={viewHref} target="_blank" rel="noopener noreferrer">
-                                <Maximize2Icon />
-                            </Link>
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top">Show in full screen</TooltipContent>
-                </Tooltip>
+                {viewHref ? (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="icon-sm"
+                                aria-label="Show source code in full screen (opens in new window)"
+                                className="rounded-none border-0"
+                            >
+                                <Link href={viewHref} target="_blank" rel="noopener noreferrer">
+                                    <Maximize2Icon />
+                                </Link>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">Show in full screen</TooltipContent>
+                    </Tooltip>
+                ) : null}
             </div>
         </div>
     )

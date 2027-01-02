@@ -1,10 +1,19 @@
 'use client'
 
 import { type CSSProperties } from 'react'
-import { AArrowDownIcon, AArrowUpIcon, FileArchiveIcon, FileIcon, FileTextIcon, LigatureIcon } from 'lucide-react'
+import {
+    AArrowDownIcon,
+    AArrowUpIcon,
+    FileArchiveIcon,
+    FileCodeIcon,
+    FileIcon,
+    FileTextIcon,
+    LigatureIcon,
+} from 'lucide-react'
 import { toast } from 'sonner'
 
 import { useAppearancePreferences } from '@/components/AppearancePreferencesProvider'
+import { ProblemTemplateDialog } from '@/components/problems/ProblemTemplateDialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -29,6 +38,7 @@ import {
     STATEMENT_FONT_TIMES_NEW_ROMAN,
     type StatementEtBookPreference,
 } from '@/lib/statementEtBook'
+import { isTextTemplate } from '@/lib/problemTemplates'
 import { useStatementHtmlForDisplay } from '@/hooks/use-statement-html-for-display'
 import { cn } from '@/lib/utils'
 
@@ -231,18 +241,37 @@ export function ProblemStatement({
                                 />
                                 <span className={downloadTileLabelClassName}>zip</span>
                             </button>
-                            {templates.map((template) => (
-                                <button
-                                    key={template}
-                                    type="button"
-                                    onClick={() => handleDownload(() => downloadProblemTemplate(problemId, template))}
-                                    aria-label={`Download ${template}`}
-                                    className={downloadTileClassName}
-                                >
-                                    <FileIcon className={getTemplateIconClassName(template)} aria-hidden />
-                                    <span className={downloadTileLabelClassName}>{template}</span>
-                                </button>
-                            ))}
+                            {templates.map((template) =>
+                                isTextTemplate(template) ? (
+                                    <ProblemTemplateDialog
+                                        key={`${problemId}/${template}`}
+                                        problemId={problemId}
+                                        template={template}
+                                    >
+                                        <button
+                                            type="button"
+                                            aria-label={`Show ${template}`}
+                                            className={downloadTileClassName}
+                                        >
+                                            <FileCodeIcon className={getTemplateIconClassName(template)} aria-hidden />
+                                            <span className={downloadTileLabelClassName}>{template}</span>
+                                        </button>
+                                    </ProblemTemplateDialog>
+                                ) : (
+                                    <button
+                                        key={template}
+                                        type="button"
+                                        onClick={() =>
+                                            handleDownload(() => downloadProblemTemplate(problemId, template))
+                                        }
+                                        aria-label={`Download ${template}`}
+                                        className={downloadTileClassName}
+                                    >
+                                        <FileIcon className={getTemplateIconClassName(template)} aria-hidden />
+                                        <span className={downloadTileLabelClassName}>{template}</span>
+                                    </button>
+                                ),
+                            )}
                         </div>
                     ) : null}
                     <div
